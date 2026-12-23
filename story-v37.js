@@ -7294,7 +7294,7 @@ function v739MarkEnding(end,id){
  // Debug/test starts must never award an achievement.
  if(v585Testing()||!overlay.classList.contains('active'))return;
  try{localStorage.setItem(V739_COLLECTION_PREFIX+id,'1')}catch(_){}
- window.SHINDO_endingStatsV823?.record(id);
+ window.SHINDO_endingStatsV823?.record(id,{evidence:V582_ENDING_ITEMS.filter(hasEvidenceItem),ordinary:(()=>{try{return JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]')}catch(_){return []}})()});
 }
 // V796: authored transparent ending-name art; original narrative, title timing and archive stay unchanged.
 const V796_ENDING_TITLES=Object.freeze({"jilsi":["질시","jilsi.png"],"doksil":["독실","doksil.png"],"escape":["탈출","escape.png"],"salvation":["구원","salvation.png"],"opan":["오판","opan.png"],"tongkwae":["통쾌","tongkwae.png"],"shortfall":["미달","shortfall.png"],"gunshot":["총살","gunshot.png"],"sunjik":["순직","sunjik.png"],"dogodai":["독고다이","dogodai.png"],"gyeollyeol":["결렬","gyeollyeol.png"],"gyeolsok":["결속","gyeolsok.png"],"hyungje":["형제","hyungje.png"],"wiban":["위반","wiban.png"],"gaekgi":["객기","gaekgi.png"],"judgment":["심판","judgment.png"],"revenge":["복수","revenge.png"],"fanatic":["광신도","fanatic.png"],"flight":["도주","flight.png"],"rapture":["휴거","rapture.png"],"mollak":["몰락","mollak.webp"],"haego":["해고","haego.png"]});
@@ -19467,7 +19467,31 @@ function v4974RecordLine(scene,explicitSpeaker){
  if(!explicitSpeaker)v731RememberLine(scene,speaker,parts);
  v4974Write('line',speaker,parts);
 }
-function v4974Choice(label,day){v4974Write('choice','선택지명',[{text:String(label)}],day)}
+// V824: capture actual visible story choice buttons, and committed choices outside that UI.
+// The capture context prevents counting the same click again through the transcript hook.
+let v824ChoiceClick=null;
+function v824ChoiceReady(){return !v585Testing()&&!v4973Restoring&&overlay.classList.contains('active');}
+overlay.addEventListener('click',e=>{
+ try{
+  if(!v824ChoiceReady())return;
+  const btn=e.target.closest?.('.shindo-choices button');
+  if(!btn||btn.disabled||btn.closest('[hidden]')||!btn.getClientRects().length)return;
+  const panel=btn.closest('.shindo-choices'),answer=btn.textContent.trim();
+  if(!answer)return;
+  const ctx={day:v4972Day(),scene:index,question:panel.querySelector('h2,h3')?.textContent.trim()||'선택지',answer,options:Array.from(panel.querySelectorAll('button')).filter(b=>!b.disabled&&!b.closest('[hidden]')&&b.getClientRects().length).map(b=>b.textContent.trim())};
+  v824ChoiceClick=ctx;
+  window.SHINDO_analyticsV824?.choice(ctx.day,ctx.scene,ctx.question,ctx.answer,ctx.options);
+  queueMicrotask(()=>{if(v824ChoiceClick===ctx)v824ChoiceClick=null});
+ }catch(_){}
+},true);
+function v4974Choice(label,day){
+ v4974Write('choice','선택지명',[{text:String(label)}],day);
+ try{
+  if(v824ChoiceClick||!v824ChoiceReady())return;
+  const value=String(label),cut=value.indexOf(':');
+  window.SHINDO_analyticsV824?.choice(Number(day)||v4972Day(),index,cut>=0?value.slice(0,cut):'기타 선택·자동 결정',cut>=0?value.slice(cut+1):value,[]);
+ }catch(_){}
+}
 window.SHINDO_v4974Choice=v4974Choice;
 // V497-5c: the cursor describes actual play, NOT whether an archive write
 // succeeded. Never rewind it from an asynchronous save failure.

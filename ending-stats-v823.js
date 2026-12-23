@@ -53,7 +53,9 @@
      seen.add(r.id);
      try{
       const accepted=await rpc('record_shindo_ending',{p_attempt_id:r.id,p_ending_id:r.ending},true);
-      if(accepted===true)localStorage.removeItem(PENDING+r.id);
+      if(accepted===true){
+       if(!r.items||await rpc('record_shindo_ending_items',{p_attempt_id:r.id,p_evidence:r.items.evidence,p_ordinary:r.items.ordinary},true)===true)localStorage.removeItem(PENDING+r.id);
+      }
      }catch(_){/* The durable outbox will retry; game progress is never blocked. */}
     }
    }
@@ -63,12 +65,12 @@
   });
   return inFlight;
  }
- function record(ending){
+ function record(ending,items){
   if(!official()||!ids.has(ending))return;
   try{
    let r=read(RESULT);
    if(!valid(r)){
-    r={id:uuid(),ending};
+    r={id:uuid(),ending,items:{evidence:Array.isArray(items?.evidence)?items.evidence:[],ordinary:Array.isArray(items?.ordinary)?items.ordinary.filter(x=>['old-notebook','counseling-log','movie-poster-file','vintage-sticker','picture-diary','burner-phone-messages','priest-ordination-video'].includes(x)):[]}};
     // Persist the ID before issuing a request, even if the browser reloads.
     localStorage.setItem(RESULT,JSON.stringify(r));
    }
