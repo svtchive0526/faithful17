@@ -1,18 +1,36 @@
-<!doctype html><html lang="ko"><head><script src="faithful17-storage-v816.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no,email=no,address=no"><link rel="preload" as="image" href="shindo-lock-wallpaper-v815.jpg"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script>(()=>{try{const u=new URL(location.href);const values=u.searchParams.getAll('utm_source');if(!values.includes('chatgpt.com'))return;u.searchParams.delete('utm_source');for(const value of values)if(value!=='chatgpt.com')u.searchParams.append('utm_source',value);history.replaceState(history.state,'',u.href)}catch(_){}})();</script><script>window.SHINDO_SAFE_ENTRY=new URLSearchParams(location.search).get("shindo_safe")==="1";</script><script src="audio-guard-v728.js?v=728"></script><script src="shindo-reset-v498.js?v=746"></script>
+<!doctype html><html lang="ko"><head><script src="faithful17-storage-v816.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no,email=no,address=no"><link rel="preload" as="image" href="shindo-lock-wallpaper-v815.jpg"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script>(()=>{try{const u=new URL(location.href);const values=u.searchParams.getAll('utm_source');if(!values.includes('chatgpt.com'))return;u.searchParams.delete('utm_source');for(const value of values)if(value!=='chatgpt.com')u.searchParams.append('utm_source',value);history.replaceState(history.state,'',u.href)}catch(_){}})();</script><script>window.SHINDO_SAFE_ENTRY=new URLSearchParams(location.search).get("shindo_safe")==="1";</script><script src="audio-guard-v728.js?v=728"></script><script src="shindo-reset-v498.js?v=820"></script>
 <script>
 /* V819 — pre-release gate. Storage is scoped by the V816 release bootstrap. */
 (()=>{'use strict';
  const release=Date.parse('2026-12-25T00:00:00+09:00'), marker='shindo_preview_reached_v819';
  const active=()=>Date.now()<release;
+ const bootBeforeRelease=active();
  let blocked=false;
+ // V820: a live demo tab must re-enter through the silent reset preflight.
+ function releaseReload(){
+  if(!bootBeforeRelease||active())return false;
+  if(!blocked){
+   blocked=true;
+   document.documentElement.style.visibility='hidden';
+   location.replace(new URL('index.html',location.href).href);
+  }
+  return true;
+ }
+ if(bootBeforeRelease){
+  const schedule=()=>{if(!releaseReload())setTimeout(schedule,Math.max(1,release-Date.now()));};
+  schedule();
+  window.addEventListener('pageshow',releaseReload);
+  document.addEventListener('visibilitychange',releaseReload);
+  window.addEventListener('focus',releaseReload);
+ }
  function redirect(){
   if(blocked)return;
   blocked=true;
   document.documentElement.style.visibility='hidden';
   location.replace(new URL('preview.html',location.href).href);
  }
- window.SHINDO_previewV819={active,blocked:()=>blocked,gate(logicalIndex){
-  if(blocked)return true;
+ window.SHINDO_previewV819={active,blocked:()=>blocked||releaseReload(),gate(logicalIndex){
+  if(blocked||releaseReload())return true;
   if(!active()||logicalIndex<=111)return false;
   try{localStorage.setItem(marker,'1')}catch(_){}
   redirect();return true;
