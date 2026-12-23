@@ -8161,6 +8161,8 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ // V819: stop before any post-choice dialogue, art, endings or scene side effects.
+ if(window.SHINDO_previewV819?.gate(v544LogicalIndex(index))){locked=true;v631StopSkip();return;}
  if(v814KeepEvidencePopup())return;
  if(V721_IOS)v722Trace('render',String(index)+':'+String(scenes[index]?.storyDay||'')+':'+String(scenes[index]?.v574Seq||''));
  if(v632EscapeTimer&&v632EscapeTimer.scene!==scenes[index])v632EscapeStop();
@@ -11363,6 +11365,7 @@ function v526LibraryGlitch(){
  },560);
 }
 function next(userAdvance=false){
+ if(window.SHINDO_previewV819?.blocked())return;
  if(v814KeepEvidencePopup())return;
  if(scenes[index]?.v797Haego&&['v797-haego-art','v797-haego-end'].includes(scenes[index].kind))return;
  if(scenes[index]?.v672Mail==='play'||scenes[index]?.kind==='v695-control')return;

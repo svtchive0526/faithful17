@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#191919">
+<title>신도(神道) | 정식 배포까지</title>
+<meta property="og:title" content="신도(神道)">
+<meta property="og:description" content="김봉봉의 카밀레교 잠입수사기">
+<meta property="og:image" content="https://svtchive0526.github.io/faithful17/og-image.webp">
+<meta property="og:url" content="https://svtchive0526.github.io/faithful17/">
+<link rel="canonical" href="https://svtchive0526.github.io/faithful17/">
+<style>
+*{box-sizing:border-box}html{background:#191919;color:#fff;color-scheme:dark}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;letter-spacing:-.025em}main{text-align:center;width:min(100%,540px)}.art{width:min(100%,400px);display:block;margin:0 auto 26px;border-radius:8px}h1{font-size:clamp(22px,5vw,28px);margin:0 0 12px;font-weight:700}p{font-size:14px;line-height:1.6;color:#aaa;margin:0}.clock{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:26px auto 20px;max-width:440px}.unit{border:1px solid #383838;border-radius:10px;background:#242424;padding:14px 0 12px}.unit b{display:block;font-size:clamp(25px,8vw,46px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.unit span{display:block;color:#aaa;font-size:12px;margin-top:8px}.release{color:#ddd;font-size:14px;margin-bottom:26px}.share,.play{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 28px;border:1px solid #575757;border-radius:30px;background:#303030;color:#fff;font-size:14px;font-weight:600;text-decoration:none;margin:0 auto}.share:hover,.play:hover{background:#3a3a3a}.share:focus-visible,.play:focus-visible{outline:2px solid #fff;outline-offset:4px}.play{background:#d50000;border-color:#d50000}.play[hidden],.clock[hidden]{display:none}small{display:block;font-size:12px;line-height:1.6;color:#929292;margin-top:20px}
+@media(max-height:550px) and (orientation:landscape){.art{width:200px;margin-bottom:10px}.clock{margin:12px auto}.release{margin-bottom:10px}small{margin-top:8px}}
+</style>
+</head>
+<body>
+<main>
+<img class="art" src="og-image.webp" alt="신도">
+<h1 id="heading">정식 배포까지</h1>
+<p id="message">맛보기 플레이가 종료되었습니다.</p>
+<div class="clock" id="clock" role="timer" aria-label="정식 배포까지 남은 시간">
+<div class="unit"><b id="days">00</b><span>일</span></div>
+<div class="unit"><b id="hours">00</b><span>시간</span></div>
+<div class="unit"><b id="minutes">00</b><span>분</span></div>
+<div class="unit"><b id="seconds">00</b><span>초</span></div>
+</div>
+<p class="release">2026년 12월 25일 00:00 (KST)</p>
+<a class="share" id="share" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932zM17.61 20.645h2.039L6.487 3.24H4.3z"/></svg>X에 공유하기</a>
+<a class="play" id="play" href="./" hidden>이어서 플레이하기</a>
+<small>정식 배포 후 저장된 시점부터 계속 플레이할 수 있습니다.</small>
+</main>
+<script>
+(()=>{'use strict';
+ const release=Date.parse('2026-12-25T00:00:00+09:00');
+ const url='https://svtchive0526.github.io/faithful17/';
+ const share=new URL('https://twitter.com/intent/tweet');
+ share.searchParams.set('text','신도(神道)\n김봉봉의 카밀레교 잠입수사기\n12월 25일 00:00 정식 배포');
+ share.searchParams.set('url',url);
+ document.getElementById('share').href=share.href;
+ const ids=['days','hours','minutes','seconds'];
+ let timer=null,opened=false;
+ function tick(){
+  const remaining=Math.max(0,Math.ceil((release-Date.now())/1000));
+  const values=[Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60];
+  ids.forEach((id,i)=>document.getElementById(id).textContent=String(values[i]).padStart(2,'0'));
+  if(remaining===0&&!opened){
+   opened=true;clearInterval(timer);
+   document.getElementById('heading').textContent='정식 배포가 시작되었습니다.';
+   document.getElementById('message').textContent='이어서 플레이할 수 있습니다.';
+   document.getElementById('clock').hidden=true;
+   document.getElementById('play').hidden=false;
+   location.replace(new URL('./',location.href).href);
+  }
+ }
+ timer=setInterval(tick,250);tick();
+ document.addEventListener('visibilitychange',tick);
+ window.addEventListener('pageshow',tick);
+})();
+</script>
+</body>
+</html>
