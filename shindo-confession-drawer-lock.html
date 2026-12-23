@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>신도 | 미니멀 다이얼 자물쇠 시안</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:dark;--steel:#171717;--ink:#e8e8e8;--reel-step:30px}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#000;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+main{position:relative;z-index:1;min-height:100vh;min-height:100dvh;padding:18px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;isolation:isolate}
+.scene{position:relative;display:grid;place-items:center;width:100%;height:clamp(305px,53vh,378px)}
+.lock{position:relative;width:min(186px,70vw);height:242px;margin-top:65px;isolation:isolate;user-select:none;-webkit-user-select:none}
+/* A single quiet satin-finish body: no bevel, ornamental border or faux 3D reflections. */
+.shackle{position:absolute;z-index:0;top:-64px;left:50%;width:106px;height:139px;border:12px solid #353535;border-bottom:0;border-radius:62px 62px 0 0;transform:translateX(-50%);transform-origin:12px calc(100% - 8px);box-shadow:inset 1px 0 0 #4b4b4b,1px 0 0 #161616}
+.shackle::before{content:"";position:absolute;inset:-12px;border:1px solid rgba(255,255,255,.07);border-bottom:0;border-radius:62px 62px 0 0;pointer-events:none}
+.metal{position:absolute;z-index:1;inset:22px 0 0;border-radius:14px 14px 21px 21px;background:#191919;border:1px solid #353535;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.5);overflow:hidden}
+.metal::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.028),transparent 42%,rgba(0,0,0,.12));}
+.metal::after{content:"";position:absolute;left:18px;right:18px;bottom:16px;height:1px;background:rgba(255,255,255,.075);pointer-events:none}
+/* One unified, edge-to-edge number aperture. */
+.dial-holder{position:absolute;top:87px;left:13px;right:13px;height:82px;padding:0;display:flex;gap:0;overflow:hidden;border-radius:6px;background:#0b0b0b;border:1px solid #303030;box-shadow:inset 0 1px 5px rgba(0,0,0,.55)}
+.dial{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:0;touch-action:none;cursor:ns-resize;outline:0;background:transparent;border:0;user-select:none;-webkit-user-select:none}
+.dial+.dial{border-left:1px solid rgba(255,255,255,.11)}
+.dial:focus-visible{outline:2px solid #bbb;outline-offset:-3px}
+.reel{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.number{position:absolute;top:50%;left:50%;width:100%;text-align:center;display:block;line-height:1;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:34px;font-weight:470;letter-spacing:-.045em;color:#eee;font-variant-numeric:tabular-nums;transform-origin:center;will-change:transform,opacity;white-space:nowrap;pointer-events:none}
+.dial::before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b0b0be8,transparent 34%,transparent 66%,#0b0b0be8)}
+.dial::after{content:"";position:absolute;z-index:3;top:50%;left:0;right:0;height:34px;transform:translateY(-50%);border-top:1px solid rgba(255,255,255,.095);border-bottom:1px solid rgba(255,255,255,.095);pointer-events:none}
+/* Reference-matched opening: the LEFT leg stays in its socket, while the
+   RIGHT leg lifts clear and swings outward. Keep the hinge inside the body. */
+@keyframes shindo-shackle-swing-right{
+  0%{transform:translateX(-50%) translateY(0) rotate(0deg)}
+  28%{transform:translateX(-50%) translateY(-28px) rotate(0deg)}
+  76%{transform:translateX(-50%) translateY(-28px) rotate(-43deg)}
+  100%{transform:translateX(-50%) translateY(-28px) rotate(-38deg)}
+}
+.lock.is-open .shackle{animation:shindo-shackle-swing-right 960ms cubic-bezier(.2,.68,.23,1) both}
+.lock.is-open .dial{cursor:default}
+.actions{width:min(186px,70vw);display:flex;justify-content:center;margin-top:8px}
+.mainbtn{width:100%;height:43px;border:1px solid #555;border-radius:5px;background:#282828;color:#eaeaea;font-family:inherit;font-size:14px;font-weight:540;letter-spacing:-.02em;cursor:pointer;transition:background .14s,transform .14s,border-color .14s}
+.mainbtn:hover{background:#363636;border-color:#777}.mainbtn:active{transform:translateY(1px)}.mainbtn:disabled{opacity:.42;cursor:default}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-height:610px){main{padding:8px}.scene{height:292px}.lock{transform:scale(.9);margin-top:46px}.actions{margin-top:0}}
+@media(max-width:340px){.lock{transform:scale(.93)}.actions{width:min(186px,70vw)}}
+@media(prefers-reduced-motion:reduce){.mainbtn{transition:none!important}.lock.is-open .shackle{animation:none!important;transform:translateX(-50%) translateY(-28px) rotate(-38deg)}}
+
+.conf-bg,.conf-bg-dim,.conf-vignette{position:fixed;inset:0;pointer-events:none}
+.conf-bg{z-index:0;background:#000 url("story-backgrounds/bg-confession-inside.png") center 52%/cover no-repeat;filter:grayscale(1) brightness(.48)}
+.conf-bg-dim{z-index:0;background:rgba(0,0,0,.38)}
+.conf-vignette{z-index:0;box-shadow:inset 0 0 min(30vw,170px) 24px rgba(0,0,0,.55);background:linear-gradient(180deg,rgba(0,0,0,.30),rgba(0,0,0,.12) 28%,rgba(0,0,0,.12) 72%,rgba(0,0,0,.34))}
+.lock,.actions{position:relative;z-index:2}
+.lock{filter:drop-shadow(0 8px 16px rgba(0,0,0,.82))}
+.actions .mainbtn{background:rgba(40,40,40,.92);backdrop-filter:blur(6px)}
+
+.v454-result{position:fixed;bottom:clamp(34px,10vh,100px);left:50%;transform:translateX(-50%) translateY(8px);opacity:0;pointer-events:none;z-index:100;border-radius:7px;padding:13px 18px;min-width:min(85vw,340px);text-align:center;color:#fff;font-family:Pretendard,system-ui,sans-serif;font-size:15px;font-weight:650;line-height:1.45;box-shadow:0 7px 25px #0008;transition:transform .18s ease,opacity .18s ease}
+.v454-result.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+.v454-result.success{background:#5BB258}.v454-result.failure{background:#B25858}
+</style>
+</head>
+<body>
+<div class="conf-bg" aria-hidden="true"></div><div class="conf-bg-dim" aria-hidden="true"></div><div class="conf-vignette" aria-hidden="true"></div>
+<main>
+<section class="scene" aria-label="다이얼 자물쇠 조작 영역">
+ <div class="lock" id="lock">
+  <div class="shackle" aria-hidden="true"></div>
+  <div class="metal">
+   <div class="dial-holder" id="dials">
+    <div class="dial" data-index="0" tabindex="0" role="spinbutton" aria-label="첫 번째 숫자" aria-valuemin="0" aria-valuemax="9" aria-valuenow="3"><div class="reel"></div></div>
+    <div class="dial" data-index="1" tabindex="0" role="spinbutton" aria-label="두 번째 숫자" aria-valuemin="0" aria-valuemax="9" aria-valuenow="7"><div class="reel"></div></div>
+    <div class="dial" data-index="2" tabindex="0" role="spinbutton" aria-label="세 번째 숫자" aria-valuemin="0" aria-valuemax="9" aria-valuenow="5"><div class="reel"></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+<div class="actions"><button class="mainbtn" id="unlock" type="button">잠금해제</button></div>
+<div class="sr-only" id="status" role="status" aria-live="polite"></div><div class="v454-result" id="resultBox" role="status" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+'use strict';
+const CONFIG=Object.freeze({code:'717',start:[3,7,5],pixelsPerStep:36,maxInertiaSteps:3.4,inertiaTimeMs:125,snapMs:380,sound:true});
+const wheels=[...document.querySelectorAll('.dial')];
+const lock=document.getElementById('lock');
+const status=document.getElementById('status');
+const unlock=document.getElementById('unlock');
+const resultBox=document.getElementById('resultBox');
+let resultTimer=null;
+function showResult(kind,content){
+ if(resultTimer)clearTimeout(resultTimer);
+ resultBox.className='v454-result '+kind;
+ resultBox.textContent=content;
+ requestAnimationFrame(()=>resultBox.classList.add('visible'));
+ if(kind==='failure')resultTimer=setTimeout(()=>{resultBox.classList.remove('visible')},1650);
+}
+
+const state=CONFIG.start.map(v=>({pos:v,number:v,active:false,lastY:0,points:[],animating:false,animFrame:null,pointerId:null}));
+let opened=false,muted=!CONFIG.sound,audioCtx=null,metalNoise=null,lastDialTick=-Infinity,wrongCount=0;
+const norm=n=>((n%10)+10)%10;
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ function audioReady(){
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(!Audio)return null;
+   audioCtx ??= new Audio();
+   if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+   if(!metalNoise){
+     const rate=audioCtx.sampleRate;
+     metalNoise=audioCtx.createBuffer(1,Math.ceil(rate*.65),rate);
+     const data=metalNoise.getChannelData(0);
+     for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+   }
+   return audioCtx;
+ }
+ function steelNoise(ctx,at,duration,freq,q,volume){
+   const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+   src.buffer=metalNoise;
+   filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=q;
+   gain.gain.setValueAtTime(.00001,at);
+   gain.gain.linearRampToValueAtTime(Math.max(.0001,volume),at+.0013);
+   gain.gain.exponentialRampToValueAtTime(.00001,at+duration);
+   src.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+   src.start(at,Math.random()*.33,duration+.003);src.stop(at+duration+.003);
+ }
+ function steelRing(ctx,at,freq,volume,duration){
+   const osc=ctx.createOscillator(),gain=ctx.createGain();
+   osc.type='sine';osc.frequency.value=freq*(.992+Math.random()*.016);
+   gain.gain.setValueAtTime(.00001,at);
+   gain.gain.linearRampToValueAtTime(volume,at+.001);
+   gain.gain.exponentialRampToValueAtTime(.00001,at+duration);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(at);osc.stop(at+duration+.004);
+ }
+ function metalSound(kind='dial',strength=.16){
+   if(muted)return;
+   if(kind==='dial'){
+     const now=performance.now();
+     if(now-lastDialTick<27)return; // rapid drags produce a ratchet, not a buzz
+     lastDialTick=now;
+   }
+   try{
+     const ctx=audioReady();if(!ctx)return;
+     const at=ctx.currentTime+.004;
+     if(kind==='dial'){
+       // A pair of dry, close-spaced ratchet impacts; dull steel body and bright tooth.
+       const power=Math.min(1.3,Math.max(.35,strength/.16));
+       steelNoise(ctx,at,.036,2150+Math.random()*320,.85,.073*power);
+       steelNoise(ctx,at+.006,.029,4350+Math.random()*530,1.5,.052*power);
+       steelRing(ctx,at+.002,1640,.0055*power,.044);
+       steelRing(ctx,at+.004,2870,.0032*power,.032);
+     }else if(kind==='open'){
+       // Heavy two-stage latch release: low clunk, metal shackle settling.
+       steelNoise(ctx,at,.115,950,1.0,.21);
+       steelNoise(ctx,at+.035,.110,2520,1.0,.15);
+       steelRing(ctx,at+.006,790,.026,.155);
+       steelRing(ctx,at+.025,1435,.013,.20);
+       steelRing(ctx,at+.047,2940,.009,.125);
+       steelNoise(ctx,at+.12,.15,1400,1.0,.10);
+     }else if(kind==='blocked'){
+       // Small dry metal-on-metal stop, no rising failure tone.
+       steelNoise(ctx,at,.07,1190,.9,.10);
+       steelNoise(ctx,at+.013,.044,3500,1.4,.073);
+       steelRing(ctx,at+.007,1810,.006,.071);
+     }
+   }catch(e){} // audio unavailable: the lock remains playable
+ }
+ function clickSound(strength=.18){metalSound('dial',strength)}
+
+function readDigit(i){return norm(Math.round(state[i].pos))}
+function render(i){
+ const s=state[i],base=Math.round(s.pos),fraction=s.pos-base;
+ const slots=wheels[i].querySelectorAll('.number');
+ slots.forEach((el,idx)=>{
+  const off=idx-2;
+  const displacement=off-fraction;
+  const distance=Math.abs(displacement);
+  el.textContent=String(norm(base+off));
+  el.style.transform=`translate(-50%,-50%) translateY(${displacement*30}px) scale(${Math.max(.72,1-distance*.12)})`;
+  el.style.opacity=String(Math.max(0,1-distance*.49));
+ });
+ const digit=readDigit(i);
+ wheels[i].setAttribute('aria-valuenow',String(digit));
+ wheels[i].setAttribute('aria-valuetext',String(digit));
+ s.number=digit;
+}
+function setStatus(type,txt){status.textContent=txt}
+function markChanged(){if(!opened)setStatus('idle','잠금 상태 · 숫자를 조정한 뒤 해제를 시도하세요')}
+function cancelSettle(s){if(s.animFrame!==null){cancelAnimationFrame(s.animFrame);s.animFrame=null} s.animating=false}
+function animateTo(i,target,duration=CONFIG.snapMs){
+ const s=state[i];const start=s.pos;
+ if(reduced.matches||Math.abs(target-start)<.001){s.pos=target;s.animating=false;render(i);return}
+ const t0=performance.now();s.animating=true;
+ const frame=now=>{
+  if(!s.animating)return;
+  const t=Math.min(1,(now-t0)/duration);
+  const eased=1-Math.pow(1-t,3);
+  s.pos=start+(target-start)*eased;render(i);
+  if(t<1){s.animFrame=requestAnimationFrame(frame)}else{s.pos=target;render(i);s.animating=false;s.animFrame=null}
+ };
+ s.animFrame=requestAnimationFrame(frame);
+}
+function settle(i,velocity=0){
+ const s=state[i];if(opened)return;
+ const v=Math.max(-CONFIG.maxInertiaSteps,Math.min(CONFIG.maxInertiaSteps,(-velocity*CONFIG.inertiaTimeMs)/CONFIG.pixelsPerStep));
+ const target=Math.round(s.pos+(reduced.matches?0:v));
+ animateTo(i,target);clickSound(.15);markChanged();
+}
+wheels.forEach((w,i)=>{
+ const reel=w.querySelector('.reel');
+ for(let j=0;j<5;j++){const el=document.createElement('span');el.className='number';reel.append(el)}
+ const s=state[i];render(i);
+ w.addEventListener('pointerdown',e=>{
+  if(opened||e.button!==0||s.active)return;
+  e.preventDefault();cancelSettle(s);
+  s.active=true;s.lastY=e.clientY;s.points=[{y:e.clientY,t:performance.now()}];s.pointerId=e.pointerId;
+  try{w.setPointerCapture(e.pointerId)}catch(_){ }
+ });
+ w.addEventListener('pointermove',e=>{
+  if(!s.active||s.pointerId!==e.pointerId||opened)return;
+  const dy=e.clientY-s.lastY;s.lastY=e.clientY;
+  const prev=Math.round(s.pos);s.pos-=dy/CONFIG.pixelsPerStep;render(i);
+  const now=performance.now();s.points.push({y:e.clientY,t:now});s.points=s.points.filter(p=>now-p.t<95).slice(-8);
+  if(Math.round(s.pos)!==prev)clickSound(.1);
+ });
+ function finish(e){
+  if(!s.active||s.pointerId!==e.pointerId)return;
+  s.active=false;s.pointerId=null;
+  const pts=s.points,first=pts[0],last=pts.at(-1);
+  const vel=pts.length>1&&(last.t-first.t)>16?(last.y-first.y)/(last.t-first.t):0;
+  s.points=[];settle(i,vel);
+ }
+ w.addEventListener('pointerup',finish);
+ w.addEventListener('pointercancel',finish);
+ w.addEventListener('lostpointercapture',e=>{if(s.active)finish(e)});
+ w.addEventListener('keydown',e=>{
+  if(opened)return;
+  if(!['ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key))return;
+  e.preventDefault();cancelSettle(s);
+  animateTo(i,Math.round(s.pos)+(e.key==='ArrowUp'||e.key==='PageUp'?1:-1));clickSound(.2);markChanged();
+ });
+ w.addEventListener('wheel',e=>{
+  if(opened)return;
+  e.preventDefault();cancelSettle(s);
+  animateTo(i,Math.round(s.pos)+(e.deltaY<0?1:-1));clickSound(.2);markChanged();
+ },{passive:false});
+});
+unlock.addEventListener('click',()=>{
+ if(opened)return;
+ state.forEach((s,i)=>{cancelSettle(s);s.pos=Math.round(s.pos);render(i)});
+ const value=state.map((s,i)=>String(readDigit(i))).join('');
+ if(value===CONFIG.code){
+  opened=true;lock.classList.add('is-open');unlock.disabled=true;
+  setStatus('ok','잠금 해제 · 자물쇠가 열렸습니다');metalSound('open');showResult('success','어, 잠금이 풀렸다.');
+  setTimeout(()=>{if(window.parent!==window)window.parent.postMessage({type:'shindo-v466-drawer-lock',result:'success'},'*')},1650);
+  state.forEach((s,i)=>wheels[i].setAttribute('aria-disabled','true'));
+ }else{
+  ++wrongCount;
+  setStatus('bad','비밀번호가 일치하지 않습니다');metalSound('blocked');
+  showResult('failure',wrongCount===3?'가까이서 단서를 모아보자.':'어, 어라… 솜씨가 녹슬었나. 다시 해보자.');
+  lock.animate([{transform:'translateX(0)'},{transform:'translateX(-2px)'},{transform:'translateX(2px)'},{transform:'translateX(0)'}],{duration:220});
+ }
+});
+})();
+</script>
+</body>
+</html>

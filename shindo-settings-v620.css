@@ -1,0 +1,42 @@
+/* V620 settings — preview V4, scoped to the game */
+#sh-settings-overlay{position:fixed;inset:0;background:#0003;z-index:2147483639;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;font:15px Pretendard,system-ui,sans-serif;letter-spacing:-.035em;color:#222;overscroll-behavior:contain;isolation:isolate}
+#sh-settings-overlay[hidden]{display:none!important}
+#sh-settings-overlay *{box-sizing:border-box}#sh-settings-overlay button,#sh-settings-overlay input,#sh-settings-overlay select{font-family:inherit;cursor:pointer}#sh-settings-overlay button:focus-visible,#sh-settings-overlay input:focus-visible,#sh-settings-overlay select:focus-visible{outline:2px solid #777;outline-offset:3px}
+#sh-settings-overlay .panel{width:min(390px,calc(100% - 36px));max-width:100%;min-width:0;max-height:calc(100% - 40px);overflow:auto;background:#fff;border:1px solid #e1e1e1;border-radius:15px;box-shadow:0 16px 55px #0002;padding:23px 25px 17px}
+#sh-settings-overlay .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+#sh-settings-overlay .head h2{font-size:21px;margin:0;font-weight:750}
+#sh-settings-overlay .close{border:0;background:transparent;color:#777;font-size:25px;padding:0 3px}
+#sh-settings-overlay .sep{border:0;border-top:1px solid #e9e9e9;margin:16px 0}
+#sh-settings-overlay .line{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650}
+#sh-settings-overlay .line svg{width:19px;height:19px;flex:none;color:#555}
+#sh-settings-overlay .value{margin-left:auto;font-size:14px;color:#777;font-weight:500;font-variant-numeric:tabular-nums}
+#sh-settings-overlay .range{width:100%;accent-color:#484848;margin:13px 0 19px;cursor:pointer}
+#sh-settings-overlay .range:last-child{margin-bottom:0}
+#sh-settings-overlay .action{width:100%;display:flex;align-items:center;gap:10px;padding:10px 0;border:0;background:none;text-align:left;color:#333;font-weight:650}
+#sh-settings-overlay .arrow{margin-left:auto;color:#999;font-size:20px}
+#sh-settings-overlay .danger{color:#c32d2d}
+#sh-settings-overlay .danger svg{color:inherit}
+#sh-settings-overlay .speed{border:0;background:#f2f2f2;border-radius:6px;padding:6px 9px;color:#666;margin-left:auto;font-size:13px}
+#sh-settings-overlay .sample{font-size:12px;color:#888;border:1px solid #ddd;border-radius:5px;background:#fff;padding:4px 8px;margin-left:4px}
+#sh-settings-overlay .panel{position:relative;inset:auto;display:block;background:#fff;max-height:calc(100dvh - 40px);color:#222}
+#sh-settings-overlay .range{display:block}#sh-settings-overlay .action.danger,#sh-settings-overlay .arrow.danger{color:#c32d2d}
+#sh-browserbar #sh-menu{width:76px!important;min-width:76px!important;flex:0 0 76px!important;gap:6px!important;font-size:13px!important;font-weight:750;letter-spacing:-.3px!important;color:#555!important}
+#sh-browserbar #sh-menu::before{content:none!important;display:none!important;box-shadow:none!important}
+#sh-browserbar #sh-menu .sh-settings-gear{display:inline-flex;align-items:center;justify-content:center;font-size:19px!important;line-height:1;transform:translateY(-.5px)}
+@media(max-width:750px){#sh-settings-overlay .panel{padding:20px 20px 15px}body>#sh-browserbar #sh-menu{width:76px!important;flex:0 0 76px!important;min-width:76px!important}}
+
+/* V621 — approved in-game gear preview, separate from browser and dialogue. */
+#shindo-ingame-settings{position:fixed;top:calc(19px + env(safe-area-inset-top,0px));right:calc(22px + env(safe-area-inset-right,0px));width:42px;height:42px;box-sizing:border-box;display:none;place-items:center;border:0;background:transparent;color:#fff;filter:drop-shadow(0 1px 3px #000);z-index:30001;padding:6px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#shindo-vn.active + #shindo-ingame-settings{display:grid}
+#shindo-ingame-settings svg{width:100%;height:100%;display:block;pointer-events:none}
+#shindo-ingame-settings:hover{opacity:.75}
+#shindo-ingame-settings:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Do not obstruct timed choices, lock minigames or the exploration HUD. */
+#shindo-vn.active:has(.shindo-v316-targets[style*="display: flex"],.v454-countdown,.v454-lock-layer) + #shindo-ingame-settings{display:none}
+@media(max-width:750px){#shindo-ingame-settings{top:calc(15px + env(safe-area-inset-top,0px));right:calc(15px + env(safe-area-inset-right,0px));width:36px;height:36px;padding:4px}}
+
+/* V632: same outline gear as in-game, without shadow; escape countdown. */
+#sh-browserbar #sh-menu .sh-settings-gear{color:#484848;filter:none!important;text-shadow:none!important;box-shadow:none!important;transform:none;width:19px;height:19px;flex:0 0 19px}
+#sh-browserbar #sh-menu .sh-settings-gear svg{display:block;width:100%;height:100%;filter:none!important;box-shadow:none!important}
+#shindo-vn .shindo-choices .v632-escape-timer{color:#C32D2D;font-size:clamp(16px,2.4vw,23px);font-weight:750;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
+#shindo-vn.active.v632-escape-timed + #shindo-ingame-settings{display:none!important}

@@ -1,0 +1,1874 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no,email=no,address=no"><link rel="preload" as="image" href="shindo-lock-wallpaper-v815.jpg"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script>window.SHINDO_SAFE_ENTRY=new URLSearchParams(location.search).get("shindo_safe")==="1";</script><script src="audio-guard-v728.js?v=728"></script><script src="shindo-reset-v498.js?v=746"></script><link rel="stylesheet" href="shindo-settings-v620.css?v=632"><script src="shindo-settings-v620.js?v=637"></script><title>SVTER 메일 | 프로토타입</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css"><style>
+:root{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;color:#202124;font-synthesis:none}*{box-sizing:border-box}body{margin:0;background:white}button,input{font:inherit}button{cursor:pointer}#loading{position:fixed;inset:0;background:#0e0e0e;color:#eee;z-index:20;display:flex;align-items:center;justify-content:center;transition:opacity .7s ease,visibility .7s}.loading-text{font-size:clamp(29px,4vw,56px);font-weight:850;letter-spacing:-.055em;position:relative;animation:glitch 2.6s infinite}.loading-text:before,.loading-text:after{content:attr(data-text);position:absolute;inset:0;opacity:0}.loading-text:before{color:#ff3c7a;animation:ghostA 2.6s infinite}.loading-text:after{color:#38e8f0;animation:ghostB 2.6s infinite}.dots{animation:blink 1.15s steps(1) infinite}@keyframes blink{0%,48%{opacity:1}49%,100%{opacity:0}}@keyframes glitch{0%,89%,93%,96%,100%{transform:translate(0)}90%{transform:translate(-3px,1px)}91%{transform:translate(3px,-1px)}94%{transform:translate(2px,0)}}@keyframes ghostA{0%,89%,93%,100%{opacity:0}90%,91%{opacity:.75;transform:translate(-3px,1px)}}@keyframes ghostB{0%,89%,93%,100%{opacity:0}90%,91%{opacity:.75;transform:translate(3px,-1px)}}.hidden-loading{opacity:0;visibility:hidden}#app{min-height:100vh;display:flex;opacity:0;transition:opacity .6s}#app.ready{opacity:1}.browser-sidebar{width:368px;flex:0 0 368px;background:#f0f0f0;border-right:1px solid #d3d3d3;padding:56px 32px 25px;min-height:100vh}.tab-heading{background:#dedede;border-radius:12px;padding:13px 16px;font-weight:750;font-size:19px;margin-bottom:16px}.tab-item{display:flex;align-items:center;gap:12px;height:40px;white-space:nowrap;font-size:17px;letter-spacing:-.045em}.tab-icon{width:32px;height:32px;border-radius:4px;background:#dedede;flex-shrink:0}.tab-item .pinned{font-size:12px;color:#999;margin-left:auto}.side-section{font-weight:750;color:#444;font-size:18px;margin:27px 0 12px}.main{min-width:0;flex:1}#login-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 70px}.logo{font-size:80px;letter-spacing:-.055em;color:#269c43;font-weight:900;margin:0 0 33px}.login-card{width:min(640px,100%);height:560px;border:1.5px solid #dedede;border-radius:16px;padding:75px 78px 45px}.field{margin-bottom:43px;position:relative}.field label{display:block;color:#999;font-size:20px;font-weight:600;margin-bottom:8px}.field input{border:0;border-bottom:2px solid #c9c9c9;outline:none;width:100%;padding:0 30px 10px 0;font-size:23px;font-weight:650;letter-spacing:-.04em;border-radius:0;background:transparent}.field input:focus{border-color:#269c43}.clear{position:absolute;right:12px;bottom:15px;border:0;background:#999;color:white;width:20px;height:20px;border-radius:50%;font-size:13px;line-height:20px;padding:0}.field.password{margin-bottom:39px}.field.error input{border-color:#ff5b60}.error-message{font-size:12px;color:#ff1717;font-weight:700;position:absolute;top:79px;left:0;white-space:nowrap}.options{display:flex;align-items:center;justify-content:space-between;color:#555;font-size:17px;font-weight:650;margin-bottom:20px}.remember{display:flex;gap:8px;align-items:center}.remember input{accent-color:#999;width:19px;height:19px}.toggle-wrap{display:flex;align-items:center;gap:9px}.toggle{width:40px;height:22px;background:#aaa;border:0;border-radius:20px;padding:3px;display:flex;align-items:center}.toggle:after{content:"";width:16px;height:16px;background:white;border-radius:50%;transition:transform .2s}.toggle.on{background:#269c43}.toggle.on:after{transform:translateX(18px)}.login-buttons{display:flex;gap:8px}.login-buttons button{height:56px;border:0;border-radius:15px;font-size:20px;font-weight:750;flex:1}.passkey{background:#f3f3f3;color:#444}.submit{background:#269c43;color:white}.links{text-align:center;margin-top:38px;color:#999;font-size:15px}.links span{padding:0 12px;border-right:1px solid #ccc}.links span:last-child{border:0;color:#35b359}#mail-page{display:none;min-height:100vh}.mail-header{height:96px;background:#fafafa;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;padding:0 48px 0 40px}.mail-brand{font-size:36px;font-weight:850;letter-spacing:-.06em}.mail-brand strong{font-size:48px;color:#269c43}.greeting{font-size:20px;color:#555}.mail-layout{display:flex;min-height:calc(100vh - 96px)}.mail-nav{width:320px;flex:0 0 320px;background:#fafafa;border-right:1px solid #d8d8d8;padding:32px 28px}.nav-action{width:240px;height:56px;border:0;border-radius:12px;background:#269c43;color:white;font-size:19px;font-weight:800;margin-bottom:8px}.counts{display:flex;justify-content:space-around;margin:14px 0 28px}.count{text-align:center;color:#999;font-size:12px}.count b{display:block;color:#7060dc;font-size:20px;margin-bottom:3px}.nav-divider{height:2px;background:#e5e5e5;margin:16px 0}.folder{height:48px;width:100%;display:flex;align-items:center;gap:12px;border:0;background:transparent;text-align:left;border-radius:9px;padding:0 12px;font-size:17px;white-space:nowrap;letter-spacing:-.045em}.folder.selected{background:#e3edf8;color:#1169c7;font-weight:750}.folder-icon{width:32px;height:32px;border-radius:4px;background:#dedede;flex-shrink:0}.folder.selected .folder-icon{background:#a2bcd7}.mail-content{flex:1;min-width:0;padding:32px 32px}.mail-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid #eee;padding-bottom:24px;min-height:64px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #bbb;border-radius:30px;background:white;color:#777;font-size:16px;padding:8px 20px;font-weight:650}.chip.active{border-color:#269c43;color:#269c43}.searchbox{border-radius:30px;background:#ececf3;color:#a3a8bf;width:240px;height:40px;padding:0 18px;display:flex;align-items:center;gap:8px}.searchbox input{width:100%;border:0;background:transparent;outline:none;min-width:0}.searchbox input::placeholder{color:#a3a8bf}.magnifier{font-size:25px}.mail-list{margin-top:46px;border-top:2px solid #e8e8e8}.mail-row{min-height:48px;display:grid;grid-template-columns:32px 56px 124px minmax(170px,1fr) 142px;align-items:center;gap:8px;border-bottom:1px solid #f0f0f0;padding:0 16px;font-size:15px;letter-spacing:-.04em}.check{appearance:none;width:24px;height:24px;border:1.5px solid #b0bfcc;border-radius:8px;cursor:pointer;position:relative}.check:checked{background:#269c43;border-color:#269c43}.check:checked:after{content:'✓';color:white;position:absolute;left:5px;top:0;font-size:17px;font-weight:700}.important{font-size:13px;color:#aab7c4;background:white;border:1px solid #aab7c4;border-radius:10px;padding:3px 9px;font-weight:700;width:49px}.important.on{background:#b0bbc5;color:white}.sender{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.subject{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.date{justify-self:end;color:#444;white-space:nowrap}.empty{color:#c6c6c6;text-align:center;margin:36px 0;font-size:17px}.row-checked{background:#f0f8f1}.mail-row button,.mail-row input{flex-shrink:0}@media(max-width:1100px){.browser-sidebar{width:260px;flex-basis:260px;padding:35px 18px}.tab-item{font-size:14px}.tab-item .pinned{display:none}.mail-nav{width:250px;flex-basis:250px;padding:25px 12px}.nav-action{width:100%}.mail-content{padding:25px 14px}.mail-row{grid-template-columns:28px 52px 90px minmax(140px,1fr) 105px;font-size:13px;padding:0 6px;gap:5px}.date{font-size:12px}}@media(max-width:750px){.browser-sidebar{display:none}#login-page{padding:30px 16px}.logo{font-size:62px}.login-card{height:auto;min-height:490px;padding:52px 30px 35px}.field label{font-size:16px}.field input{font-size:19px}.options{font-size:13px}.login-buttons button{font-size:16px}.error-message{font-size:10px;white-space:normal}.mail-header{height:72px;padding:0 15px}.mail-brand{font-size:25px}.mail-brand strong{font-size:35px}.greeting{font-size:13px}.mail-layout{display:block}.mail-nav{width:100%;border-right:0;border-bottom:1px solid #ddd;padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nav-action{width:auto;height:38px;font-size:13px;padding:0 12px;margin:0}.counts,.nav-divider,.folder:not(.primary){display:none}.folder.primary{width:auto;height:38px;padding:0 9px;font-size:13px}.folder-icon{width:18px;height:18px}.mail-content{padding:15px 9px}.mail-toolbar{align-items:flex-start;flex-direction:column}.chip{font-size:12px;padding:6px 10px}.searchbox{width:100%;height:32px}.mail-list{margin-top:18px}.mail-row{grid-template-columns:24px 46px 65px minmax(90px,1fr);gap:4px;font-size:11px;padding:6px 2px}.date{grid-column:4;justify-self:start;color:#999;font-size:10px}.important{width:42px;font-size:11px;padding:3px}.check{width:20px;height:20px}.check:checked:after{left:3px;top:-1px}}
+
+.loading-stack{display:flex;flex-direction:column;align-items:center;gap:35px}.loading-text{min-height:1.3em;white-space:pre;animation:none}.loading-text.glitching{animation:glitch .42s steps(2,end) 3}.loading-text.glitching:before{animation:ghostA .42s steps(2,end) 3}.loading-text.glitching:after{animation:ghostB .42s steps(2,end) 3}.type-cursor{display:inline-block;font-weight:400;margin-left:3px;animation:cursorBlink .65s steps(1) infinite}.sound-enable{border:1px solid #555;border-radius:20px;background:#222;color:#ddd;font-size:13px;padding:9px 17px;cursor:pointer;transition:opacity .25s}.sound-enable:disabled{opacity:.4;cursor:default}@keyframes cursorBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* v20: keep the typewriter and kanji on the same optical center. */
+#loading .loading-stack{position:static;display:contents}
+#loading .loading-text{position:absolute;left:0;right:0;top:50%;margin-top:-.65em;text-align:center;z-index:2;transition:opacity .65s ease,filter .65s ease}
+#loading .sound-enable{position:fixed;left:50%;bottom:clamp(25px,7vh,75px);transform:translateX(-50%);z-index:100;white-space:nowrap;max-width:calc(100vw - 32px)}
+#loading.third-cycle .loading-text{opacity:.48;filter:blur(2px)}
+#loading.third-cycle .loading-text:before,#loading.third-cycle .loading-text:after{opacity:.25}
+#title-interlude.overlap-loading .kanji-sequence{z-index:8}
+#title-interlude.overlap-loading .kanji-word{position:relative;top:0;left:0}
+#loading.third-cycle .sound-enable{opacity:0;pointer-events:none}
+/* Third loading pass overlaps the Chinese-character title while the signal decays. */
+#title-interlude.overlap-loading{background:transparent;pointer-events:none}
+#title-interlude.overlap-loading .kanji-sequence{z-index:8}
+#title-interlude.overlap-loading .kanji-word{text-shadow:0 0 13px rgba(255,0,0,.28)}
+#title-interlude.overlap-loading::before{z-index:9}
+#title-interlude.overlap-loading .glitch-band{z-index:10}
+#loading.third-cycle .loading-text{animation:glitch .32s steps(2,end) infinite}
+#loading.third-cycle .loading-text:before{animation:ghostA .32s steps(2,end) infinite}
+#loading.third-cycle .loading-text:after{animation:ghostB .32s steps(2,end) infinite}
+/* Post-login corrupted title interlude: single transparent-mask glyph, no ghost image */
+#title-interlude.final div.title-symbol{opacity:1!important;visibility:visible!important;background-color:#ff0000!important;animation:none!important;display:block!important}
+#title-interlude.final:not(.flash)::after{opacity:0!important;animation:none!important}
+#title-interlude{position:fixed;inset:0;background:#0e0e0e;z-index:80;display:none;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+#title-interlude.active{display:flex}
+#title-interlude::before{content:"";position:absolute;inset:-15%;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(150,150,150,.055) 4px,transparent 5px);mix-blend-mode:screen;z-index:5}
+#title-interlude.corrupt::before{animation:screenNoise .087s steps(2,end) infinite;opacity:.52}
+#title-interlude::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;background:rgba(255,255,255,0)}
+#title-interlude.flash::after{animation:hardFlash .373s steps(1,end) both}
+.title-symbol{width:clamp(96px,9vw,142px);aspect-ratio:102/223;height:auto;position:relative;z-index:3;opacity:0;background-color:#450000;-webkit-mask-image:var(--title-mask);mask-image:var(--title-mask);-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:contain;mask-size:contain;transform:translateZ(0)}
+#title-interlude.reveal div.title-symbol{opacity:1;animation:titleColor 3.1s linear forwards}
+#title-interlude.final div.title-symbol{opacity:1;background-color:#ff0000;animation:none}
+#title-interlude .title-ghost{position:absolute;z-index:2;opacity:0;pointer-events:none}
+#title-interlude.corrupt .title-ghost{display:none}
+#title-interlude .glitch-band{position:absolute;left:-10%;width:120%;height:7%;top:45%;background:rgba(125,125,125,.13);opacity:0;z-index:6;pointer-events:none}
+#title-interlude.corrupt .glitch-band{animation:bandMove .18s steps(3,end) infinite}
+@keyframes titleColor{0%{background-color:#450000}100%{background-color:#ff0000}}
+@keyframes titleShake{0%,45%,100%{transform:translate(0,0)}50%{transform:translate(-5px,2px) skewX(2deg)}65%{transform:translate(4px,-2px)}75%{transform:translate(-2px,0)}}
+@keyframes screenNoise{0%{transform:translate(0,0)}25%{transform:translate(-7px,8px)}50%{transform:translate(8px,-6px)}75%{transform:translate(-3px,12px)}100%{transform:translate(0,0)}}
+@keyframes ghostTitle{0%,40%,100%{opacity:0;transform:translate(0)}45%{opacity:.7;transform:translate(-12px,3px);filter:drop-shadow(5px 0 #ff0000)}55%{opacity:.5;transform:translate(13px,-4px)}}
+@keyframes bandMove{0%,100%{opacity:0;top:8%}30%{opacity:.55;top:72%}65%{opacity:.2;top:28%}}
+@keyframes hardFlash{0%{background:#555}18%{background:#050505}35%{background:#383838}48%{background:#000}65%{background:#4a4a4a}78%,100%{background:transparent}}
+@keyframes finalFlicker{0%{opacity:0}20%{opacity:1}30%{opacity:.1}45%,100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#title-interlude .title-symbol{animation:none!important}#title-interlude.reveal div.title-symbol,#title-interlude.final div.title-symbol{opacity:1}}
+
+/* Absolute-black background throughout the drum-only buildup and Korean reveal. */
+#title-interlude.pure-black{background:#000!important}
+#title-interlude.pure-black::before,#title-interlude.pure-black::after,#title-interlude.pure-black .glitch-band{display:none!important;animation:none!important}
+/* Four-character title interference sequence */
+#title-interlude .kanji-sequence{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;opacity:0}
+#title-interlude.kanji-phase .kanji-sequence{opacity:1}
+#title-interlude.kanji-phase .title-symbol{opacity:0!important;animation:none!important}
+.kanji-word{font-family:Pretendard,"Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif;font-size:clamp(58px,6.3vw,100px);font-weight:800;letter-spacing:-.08em;white-space:nowrap;color:#a40000;text-shadow:0 0 8px rgba(255,0,0,.14);position:relative;line-height:1.2}
+.kanji-word::before,.kanji-word::after{content:attr(data-word);position:absolute;inset:0;opacity:0;pointer-events:none}
+.kanji-word.change-glitch{animation:kanjiJolt .167s steps(2,end) 1}
+.kanji-word.change-glitch::before{color:#ff3333;animation:kanjiGhostLeft .167s steps(2,end) 1}
+.kanji-word.change-glitch::after{color:#650000;animation:kanjiGhostRight .167s steps(2,end) 1}
+@keyframes kanjiJolt{0%,100%{transform:translate(0)}20%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0)}}
+@keyframes kanjiGhostLeft{0%,100%{opacity:0}20%,55%{opacity:.7;transform:translate(-5px,1px);clip-path:inset(5% 0 48% 0)}}
+@keyframes kanjiGhostRight{0%,100%{opacity:0}35%,75%{opacity:.55;transform:translate(4px,-1px);clip-path:inset(53% 0 5% 0)}}
+/* Burn-through transition: login remains visible beneath the advancing charred edge */
+#burn-transition{position:fixed;inset:0;width:100%;height:100%;z-index:75;pointer-events:none;display:none}
+#burn-transition.active{display:block}
+
+/* Bold handwritten Korean title: layered masks expand the glyph silhouette without a colored rectangle. */
+#title-interlude .title-symbol{
+  -webkit-mask-image:var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask);
+  mask-image:var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask),var(--title-mask);
+  -webkit-mask-position:center,calc(50% - 1.3px) center,calc(50% + 1.3px) center,center calc(50% - 1.3px),center calc(50% + 1.3px),calc(50% - 1px) calc(50% - 1px),calc(50% + 1px) calc(50% - 1px),calc(50% - 1px) calc(50% + 1px),calc(50% + 1px) calc(50% + 1px);
+  mask-position:center,calc(50% - 1.3px) center,calc(50% + 1.3px) center,center calc(50% - 1.3px),center calc(50% + 1.3px),calc(50% - 1px) calc(50% - 1px),calc(50% + 1px) calc(50% - 1px),calc(50% - 1px) calc(50% + 1px),calc(50% + 1px) calc(50% + 1px);
+}
+
+/* v22: third loading cycle dissolves into signal interference before a hard cut. */
+#loading.dissolve-cycle .loading-text{opacity:0;filter:blur(7px);transition:opacity 1.2s ease,filter 1.2s ease}
+#loading.dissolve-cycle::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(95,95,95,.13) 6px,transparent 8px);animation:screenNoise .12s steps(2,end) infinite}
+#loading.dissolve-cycle::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(transparent 0%,rgba(100,100,100,.15) 48%,transparent 52%);animation:bandMove .19s steps(2,end) infinite}
+#title-interlude.buildup::before{opacity:.68;animation:screenNoise .055s steps(2,end) infinite}
+#title-interlude.buildup .glitch-band{animation:bandMove .1s steps(3,end) infinite;opacity:.7}
+/* A true silent blackout between the last kanji and Korean title. */
+#title-interlude.silent-blackout{background:#000!important}
+#title-interlude.silent-blackout::before,#title-interlude.silent-blackout::after,#title-interlude.silent-blackout .glitch-band,#title-interlude.silent-blackout .kanji-sequence,#title-interlude.silent-blackout .title-symbol{display:none!important;animation:none!important}
+
+/* v29: one centered kanji title, switching every 0.1 seconds during film winding. */
+#title-interlude.film-kanji .kanji-sequence{opacity:1!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:0!important;padding:0 14px}
+#title-interlude.film-kanji .kanji-word{font-size:clamp(48px,8vw,110px);letter-spacing:-.07em;white-space:nowrap;transition:none}
+#title-interlude.film-kanji .kanji-word.film-swap{animation:filmKanjiPulse .075s steps(2,end) 1}
+@keyframes filmKanjiPulse{0%{opacity:.48;filter:blur(2px)}100%{opacity:1;filter:none}}
+#title-interlude.film-kanji .title-symbol{opacity:0!important;visibility:hidden!important}
+
+/* SVTER lock screen, inserted between the title and the mail sign-in. */
+#svter-lock{position:fixed;inset:0;z-index:60;color:white;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .65s ease,visibility .65s;transform:translateY(0);font-family:Pretendard,-apple-system,sans-serif;letter-spacing:-.045em}
+#svter-lock.lock-visible{opacity:1;visibility:visible}
+#svter-lock.lock-unlocking{transform:translateY(-105%);transition:transform .85s cubic-bezier(.65,0,.25,1),opacity .85s ease;opacity:1;visibility:visible}
+#svter-lock .lock-wallpaper{position:absolute;inset:-3%;background-image:url(shindo-lock-wallpaper-v815.jpg);background-size:cover;background-position:center;z-index:-1}
+#svter-lock .lock-content{position:absolute;inset:0;transition:filter .4s ease,transform .4s ease;display:flex;align-items:center;flex-direction:column}
+#svter-lock.pin-open .lock-content{filter:blur(17px) brightness(.6);transform:scale(1.045);pointer-events:none}
+#svter-lock .lock-clock{position:absolute;top:clamp(68px,14.3vh,145px);left:0;right:0;text-align:center;font-size:clamp(86px,9.2vw,145px);font-weight:850;line-height:1.04;letter-spacing:-.07em;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px #002b3340}
+#svter-lock .lock-date{position:absolute;top:clamp(175px,30.5vh,294px);left:0;right:0;text-align:center;font-size:clamp(20px,2.15vw,34px);font-weight:550;white-space:nowrap}
+#svter-lock .lock-notifications{position:absolute;top:45%;width:min(560px,calc(100vw - 34px));display:flex;flex-direction:column;gap:8px}
+#svter-lock .lock-notice{border:0;text-align:left;width:100%;min-height:104px;padding:22px 32px;background:linear-gradient(110deg,rgba(0,72,89,.55),rgba(0,43,49,.88));border-radius:13px;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 3px 16px #001b2514;transition:transform .2s,background .2s}
+#svter-lock .lock-notice:active{transform:scale(.99)}
+#svter-lock .notice-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#svter-lock .notice-heading strong{font-size:24px;font-weight:850;letter-spacing:-.055em}
+#svter-lock .notice-heading time{font-size:13px;font-weight:500;white-space:nowrap}
+#svter-lock .notice-body{font-size:19px;margin-top:2px;font-weight:540;line-height:1.4}
+#svter-lock .lock-notice.arriving{animation:lockNotificationIn .55s cubic-bezier(.15,.8,.22,1) both}
+@keyframes lockNotificationIn{from{opacity:0;transform:translateY(-35px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+#svter-lock .lock-open-btn{position:absolute;bottom:12.5%;left:50%;transform:translateX(-50%);border:0;border-radius:15px;background:#fff;color:#123c3b;font-size:25px;font-weight:850;padding:12px 26px;white-space:nowrap}
+#svter-lock .pin-layer{position:absolute;inset:0;display:flex;align-items:center;flex-direction:column;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s}
+#svter-lock.pin-open .pin-layer{opacity:1;visibility:visible;pointer-events:auto}
+#svter-lock .pin-prompt{position:absolute;top:29%;font-size:clamp(24px,2.4vw,34px);font-weight:550;text-align:center;padding:0 16px}
+#svter-lock .pin-hint{position:absolute;top:52%;font-size:19px;font-weight:550}
+#svter-lock .pin-form{position:absolute;top:56.6%;display:flex;align-items:center;flex-direction:column;gap:24px;width:min(400px,calc(100vw - 48px))}
+#svter-lock .pin-input{width:100%;height:56px;border:0;border-radius:15px;background:rgba(78,159,179,.55);outline:none;color:white;text-align:center;font-size:29px;letter-spacing:.35em;font-weight:650;padding:0 14px;caret-color:white}
+#svter-lock .pin-input:focus{box-shadow:0 0 0 2px #ffffff88}
+#svter-lock .pin-submit{border:0;border-radius:15px;background:#fff;color:#123c3b;font-size:25px;font-weight:850;padding:12px 26px}
+#svter-lock .pin-back{position:absolute;left:24px;top:25px;background:#052b3366;color:white;border:1px solid #ffffff55;border-radius:50%;width:43px;height:43px;font-size:24px;cursor:pointer}
+@media(max-width:600px){#svter-lock .lock-clock{top:17%;font-size:clamp(68px,16vw,105px)}#svter-lock .lock-date{top:31%;font-size:clamp(17px,4.4vw,25px)}#svter-lock .lock-notifications{top:44%}#svter-lock .lock-notice{min-height:83px;padding:14px 18px}#svter-lock .notice-heading strong{font-size:20px}#svter-lock .notice-body{font-size:15px}#svter-lock .lock-open-btn{bottom:11%;font-size:21px}#svter-lock .pin-prompt{top:31%}#svter-lock .pin-hint{top:52%}#svter-lock .pin-form{top:57%}}
+
+/* v33: truly centered, consistently spaced clock and date */
+#svter-lock .lock-datetime{position:absolute;top:clamp(68px,14.3vh,145px);left:0;right:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,2.7vh,30px);text-align:center;pointer-events:none}
+#svter-lock .lock-datetime .lock-clock{position:static;inset:auto;width:100%;text-align:center;line-height:1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+#svter-lock .lock-datetime .lock-date{position:static;inset:auto;width:100%;text-align:center;font-weight:350;line-height:1.25;letter-spacing:-.035em}
+@media(max-width:600px){#svter-lock .lock-datetime{top:17%;gap:clamp(16px,2.4vh,26px)}}
+#svter-lock.pin-open .pin-layer{cursor:pointer}
+#svter-lock.pin-open .pin-form,#svter-lock.pin-open .pin-form *{cursor:auto}
+#svter-lock.pin-open .pin-submit{cursor:pointer}
+
+/* v34: gentle motion for lock / PIN transitions, without changing the opening. */
+#svter-lock{transition:opacity .85s cubic-bezier(.22,1,.36,1),visibility .85s;will-change:opacity,transform}
+#svter-lock .lock-content{transition:filter .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),opacity .7s ease;transform-origin:50% 45%;will-change:filter,transform}
+#svter-lock.pin-open .lock-content{filter:blur(14px) brightness(.57);transform:scale(1.025)}
+#svter-lock .pin-layer{transition:opacity .6s cubic-bezier(.22,1,.36,1),visibility .6s;will-change:opacity}
+#svter-lock .pin-prompt,#svter-lock .pin-hint,#svter-lock .pin-form{transition:transform .65s cubic-bezier(.22,1,.36,1),opacity .65s ease;transform:translateY(12px);opacity:0}
+#svter-lock.pin-open .pin-prompt,#svter-lock.pin-open .pin-hint,#svter-lock.pin-open .pin-form{transform:translateY(0);opacity:1}
+#svter-lock .lock-notice{transition:transform .32s cubic-bezier(.22,1,.36,1),background .32s ease,box-shadow .32s ease}
+#svter-lock .lock-open-btn,#svter-lock .pin-submit{transition:background .25s ease,box-shadow .25s ease,filter .25s ease}
+#svter-lock .lock-open-btn:active,#svter-lock .pin-submit:active{filter:brightness(.92)}
+#svter-lock .lock-notice.arriving{animation:lockNotificationIn .8s cubic-bezier(.22,1,.36,1) both}
+#svter-lock.lock-unlocking{transform:translateY(-105%);transition:transform 1.05s cubic-bezier(.76,0,.2,1),opacity 1.05s ease}
+@media(prefers-reduced-motion:reduce){#svter-lock .lock-content,#svter-lock .pin-layer,#svter-lock .pin-prompt,#svter-lock .pin-hint,#svter-lock .pin-form{transition-duration:.15s}}
+
+/* Opening fiction disclaimer: displayed before the existing loading sequence. */
+#fiction-disclaimer{position:fixed;inset:0;z-index:150;background:#0d0d0d;color:#ededed;display:flex;align-items:center;justify-content:center;padding:28px;opacity:0;visibility:visible;pointer-events:none;transition:opacity .7s ease;}
+#fiction-disclaimer.visible{opacity:1;}
+#fiction-disclaimer.dismissed{opacity:0;visibility:hidden;}
+#fiction-disclaimer .disclaimer-copy{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;text-align:center;font-size:clamp(15px,2.05vw,29px);font-weight:750;letter-spacing:-.055em;line-height:1.42;word-break:keep-all;max-width:1100px;}
+@media(max-width:640px){#fiction-disclaimer .disclaimer-copy{font-size:clamp(15px,3.8vw,22px);line-height:1.55;}}
+
+/* v37: opened mail, composer and send confirmation */
+.mail-row.openable{cursor:pointer}.mail-row.openable:hover{background:#f3f8fc}.mail-panel{display:none;min-height:calc(100vh - 230px);background:white}.mail-panel.active{display:block}.mail-content.panel-mode #mail-list,.mail-content.panel-mode #empty-label{display:none}.mail-content.panel-mode .mail-toolbar{padding-bottom:24px}.panel-top{border-bottom:2px solid #e7e7e7;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:55px}.panel-label{border:1px solid #269c43;color:#269c43;border-radius:24px;padding:7px 20px;font-weight:700;font-size:16px}.panel-actions{display:flex;align-items:center;gap:6px}.panel-actions button,.panel-subnav button{border:0;background:transparent;padding:9px 11px;font-size:15px;cursor:pointer;color:#222}.panel-actions button:hover,.panel-subnav button:hover{color:#269c43}.panel-subnav{display:flex;gap:0;border-bottom:2px solid #e8e8e8;align-items:center;min-height:48px}.panel-subnav button+button{border-left:1px solid #ddd}.panel-subnav .send-action{border:1px solid #269c43;color:#269c43;border-radius:8px;padding:5px 12px}.panel-meta{border-bottom:1px solid #eee;padding:20px 16px 24px}.panel-subject-row{display:flex;align-items:center;gap:12px;justify-content:space-between}.panel-subject-row h2{font-size:17px;margin:0;flex:1;line-height:1.5;letter-spacing:-.04em}.panel-time{font-size:14px;color:#444;white-space:nowrap}.panel-important{border:0;border-radius:14px;background:#b5c1ca;color:white;padding:4px 14px;font-size:12px;font-weight:750}.panel-person{display:flex;align-items:center;gap:16px;margin:12px 0 0 60px;font-size:14px}.panel-person span{background:#e9eaf1;border-radius:20px;padding:5px 16px}.panel-body{position:relative;padding:64px 28px 56px;min-height:440px;white-space:pre-line;line-height:1.65;font-size:15px;letter-spacing:-.035em;border-bottom:1px solid #eee}.attachment{display:flex;justify-content:flex-end;align-items:center;gap:12px;font-size:14px;margin:-24px 0 36px}.attachment button{background:#ececf3;border:0;border-radius:20px;padding:6px 14px;color:#333}.compose-subject{border:0;background:transparent;font:inherit;font-weight:700;flex:1;min-width:0;outline:none}.compose-person input{border:0;background:transparent;outline:none;font:inherit;flex:1;min-width:0}.compose-person input::placeholder,.compose-subject::placeholder,.compose-body::placeholder{color:#b5b5b5}.compose-body{width:100%;min-height:340px;border:0;outline:none;resize:vertical;font:inherit;line-height:1.6;padding:0;background:transparent}.panel-body.compose-area{padding-top:75px}.send-confirm{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:520px;text-align:center;gap:12px}.send-confirm .success-tag{border:1px solid #269c43;color:#269c43;border-radius:7px;padding:8px 24px;font-weight:700}.send-confirm strong{font-size:19px}.send-confirm p{margin:0;color:#999}.send-confirm button{border:1px solid #ddd;background:white;color:#999;border-radius:5px;padding:7px 15px;cursor:pointer}.send-confirm .confirm-buttons{display:flex;gap:6px;margin-top:28px}
+@media(max-width:750px){.panel-subject-row{flex-wrap:wrap}.panel-time{font-size:11px}.panel-body{padding:35px 12px;min-height:350px;font-size:13px}.panel-person{margin-left:0;gap:8px;font-size:12px}.panel-person span{padding:4px 8px}.panel-actions button,.panel-subnav button{font-size:12px;padding:7px}.panel-label{font-size:12px;padding:6px 12px}.mail-panel{min-height:60vh}}
+
+/* v38: alignment, composer spacing, and persistent importance */
+.mail-brand{font-size:32px;font-weight:800;letter-spacing:-.045em}
+.mail-nav .nav-action{display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;box-sizing:border-box}
+.panel-subnav{padding:9px 0 12px;min-height:62px;box-sizing:border-box;gap:3px}
+.panel-subnav .send-action{margin:0 8px 0 0;align-self:center;line-height:1.3}
+.panel-subnav button+button{border-left:1px solid #ddd}
+.panel-important.compose-importance{cursor:pointer;flex-shrink:0;transition:background .2s ease,color .2s ease}
+.panel-important.is-important{background:#b5c1ca;color:#fff}
+.panel-important.is-unimportant{background:#eceef1;color:#777}
+@media(max-width:750px){.mail-brand{font-size:24px}.panel-subnav{min-height:58px;padding:9px 0 12px;flex-wrap:wrap}}
+
+/* v39: center both primary action buttons within the sidebar itself */
+.mail-nav > .nav-action{display:flex;align-items:center;justify-content:center;width:100%;max-width:240px;margin-left:auto;margin-right:auto;text-align:center;box-sizing:border-box;}
+
+/* v40: original supplied red title artwork, centered on absolute black. */
+#title-interlude.final .title-symbol,
+#title-interlude.final div.title-symbol,
+#title-interlude.reveal .title-symbol {
+  width: min(36vw, 190px) !important;
+  height: min(72vh, 610px) !important;
+  aspect-ratio: auto !important;
+  background-color: transparent !important;
+  background-image: url("data:image/png;base64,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") !important;
+  background-repeat: no-repeat !important;
+  background-position: center center !important;
+  background-size: contain !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  -webkit-mask: none !important;
+  mask: none !important;
+}
+#title-interlude.final { background: #000 !important; }
+@media(max-width:600px){#title-interlude.final .title-symbol{width:min(55vw,190px)!important;height:min(68vh,550px)!important}}
+.church-site-link{display:inline-flex;align-items:center;justify-content:center;margin-top:30px;background:#8390b8;color:#fff!important;text-decoration:none;font-size:16px;font-weight:750;padding:11px 26px;border-radius:8px}.church-site-link:hover{background:#6d7aa4}.welcome-copy{line-height:1.55}.pending-attachment{cursor:not-allowed;opacity:.7}.verification-copy{line-height:1.55}.verification-digits{display:flex;gap:4px;margin:8px 0 15px}.verification-digits span{display:flex;align-items:center;justify-content:center;width:40px;height:48px;border-radius:12px;background:#e7e7e7;font-size:26px;font-weight:800;color:#222}.verification-credentials{line-height:1.4}
+/* Mobile mail redesign v11 */
+.panel-mobile-chips{display:none}
+.mail-brand button{border:0;background:transparent;padding:0;font:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;cursor:pointer}
+.mobile-back-chevron{display:none}
+.mobile-menu-toggle,.panel-menu-toggle{display:none}
+.attachment button{display:inline-flex;align-items:center;gap:10px;justify-content:center}
+.download-glyph{flex:none;opacity:.65}
+.panel-important[data-detail-kind]{cursor:pointer;flex:none}
+.panel-subnav button{display:flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:750px){
+ #mail-page{position:relative;font-size:14px;letter-spacing:-.055em}
+ .mail-header{height:64px;padding:0 20px;background:#fafafa}
+ .mail-brand{font-size:22px!important;letter-spacing:-.06em}
+ .mobile-back-chevron{display:inline-block;font-size:35px;vertical-align:-2px;margin-right:6px;font-weight:400;line-height:.6}
+ .greeting{font-size:11px;letter-spacing:-.05em}
+ .mail-layout{display:block;min-height:calc(100vh - 64px)}
+ .mail-nav{display:none!important;position:absolute;top:64px;left:0;right:0;z-index:15;background:#fafafa!important;min-height:calc(100vh - 64px);width:100%!important;border-right:0!important;border-bottom:0!important;padding:26px 28px!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-shadow:none}
+ #mail-page.mobile-menu-open .mail-nav{display:flex!important}
+ #mail-page.mobile-menu-open .mail-content{display:none}
+ .mail-nav>.nav-action{width:100%!important;max-width:none!important;height:52px!important;margin:0 0 8px!important;font-size:16px!important;border-radius:11px!important}
+ .mail-nav .counts{display:flex!important;justify-content:space-around!important;width:100%;padding:15px 0 14px}
+ .mail-nav .count{font-size:11px!important;text-align:center}
+ .mail-nav .count b{display:block;font-size:19px!important}
+ .mail-nav .nav-divider{display:block!important;width:100%;height:1px;background:#dedede;margin:8px 0 12px}
+ .mail-nav .folder{display:flex!important;min-height:43px;height:43px!important;width:100%!important;font-size:14px!important;padding:0 12px!important;gap:11px!important;flex:none!important;border-radius:8px!important}
+ .mail-nav .folder-icon{width:28px!important;height:28px!important}
+ .mail-content{padding:0!important}
+ .mail-toolbar{min-height:0!important;padding:0 18px!important;display:flex!important;flex-direction:row!important;align-items:center!important;border-bottom:1px solid #e8e8e8!important}
+ .chips{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px!important;min-height:56px;scrollbar-width:none;width:100%}
+ .chips::-webkit-scrollbar{display:none}
+ .chip{flex:none!important;white-space:nowrap!important;padding:6px 12px!important;font-size:12px!important}
+ .mobile-menu-toggle,.panel-menu-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;border:0;background:#249e47;color:white;border-radius:22px;font-size:12px;font-weight:750;padding:7px 13px;cursor:pointer}
+ .mail-list{margin-top:0!important;border-top:0!important}
+ .mail-row{display:grid!important;grid-template-columns:26px 45px minmax(60px,88px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;column-gap:7px!important;row-gap:2px!important;min-height:71px!important;padding:10px 18px!important;font-size:12px!important;border-bottom:1px solid #ececec!important;letter-spacing:-.065em}
+ .mail-row .check{grid-column:1;grid-row:1/3;width:24px!important;height:24px!important;align-self:center}
+ .mail-row .important{grid-column:2;grid-row:1/3;align-self:center;padding:5px 7px!important;font-size:11px!important}
+ .mail-row .sender{grid-column:3;grid-row:1/3;align-self:center;font-size:12px!important}
+ .mail-row .subject{grid-column:4;grid-row:1;font-size:12px!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:end}
+ .mail-row .date{grid-column:4!important;grid-row:2;justify-self:start!important;font-size:11px!important;color:#929292!important;align-self:start}
+ .empty{font-size:12px!important;margin-top:20px!important;color:#aaa!important}
+ .mail-content.panel-mode .mail-toolbar{display:none!important}
+ .mail-panel{min-height:calc(100vh - 64px)!important}
+ .panel-top{height:56px!important;min-height:56px!important;border-bottom:1px solid #e8e8e8!important;position:relative;display:flex!important;align-items:center;padding:0 18px!important;gap:6px!important;overflow:hidden}
+ .panel-top .panel-label{display:none!important}
+ .panel-menu-toggle{position:static!important;z-index:2}.panel-mobile-chips{display:flex!important}.panel-mobile-chips{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;min-width:0}.panel-mobile-chip{display:inline-flex;white-space:nowrap;border:1px solid #bdbdbd;border-radius:18px;padding:6px 10px;color:#777;font-size:12px;font-weight:650}.panel-mobile-chip.active{color:#269c43;border-color:#269c43}
+ .panel-subnav{display:flex!important;flex-wrap:nowrap!important;min-height:55px!important;padding:0 18px!important;border-top:1px solid #eee;border-bottom:1px solid #e8e8e8!important;gap:0!important;overflow:hidden}
+ .panel-subnav button{font-size:12px!important;padding:9px 5px!important;flex:1;min-width:0;white-space:nowrap;letter-spacing:-.06em}
+ .panel-subnav button:first-child{flex:1.25}
+ .panel-subnav button+button{border-left:1px solid #e3e3e3!important}
+ .panel-meta{padding:28px 18px 27px!important}
+ .panel-subject-row{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;min-width:0}
+ .panel-subject-row h2{min-width:0!important;flex:1!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:15px!important;line-height:1.4!important;letter-spacing:-.07em!important}
+ .panel-important{font-size:11px!important;padding:5px 9px!important;white-space:nowrap!important}
+ .panel-time{font-size:10px!important;white-space:nowrap!important;flex:none;color:#888!important}
+ .panel-person{margin:13px 0 0!important;font-size:12px!important;gap:10px!important;letter-spacing:-.065em;min-width:0}
+ .panel-person span{min-width:0;max-width:calc(100vw - 116px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 10px!important}
+ .panel-body{padding:38px 18px 60px!important;min-height:calc(100vh - 300px)!important;font-size:13px!important;letter-spacing:-.06em!important;line-height:1.65!important}
+ .attachment{font-size:12px!important;gap:8px!important;margin:-8px 0 38px!important;white-space:nowrap}
+ .attachment button{font-size:11px!important;padding:6px 10px!important;max-width:65vw}
+ .church-site-link{font-size:13px!important;padding:9px 20px!important}
+}
+
+/* v12: Mobile slide-out mailbox drawer, matching supplied mockup */
+.mail-menu-backdrop{display:none}
+@media(max-width:750px){
+ #mail-page .mail-layout{position:relative;overflow:clip}
+ #mail-page .mail-nav{display:flex!important;position:fixed!important;top:64px!important;left:0!important;right:auto!important;bottom:0!important;width:min(320px,82vw)!important;min-height:0!important;height:calc(100dvh - 64px)!important;overflow-y:auto!important;overscroll-behavior:contain;z-index:101!important;transform:translate3d(-105%,0,0);visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.22,1,.36,1),visibility 0s linear .32s;box-shadow:2px 0 14px rgba(0,0,0,.05)!important;padding:26px 28px!important}
+ #mail-page.mobile-menu-open .mail-nav{display:flex!important;transform:translate3d(0,0,0);visibility:visible;pointer-events:auto;transition:transform .32s cubic-bezier(.22,1,.36,1),visibility 0s}
+ #mail-page.mobile-menu-open .mail-content{display:block!important}
+ #mail-page .mail-menu-backdrop{display:block;position:fixed;top:64px;right:0;bottom:0;left:0;z-index:100;border:0;padding:0;background:linear-gradient(90deg,rgba(0,0,0,.20),rgba(0,0,0,0) 100%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility 0s linear .32s}
+ #mail-page.mobile-menu-open .mail-menu-backdrop{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .32s ease,visibility 0s}
+ #mail-page .mail-row{min-height:62px!important;padding:7px 18px!important;row-gap:1px!important}
+ #mail-page .mail-row .subject{line-height:1.25!important}
+ #mail-page .mail-row .date{line-height:1.2!important}
+}
+@media(max-width:750px) and (prefers-reduced-motion:reduce){#mail-page .mail-nav,#mail-page .mail-menu-backdrop{transition:none!important}}
+
+/* v13: fixed mail header and compact, fully visible mobile drawer */
+@media(max-width:750px){
+ #svter-lock .lock-open-btn{font-size:0!important}
+ #svter-lock .lock-open-btn::after{content:'잠금해제하기';font-size:21px}
+ #mail-page .mail-header{position:sticky!important;top:0!important;z-index:110!important;height:64px!important;background:#fafafa!important}
+ #mail-page .mail-layout{overflow:visible!important}
+ #mail-page .mail-nav{top:64px!important;height:calc(100dvh - 64px)!important;box-sizing:border-box!important;align-content:flex-start!important;align-items:stretch!important;column-gap:8px!important;row-gap:0!important;padding:20px 28px 12px!important;overflow-y:auto!important;overflow-x:hidden!important}
+ #mail-page .mail-nav>.nav-action{width:calc(50% - 4px)!important;flex:0 0 calc(50% - 4px)!important;max-width:none!important;height:48px!important;min-height:48px!important;margin:0 0 8px!important;padding:0 2px!important;font-size:15px!important;border-radius:11px!important}
+ #mail-page .mail-nav .counts{display:flex!important;flex:0 0 100%!important;justify-content:space-evenly!important;align-items:center!important;width:100%!important;margin:4px 0 9px!important;padding:0!important;gap:0!important}
+ #mail-page .mail-nav .count{flex:1 1 0!important;font-size:10px!important;line-height:1.2!important}
+ #mail-page .mail-nav .count b{font-size:19px!important;margin:0 0 2px!important}
+ #mail-page .mail-nav .nav-divider{flex:0 0 100%!important;width:100%!important;margin:9px 0 10px!important;height:1px!important}
+ #mail-page .mail-nav .folder{flex:0 0 100%!important;height:41px!important;min-height:41px!important;padding:0 12px!important;font-size:15px!important;gap:12px!important;color:#222!important;font-weight:400!important}
+ #mail-page .mail-nav .folder b{font-weight:inherit!important}
+ #mail-page .mail-nav .folder.selected{background:#e3edf8!important;color:#0869bd!important;font-weight:800!important}
+ #mail-page .mail-nav .folder.selected b{font-weight:800!important}
+ #mail-page .mail-nav .folder-icon{flex:0 0 32px!important;width:32px!important;height:32px!important}
+ #mail-page .mail-menu-backdrop{top:64px!important}
+}
+@media(max-width:750px) and (max-height:650px){
+ #mail-page .mail-nav{padding-top:10px!important;padding-bottom:8px!important}
+ #mail-page .mail-nav>.nav-action{height:39px!important;min-height:39px!important;margin-bottom:5px!important}
+ #mail-page .mail-nav .counts{margin:2px 0 4px!important}
+ #mail-page .mail-nav .nav-divider{margin:5px 0 6px!important}
+ #mail-page .mail-nav .folder{height:34px!important;min-height:34px!important}
+ #mail-page .mail-nav .folder-icon{width:27px!important;height:27px!important;flex-basis:27px!important}
+}
+
+/* v14: correct mobile drawer grid: prevent flex-basis from stretching buttons vertically */
+@media (max-width:750px){
+ #mail-page .mail-nav{
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+   grid-auto-rows:max-content!important;
+   align-content:start!important;
+   align-items:start!important;
+   justify-items:stretch!important;
+   column-gap:8px!important;
+   row-gap:0!important;
+ }
+ #mail-page .mail-nav>.nav-action{
+   width:100%!important;max-width:none!important;
+   height:40px!important;min-height:40px!important;
+   flex:none!important;align-self:start!important;
+   margin:0 0 5px!important;
+   padding:0 4px!important;
+   line-height:1.1!important;
+ }
+ #mail-page .mail-nav>.counts,
+ #mail-page .mail-nav>.nav-divider,
+ #mail-page .mail-nav>.folder{
+   grid-column:1 / -1!important;
+   width:100%!important;
+   flex:none!important;
+ }
+ #mail-page .mail-nav>.counts{margin:5px 0 5px!important}
+ #mail-page .mail-nav>.nav-divider{margin:5px 0 6px!important}
+ #mail-page .mail-nav>.folder{height:39px!important;min-height:39px!important}
+}
+@media (max-width:750px) and (max-height:650px){
+ #mail-page .mail-nav>.nav-action{height:36px!important;min-height:36px!important}
+ #mail-page .mail-nav>.folder{height:33px!important;min-height:33px!important}
+}
+
+/* v19 — Fixed, compact PC tab box with no independent scrolling. */
+@media(min-width:751px){
+ .browser-sidebar-shell{height:100vh;height:100dvh;min-height:0!important;position:sticky!important;top:0;align-self:flex-start;overflow:hidden}
+ .browser-sidebar-shell>.browser-sidebar{height:100vh;height:100dvh;min-height:0!important;overflow:hidden;padding-top:clamp(12px,2.6vh,25px)!important;padding-bottom:clamp(12px,2.3vh,22px)!important}
+ .browser-sidebar-shell .tab-heading{margin-bottom:clamp(6px,1.15vh,11px);padding-top:10px;padding-bottom:10px}
+ .browser-sidebar-shell .tab-item{height:clamp(30px,4.05vh,37px);gap:10px}
+ .browser-sidebar-shell .tab-icon{width:clamp(25px,3.2vh,30px);height:clamp(25px,3.2vh,30px)}
+ .browser-sidebar-shell .side-section{margin:clamp(11px,1.9vh,18px) 0 clamp(5px,1vh,9px)}
+ .browser-sidebar-shell .tab-box-close{flex-shrink:0;min-height:42px;height:42px;margin-top:auto}
+}
+
+/* v18 — Desktop-only sliding browser tab box. */
+@media(min-width:751px){
+ #app{--tab-box-width:368px}
+ .browser-sidebar-shell{position:relative;width:368px;flex:0 0 368px;min-width:0;min-height:100vh;background:#f0f0f0;overflow:hidden;border-right:1px solid #d3d3d3;transition:width .36s cubic-bezier(.22,.68,0,1),flex-basis .36s cubic-bezier(.22,.68,0,1)}
+ .browser-sidebar-shell>.browser-sidebar{width:368px;min-width:368px;min-height:100vh;display:flex;flex-direction:column;flex:initial;border-right:0;padding-bottom:32px;transition:transform .36s cubic-bezier(.22,.68,0,1),opacity .2s ease}
+ .browser-sidebar-shell.collapsed{width:40px;flex-basis:40px}
+ .browser-sidebar-shell.collapsed>.browser-sidebar{transform:translateX(-368px);opacity:0;pointer-events:none}
+ .tab-box-close{display:block;margin-top:auto;width:100%;min-height:48px;border:0;border-radius:12px;background:#dedede;color:#454545;font-size:18px;font-weight:750;letter-spacing:-.04em}
+ .tab-box-close:hover{background:#d4d4d4}
+ .tab-box-open{position:absolute;inset:0;width:40px;height:100%;padding:0;border:0;background:#f0f0f0;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .16s ease;cursor:pointer}
+ .browser-sidebar-shell.collapsed .tab-box-open{opacity:1;pointer-events:auto;transition-delay:.18s}
+ .tab-box-open:hover{background:#ebebeb}
+}
+@media(min-width:751px) and (max-width:1100px){
+ .browser-sidebar-shell{width:260px;flex-basis:260px}
+ .browser-sidebar-shell>.browser-sidebar{width:260px;min-width:260px}
+ .browser-sidebar-shell.collapsed>.browser-sidebar{transform:translateX(-260px)}
+}
+@media(max-width:750px){
+ .browser-sidebar-shell{display:none!important}
+}
+
+/* v20 — responsive in-game browser chrome */
+#app .main{position:relative;padding-top:77px}
+#sh-browserbar{position:absolute;z-index:15;top:0;left:0;right:0;height:77px;background:#fff;border-bottom:2px solid #ddd;display:flex;align-items:center;gap:8px;padding:0 24px 0 38px;font-size:14px}
+.sh-address,.sh-tablabel{border:0;border-radius:50px;background:#e2e2e2;height:40px;display:flex;align-items:center;justify-content:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 14px;color:#202020}
+.sh-address{width:min(35%,340px);min-width:130px;flex-shrink:0}
+.sh-tablabel{min-width:80px;max-width:200px;flex:1;background:#ebebeb}
+.sh-chrome-spacer{flex:1}
+.sh-circle{height:39px;width:39px;border-radius:50%;border:0;background:#dedede;font-size:29px;line-height:1;color:#777;flex-shrink:0}
+.sh-count{width:40px;height:41px;border:2px solid #ddd;border-radius:9px;background:white;color:#777;font-size:25px;flex-shrink:0}
+.sh-menu{height:39px;width:48px;border:0;border-radius:10px;background:#dedede;color:#777;font-size:27px;line-height:1;flex-shrink:0}
+#sh-browserview{display:none;position:fixed;z-index:14;top:77px;bottom:0;left:var(--sh-left,40px);right:0;background:#1d1d1d;color:#fff;overflow:auto}
+#sh-browserview.active{display:block}
+.sh-view-inner{padding:48px clamp(20px,4vw,70px);min-height:100%}
+.sh-view-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:54px}
+.sh-view-head h2{font-size:27px;margin:0;font-weight:750;letter-spacing:-.045em}
+.sh-return{background:transparent;color:white;border:2px solid #fff;border-radius:12px;padding:7px 19px;font-weight:700;font-size:17px}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px;max-width:1450px}
+.sh-tile{min-width:0;background:transparent;border:2px solid #fff;border-radius:16px;overflow:hidden;color:white;padding:0;text-align:left;cursor:pointer;height:265px;display:flex;flex-direction:column}
+.sh-tile-title{background:#fff;color:#202020;padding:9px 12px;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;height:38px}
+.sh-tile-content{flex:1;display:flex;align-items:center;justify-content:center;font-size:23px;text-align:center;background:#1d1d1d;overflow:hidden;position:relative}
+.sh-tile-add{font-size:40px;background:white;color:#111;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sh-tile.add-tile .sh-tile-content{height:100%}
+.sh-thumb{width:100%;height:100%;object-fit:cover;object-position:top}
+.sh-mini-mail{background:#fff;color:#333;width:100%;height:100%;padding:12px;text-align:left;font-size:10px}
+.sh-mini-mail .bar{height:12px;background:#e7f0fa;margin:8px 0;border-radius:3px}
+.sh-mini-mail .line{height:7px;background:#ddd;margin:7px 0;border-radius:3px}
+#sh-church-layer{display:none;position:absolute;top:77px;left:0;right:0;bottom:0;min-height:calc(100vh - 77px);z-index:4;background:#fff}
+#sh-church-layer.active{display:block}
+#sh-church-frame{display:block;width:100%;height:calc(100vh - 77px);border:0;background:#fff}
+#sh-document-layer{display:none;position:absolute;top:77px;left:0;right:0;z-index:5;background:#1d1d1d;min-height:calc(100vh - 77px);padding:7.5vh 8vw 13vh;text-align:center}
+#sh-document-layer.active{display:block}
+#sh-document-layer img{display:block;width:min(100%,1100px);height:auto;margin:0 auto;box-shadow:0 1px 2px #0004}
+#sh-toast{position:fixed;z-index:120;top:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:14px 22px;border-radius:10px;display:none}
+@media(min-width:751px){#app{--sh-left:368px}#app:has(.browser-sidebar-shell.collapsed){--sh-left:40px}#sh-browserview{transition:left .36s}#sh-document-layer{min-height:150vh}}
+@media(min-width:751px) and (max-width:1100px){#app{--sh-left:260px}}
+@media(max-width:750px){
+ #app .main{padding-top:0;padding-bottom:82px}
+ #sh-browserbar{position:fixed;top:auto;bottom:0;left:0;right:0;height:82px;padding:0 24px;gap:10px;z-index:35;border-top:1px solid #ddd;border-bottom:0}
+ .sh-address{flex:1;min-width:0;width:auto;height:41px}
+ .sh-tablabel{display:none}
+ .sh-circle{height:41px;width:41px}
+ .sh-chrome-spacer{display:none}
+ #sh-browserview{top:0;bottom:82px;left:0;z-index:34}
+ .sh-view-inner{padding:55px 8.5vw 35px}
+ .sh-view-head{margin-bottom:52px}
+ .sh-view-head h2{font-size:26px}
+ .sh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+ .sh-tile{height:217px}
+ .sh-tile-title{font-size:15px}
+ .sh-tile-content{font-size:17px}
+ #sh-church-layer{top:0;bottom:82px;min-height:0;position:fixed;z-index:25}
+ #sh-church-frame{height:calc(100dvh - 82px)}
+ #sh-document-layer{position:fixed;top:0;bottom:82px;min-height:0;padding:8vh 12px 6vh;overflow:auto;z-index:26}
+ #sh-document-layer img{max-width:100%;width:auto;max-height:calc(100dvh - 82px - 16vh);object-fit:contain}
+ #sh-toast{top:auto;bottom:95px}
+}
+
+/* v22 — Browser chrome fidelity and mobile header cleanup */
+#sh-browserbar{position:absolute!important;top:0!important;bottom:auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:0 28px!important;box-sizing:border-box}
+#sh-browserbar>*{box-sizing:border-box;align-self:center;min-width:0}
+#sh-browserbar .sh-address,#sh-browserbar .sh-tablabel{overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;display:block!important;text-align:center!important;line-height:40px!important;padding:0 12px!important;font-size:12px!important}
+#sh-browserbar .sh-address{flex:0 1 320px!important;width:320px!important;min-width:0!important}
+#sh-browserbar .sh-tablabel{flex:0 1 190px!important;max-width:190px!important;min-width:0!important}
+#sh-browserbar .sh-chrome-spacer{flex:1 1 auto}
+#sh-browserbar .sh-circle,#sh-browserbar .sh-count,#sh-browserbar .sh-menu{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;line-height:1!important;vertical-align:middle}
+#sh-browserbar .sh-circle{font-family:Arial,sans-serif;font-weight:400;font-size:28px!important}
+#sh-browserbar .sh-menu{font-size:22px!important;letter-spacing:0!important}
+#sh-browserbar .sh-count{font-size:23px!important}
+#sh-browser-loading{display:none;position:fixed;inset:0;background:rgba(255,255,255,.94);z-index:55;align-items:center;justify-content:center;pointer-events:all}
+#sh-browser-loading.active{display:flex}
+#sh-browser-loading::after{content:"";width:25px;height:25px;border:3px solid #d8d8d8;border-top-color:#666;border-radius:50%;animation:sh-load-spin .7s linear infinite}
+@keyframes sh-load-spin{to{transform:rotate(360deg)}}
+@media(min-width:751px){
+ #sh-browserbar{position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important;max-width:none!important}
+ #sh-browserbar .sh-address{flex-basis:320px!important}
+}
+@media(max-width:750px){
+ #mail-page .mail-header{display:none!important}
+ #sh-browserbar{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;height:70px!important;padding:0 14px!important;gap:8px!important}
+ #sh-browserbar .sh-address{display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;line-height:36px!important;height:36px!important;font-size:11px!important}
+ #sh-browserbar .sh-tablabel,#sh-browserbar .sh-chrome-spacer{display:none!important}
+ #sh-browserbar .sh-circle{width:36px!important;height:36px!important;flex:0 0 36px!important;font-size:25px!important}
+ #sh-browserbar .sh-count{width:36px!important;height:36px!important;flex:0 0 36px!important;font-size:22px!important}
+ #sh-browserbar .sh-menu{width:42px!important;height:36px!important;flex:0 0 42px!important;font-size:20px!important}
+ #app .main{padding-bottom:70px!important}
+ #sh-browserview{bottom:70px!important}
+ #sh-church-layer,#sh-document-layer{bottom:70px!important}
+ #sh-church-frame{height:calc(100dvh - 70px)!important}
+ #sh-document-layer img{max-height:calc(100dvh - 70px - 16vh)!important}
+}
+
+/* v23 — fixed PC browser chrome, compact alignment, close-tab controls */
+@media(min-width:751px){
+ #sh-browserbar{position:fixed!important;top:0!important;bottom:auto!important;left:var(--sh-left,368px)!important;right:0!important;width:auto!important;z-index:60!important;height:77px!important;padding:0 26px!important;gap:8px!important}
+ #sh-browserbar .sh-address{flex:0 1 285px!important;width:285px!important;max-width:285px!important;min-width:0!important;text-align:center!important}
+ #sh-browserbar .sh-tablabel{flex:0 1 170px!important;width:170px!important;max-width:170px!important;min-width:0!important;text-align:center!important}
+ #app:has(.browser-sidebar-shell.collapsed) #sh-browserbar{left:40px!important}
+}
+#sh-browserbar .sh-address,#sh-browserbar .sh-tablabel{text-align:center!important;text-align-last:center!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important}
+#sh-browserbar .sh-menu{font-size:0!important;letter-spacing:0!important;gap:3px!important}
+#sh-browserbar .sh-menu::before{content:"";display:block;width:5px;height:5px;background:#777;border-radius:50%;box-shadow:8px 0 #777,-8px 0 #777}
+.sh-tile{position:relative}
+.sh-tile-title{padding-right:37px!important}
+.sh-tile-close{position:absolute;right:9px;top:7px;width:23px;height:23px;border:0;border-radius:50%;background:#1d1d1d;color:#fff;display:flex;align-items:center;justify-content:center;z-index:2;padding:0;line-height:1;cursor:pointer}
+.sh-tile-close svg{width:14px;height:14px;display:block}
+@media(max-width:750px){.sh-tile-close{right:8px;top:7px;width:23px;height:23px}}
+
+/* v24: PC only. Sidebar never scrolls with document; browser bar shorter. */
+@media(min-width:751px){
+ #app .browser-sidebar-shell{position:sticky!important;top:0!important;align-self:flex-start!important;height:100vh!important;height:100dvh!important;min-height:0!important;overflow:visible!important;z-index:65!important}
+ #app .browser-sidebar-shell>.browser-sidebar{position:fixed!important;top:0!important;left:0!important;height:100vh!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important;z-index:66!important}
+ #app .browser-sidebar-shell .tab-box-open{position:fixed!important;top:0!important;left:0!important;bottom:0!important;height:100vh!important;height:100dvh!important;width:40px!important;z-index:67!important}
+ #sh-browserbar{height:56px!important;min-height:56px!important;padding-top:0!important;padding-bottom:0!important}
+ #sh-browserbar .sh-address,#sh-browserbar .sh-tablabel{height:33px!important;line-height:33px!important;font-size:12px!important}
+ #sh-browserbar .sh-circle{height:33px!important;width:33px!important;font-size:24px!important}
+ #sh-browserbar .sh-count{height:34px!important;width:34px!important;font-size:20px!important;border-radius:7px!important}
+ #sh-browserbar .sh-menu{height:33px!important;width:43px!important;border-radius:8px!important}
+ #app .main{padding-top:56px!important}
+ #sh-browserview{top:56px!important}
+ #sh-church-layer,#sh-document-layer{top:56px!important}
+ #sh-church-frame{height:calc(100vh - 56px)!important}
+}
+
+/* v27 — Keep browser chrome above embedded church on mobile */
+@media(max-width:750px){
+ body>#sh-browserbar{position:fixed!important;top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;height:70px!important;z-index:1000!important;background:#fff!important;border-top:1px solid #ddd!important;border-bottom:0!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0 14px!important;gap:8px!important}
+ body>#sh-browserbar .sh-address{flex:1 1 auto!important;width:auto!important;min-width:0!important;height:36px!important;line-height:36px!important;text-align:center!important;font-size:11px!important}
+ body>#sh-browserbar .sh-tablabel,body>#sh-browserbar .sh-chrome-spacer{display:none!important}
+ body>#sh-browserbar .sh-circle,body>#sh-browserbar .sh-count{flex:0 0 36px!important;width:36px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+ body>#sh-browserbar .sh-menu{flex:0 0 42px!important;width:42px!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+ #sh-church-layer{top:0!important;bottom:70px!important;height:calc(100dvh - 70px)!important;min-height:0!important;overflow:hidden!important}
+ #sh-church-frame{height:100%!important}
+}
+/* v29: Browser chrome only after lock-screen PIN unlock completes. */
+body:not(.sh-browser-unlocked) #sh-browserbar{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.sh-browser-unlocked #sh-browserbar{visibility:visible!important}
+body:not(.sh-browser-unlocked) #sh-browser-loading{display:none!important;pointer-events:none!important}
+
+/* v32: New mail toast based on supplied PC/mobile mockups. */
+
+
+/* v36 — desktop notifications have no delete control. */
+@media(min-width:751px){
+ #svter-lock .lock-notice-row .lock-notice-delete{display:none!important}
+ #svter-lock .lock-notice-row.revealed .lock-notice{transform:none!important}
+}
+/* v33 — lock-screen notifications, swipe actions and mobile swipe-to-unlock. */
+#svter-lock .lock-notifications{top:43%;bottom:19%;height:auto;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:9px;padding:0 2px 4px;scrollbar-width:none}
+#svter-lock .lock-notifications::-webkit-scrollbar{display:none}
+#svter-lock .lock-notice-row{position:relative;flex:0 0 auto;min-width:0;overflow:hidden;border-radius:13px;touch-action:pan-y}
+#svter-lock .lock-notice-row .lock-notice{position:relative;z-index:1;display:block;min-height:100px;transform:translateX(0);transition:transform .22s ease;cursor:pointer}
+#svter-lock .lock-notice-row.revealed .lock-notice{transform:translateX(-90px)!important}
+#svter-lock .lock-notice-row .lock-notice-delete{position:absolute;right:0;top:0;bottom:0;width:90px;border:0;background:#c94343;color:white;font:700 17px Pretendard,-apple-system,sans-serif;cursor:pointer}
+#svter-lock .lock-notice-row.revealed{background:#c94343}
+@media(max-width:750px){
+ #svter-lock .lock-open-btn{display:none!important}
+ #svter-lock .lock-notifications{top:43%;bottom:5%;width:calc(100vw - 34px);max-height:none;padding-bottom:12px}
+ #svter-lock .lock-notice-row .lock-notice{min-height:83px;padding:14px 18px}
+ #svter-lock .lock-notice-row .lock-notice-delete{width:78px}
+ #svter-lock .lock-notice-row.revealed .lock-notice{transform:translateX(-78px)!important}
+}
+</style><script>
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+// Apply the resume state before the browser paints the opening overlay.
+try{
+ const store=localStorage;
+ if(store.getItem('svter_lock_reached_v1')==='1'||store.getItem('kamille_new_mail_received_v32')||store.getItem('shindo_church_link_unlocked_v30')==='1'||store.getItem('shindo_attachment_unlocked_v31')==='1'||store.getItem('shindo_attachment_bracelet_unlocked_v810')==='1')document.documentElement.classList.add('svter-resuming-lock');
+}catch(e){}
+</script><style>
+html.svter-resuming-lock #fiction-disclaimer,html.svter-resuming-lock #loading,html.svter-resuming-lock #title-interlude{display:none!important}
+/* Restoring browsers must display the lock even if a later game initializer fails. */
+html.svter-resuming-lock #svter-lock{opacity:1!important;visibility:visible!important;display:block!important;transition:none!important}
+/* Resume lock must be visible, but must not block its unlock animation. */
+html.svter-resuming-lock #svter-lock.lock-unlocking{transform:translateY(-105%)!important;pointer-events:none!important}
+</style><style>
+/* v75: compact choice question tracking and 2 x 3 morning location choices */
+#shindo-vn .shindo-choices h2{letter-spacing:-.065em}
+#shindo-vn .shindo-choices.shindo-morning-grid{width:min(610px,calc(100vw - 36px))}
+#shindo-vn .shindo-morning-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
+#shindo-vn .shindo-morning-options button{text-align:center;min-width:0;width:100%;padding:16px 8px}
+@media(max-width:420px){#shindo-vn .shindo-morning-options{gap:9px}#shindo-vn .shindo-morning-options button{padding:14px 6px}}
+
+
+/* V737: centered mail alert; same dialog geometry as church intro. */
+#kamille-newmail-toast{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.42);padding:24px}
+
+#kamille-newmail-toast .v737-mail-popup{width:min(100%,410px);background:#fff;border-radius:12px;padding:31px 24px 23px;box-shadow:0 12px 44px rgba(0,0,0,.26);text-align:center;color:#202020;letter-spacing:-.04em}
+#kamille-newmail-toast .v737-mail-popup p{font-size:18px;font-weight:600;line-height:1.65;margin:0 0 22px}
+#kamille-newmail-toast .v737-mail-popup button{min-width:112px;padding:10px 27px;font-size:16px;font-weight:650;border:0;border-radius:6px;background:#269c43;color:#fff}
+#kamille-newmail-toast .v737-mail-popup button:hover{background:#20853a}
+#kamille-newmail-toast .v737-mail-popup button:focus-visible{outline:3px solid #9ed4af;outline-offset:3px}
+@media(max-width:760px){#kamille-newmail-toast .v737-mail-popup{padding:27px 18px 21px;max-width:342px;border-radius:11px}#kamille-newmail-toast .v737-mail-popup p{font-size:16px;line-height:1.65;margin-bottom:19px}#kamille-newmail-toast .v737-mail-popup button{font-size:15px;padding:10px 27px;min-width:102px}}
+#kamille-newmail-toast.show{display:flex}
+/* V737: centered mail alert; same dialog geometry as church intro. */
+#v749-sleep-popup{position:fixed;inset:0;z-index:1500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.42);padding:24px}
+
+#v749-sleep-popup .v737-mail-popup{width:min(100%,410px);background:#fff;border-radius:12px;padding:31px 24px 23px;box-shadow:0 12px 44px rgba(0,0,0,.26);text-align:center;color:#202020;letter-spacing:-.04em}
+#v749-sleep-popup .v737-mail-popup p{font-size:18px;font-weight:600;line-height:1.65;margin:0 0 22px}
+#v749-sleep-popup .v737-mail-popup button{min-width:112px;padding:10px 27px;font-size:16px;font-weight:650;border:0;border-radius:6px;background:#269c43;color:#fff}
+#v749-sleep-popup .v737-mail-popup button:hover{background:#20853a}
+#v749-sleep-popup .v737-mail-popup button:focus-visible{outline:3px solid #9ed4af;outline-offset:3px}
+@media(max-width:760px){#v749-sleep-popup .v737-mail-popup{padding:27px 18px 21px;max-width:342px;border-radius:11px}#v749-sleep-popup .v737-mail-popup p{font-size:16px;line-height:1.65;margin-bottom:19px}#v749-sleep-popup .v737-mail-popup button{font-size:15px;padding:10px 27px;min-width:102px}}
+#v749-sleep-popup.show{display:flex}
+#shindo-sleep-button{opacity:0!important;pointer-events:none!important}
+#v749-sleep-popup{z-index:20001}
+#v749-sleep-popup.show{animation:v749SleepFade .25s ease both}
+@keyframes v749SleepFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#v749-sleep-popup.show{animation:none}}
+
+
+</style>
+<link rel="stylesheet" href="shindo-mail-modern-classic.css"><link rel="stylesheet" href="shindo-browser-chrome.css">
+<style id="shindo-v812-browser-controls">
+/* Same controls in every real and utility tab; no page-type selector. */
+#sh-browserbar #sh-menu>span:not(.sh-settings-gear){display:none!important}
+#sh-browserbar #sh-menu::before,#sh-browserbar #sh-menu::after{display:none!important;content:none!important}
+#sh-browserbar #sh-menu .sh-settings-gear{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:24px!important;height:24px!important;flex:0 0 24px!important;
+ margin:0!important;padding:0!important;line-height:1!important;
+}
+#sh-browserbar #sh-menu .sh-settings-gear svg{
+ display:block!important;width:22px!important;height:22px!important;
+ flex:0 0 22px!important;margin:0!important;
+}
+#sh-browserbar .sh-toolbar>.sh-browser-nav::before,#sh-browserbar .sh-toolbar>.sh-browser-nav::after{display:none!important;content:none!important}
+#sh-browserbar .sh-toolbar>.sh-browser-nav>svg{
+ display:block!important;width:24px!important;height:24px!important;
+ flex:0 0 24px!important;vertical-align:middle!important;margin:0!important;
+}
+@media(min-width:751px){
+ body>#sh-browserbar #sh-menu,#app.ready .main>#sh-browserbar #sh-menu,
+ #app .main>#sh-browserbar #sh-menu{
+  width:44px!important;min-width:44px!important;max-width:44px!important;
+  flex:0 0 44px!important;gap:0!important;padding-inline:0!important;
+  align-items:center!important;justify-content:center!important;
+ }
+ #app.ready .main>#sh-browserbar .sh-toolbar,
+ body>#sh-browserbar .sh-toolbar{align-items:center!important}
+ #app.ready .main>#sh-browserbar .sh-toolbar>:is(#sh-back,#sh-forward,#sh-refresh),
+ body>#sh-browserbar .sh-toolbar>:is(#sh-back,#sh-forward,#sh-refresh),
+ #sh-browserbar .sh-toolbar>.sh-browser-nav{
+  box-sizing:border-box!important;display:inline-flex!important;
+  flex:0 0 32px!important;width:32px!important;min-width:32px!important;max-width:32px!important;
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  align-items:center!important;justify-content:center!important;align-self:center!important;
+  padding:0!important;margin:0!important;line-height:1!important;font-size:0!important;
+  transform:none!important;vertical-align:middle!important;
+ }
+ #sh-browserbar .sh-toolbar>.sh-browser-nav[aria-disabled="true"]{color:#bfc4c0!important;opacity:1!important}
+ #sh-browserbar .sh-toolbar>.sh-browser-nav[aria-disabled="false"]{color:#747d76!important;opacity:1!important}
+}
+@media(max-width:750px){
+ /* Keep the existing mobile visibility/layout rules; constrain the SVGs only. */
+ #sh-browserbar .sh-toolbar>.sh-browser-nav>svg{width:20px!important;height:20px!important;flex-basis:20px!important}
+}
+</style><style id="shindo-v316-accusation-style">
+#shindo-vn .shindo-v316-targets{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.92);padding:20px;overflow:auto;box-sizing:border-box}
+#shindo-vn .v316-panel{width:min(100%,850px);max-height:95%;overflow:auto;box-sizing:border-box;background:#222;border-radius:7px;padding:30px clamp(14px,4vw,45px);color:#fff;text-align:center}
+#shindo-vn .v316-panel h2{font-size:clamp(23px,3.3vw,35px);font-weight:800;margin:0 0 9px}
+#shindo-vn .v316-warning{color:#B94545;font-weight:650;font-size:clamp(12px,1.7vw,19px);margin:0 0 13px;min-height:1.6em}
+#shindo-vn .v316-time{display:flex;align-items:center;gap:8px;margin:0 auto 22px;width:min(100%,600px)}
+#shindo-vn .v316-track{flex:1;min-width:0;height:12px;background:#424242;border-radius:40px;overflow:hidden}
+#shindo-vn .v316-fill{width:100%;height:100%;background:#b54444;transition:width .08s linear}
+#shindo-vn .v316-count{flex:0 0 auto;min-width:43px;text-align:right;color:#B94545;font-size:20px;font-weight:700;white-space:nowrap}
+#shindo-vn .v316-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#shindo-vn .v316-card{display:flex;align-items:stretch;justify-content:center;padding:0;background:#303030;border:1px solid #3a3a3a;border-radius:5px;overflow:hidden;cursor:pointer;aspect-ratio:.78;color:#fff}
+#shindo-vn .v316-card img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+#shindo-vn .v316-card:hover{border-color:#b84747;background:#3f3131}
+#shindo-vn .v316-confirm[hidden]{display:none}
+#shindo-vn .v316-cards[hidden]{display:none}
+#shindo-vn .v316-confirm{display:flex;flex-direction:column;align-items:center;gap:18px;max-width:520px;margin:0 auto;width:100%}
+#shindo-vn .v316-confirm-img{width:min(38%,170px);aspect-ratio:.78;object-fit:cover;object-position:top;background:#303030;border-radius:5px}
+#shindo-vn .v316-confirm p{font-size:clamp(14px,2vw,19px);line-height:1.6;margin:0;color:#fff}
+#shindo-vn .v316-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,440px);margin-top:14px}
+#shindo-vn .v316-confirm-actions button{font-size:clamp(14px,1.9vw,19px);font-weight:650;padding:14px 8px;color:white;border:0;border-radius:6px;cursor:pointer}
+#shindo-vn .v316-confirm-actions .v316-accept{background:#6E3535}
+#shindo-vn .v316-confirm-actions .v316-reselect{background:#303030}
+@media(max-width:650px){#shindo-vn .v316-panel{padding:24px 16px}#shindo-vn .v316-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}#shindo-vn .v316-time{margin-bottom:15px}#shindo-vn .v316-confirm-actions{gap:10px}}
+
+/* V616: independent login memo, approved V3 */
+.v616-memo{position:fixed;z-index:100;top:24px;right:48px;width:220px;background:#f6e7a9;color:#51462d;box-shadow:2px 5px 15px #0002;transform:rotate(-3deg);border-radius:2px;overflow:hidden}.v616-memo[hidden],#v616-memo-restore[hidden]{display:none!important}.v616-memo-head{display:flex;align-items:center;justify-content:space-between;background:#e8d58e;padding:5px 9px;cursor:grab;touch-action:none;user-select:none}.v616-memo-head button{border:0;background:transparent;color:inherit;font-size:22px;line-height:1}.v616-memo-paper{display:block;width:100%;border:0;background:none;text-align:left;color:inherit;padding:16px 16px 20px;font-size:20px;font-weight:650}.v616-memo-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}.v616-memo.open .v616-memo-body{grid-template-rows:1fr}.v616-memo-body>div{overflow:hidden}.v616-memo-copy{border-top:1px solid #d4c38c;margin-top:12px;padding-top:12px;font-size:15px;font-weight:500;line-height:1.6}.v616-memo-pw{font-size:18px;font-weight:750;white-space:nowrap}.v616-memo-warn{color:#b13b32;font-size:15px;font-weight:650;margin-top:10px}.v616-memo-arrow{display:block;text-align:center;font-size:16px;color:#998650;margin-top:6px}.v616-memo:after{content:'';position:absolute;right:0;bottom:0;border-top:14px solid #d5c184;border-right:14px solid #fff;pointer-events:none}#v616-memo-restore{position:fixed;right:16px;bottom:16px;z-index:101;background:#f6e7a9;border:1px solid #d5c184;border-radius:5px;padding:9px 13px;color:#51462d}@media(max-width:750px){.v616-memo{width:190px;top:32px;right:20px}.v616-memo-paper{padding:12px 13px 16px;font-size:18px}.v616-memo-pw{font-size:16px}.v616-memo-warn{font-size:13px}}
+#app:not(.ready) #v616-memo,#app:not(.ready) #v616-memo-restore{visibility:hidden;pointer-events:none}
+</style>
+<style id="v653-style">
+#shindo-vn.v653-black .vn-backdrop,#shindo-vn.v653-black .vn-underlay{opacity:0!important}
+#shindo-vn.v653-black{background:#000}
+#shindo-vn .v653-photo{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);max-width:80%;max-height:54%;object-fit:contain;z-index:25;pointer-events:none;opacity:0;transition:opacity .85s ease}
+#shindo-vn .v653-photo.visible{opacity:1}
+#shindo-vn.v653-noise .vn-text{animation:v653-text-noise .22s steps(2,end) infinite}
+@keyframes v653-text-noise{0%,100%{text-shadow:1px 0 #99aa99,-1px 0 #633;transform:translateX(0)}35%{text-shadow:-1.5px 0 #9a9,1px 0 #933;transform:translateX(.6px)}65%{text-shadow:1.5px 0 #888,-1px 0 #966;transform:translateX(-.5px)}}
+#shindo-vn .v653-ending{position:absolute;inset:0;z-index:100;background:#000;display:flex;align-items:center;justify-content:center;isolation:isolate;overflow:hidden;padding:0}
+#shindo-vn .v653-stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#000}
+#shindo-vn .v653-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;transform-origin:50% 45%;opacity:0;will-change:transform,opacity}
+#shindo-vn .v653-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#shindo-vn .v653-words{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 16px #000,0 0 8px #000}
+#shindo-vn .v653-words h1{opacity:0}
+
+#shindo-vn .v653-desc span{opacity:0}
+#shindo-vn .v653-monologue{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#e5e5e5;font-size:clamp(15px,2vw,22px);letter-spacing:-.04em;opacity:0;pointer-events:none}
+#shindo-vn .v653-ending>.shindo-restart{bottom:auto;height:auto;min-height:0;z-index:5;margin:0}
+</style>
+</head><body><div id="fiction-disclaimer" aria-label="게임 시작 전 안내"><div class="disclaimer-copy">본 게임은 사망, 살해, 공포감을 주는 소재가 포함되어 있으니 플레이에 주의하시기 바랍니다.<br>본 게임에 등장하는 지명, 인물, 사건, 제품, 단체 등은 실제와 무관한 것으로 허구임을 밝힙니다.</div></div><canvas id="burn-transition" aria-hidden="true"></canvas><div id="loading"><div class="loading-stack"><div class="loading-text" id="typing-text" data-text=""><span id="typed"></span><span class="type-cursor">|</span></div><button type="button" id="sound-enable" class="sound-enable">클릭하여 키보드 소리 켜기 <span aria-hidden="true">♪</span></button></div></div><div id="title-interlude" aria-label="게임 타이틀 화면"><div class="glitch-band"></div><div class="kanji-sequence" aria-live="off"><span class="kanji-word" id="kanji-word"></span></div><div class="title-symbol" role="img" aria-label="신도"></div></div><section id="svter-lock" aria-label="게임 잠금 화면" aria-hidden="true"><div class="lock-wallpaper"></div><div class="lock-content"><div class="lock-datetime"><div class="lock-clock" id="lock-clock">00:00</div><div class="lock-date" id="lock-date"></div></div><div class="lock-notifications" id="lock-notifications"><button type="button" class="lock-notice" id="sent-notice"><div class="notice-heading"><strong>메일함</strong><time id="sent-notice-time">어제 21:05</time></div><div class="notice-body">성공적으로 메일이 발송되었습니다.</div></button></div><button type="button" class="lock-open-btn" id="lock-open-btn">로그인하기</button></div><div class="pin-layer" id="pin-layer"><button type="button" class="pin-back" id="pin-back" aria-label="잠금 화면으로 돌아가기">‹</button><div class="pin-prompt" id="pin-prompt" aria-live="polite">로그인하기</div><div class="pin-hint">힌트: 내 생일</div><form class="pin-form" id="pin-form"><input class="pin-input" id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="잠금 화면 비밀번호"><button class="pin-submit" type="submit">로그인하기</button></form></div></section><div id="kamille-newmail-toast" role="dialog" aria-modal="true" aria-labelledby="v737-mail-title" aria-describedby="v737-mail-sender"><div class="v737-mail-popup"><p><span id="v737-mail-title">새 메일이 도착했습니다!</span><br><span id="v737-mail-sender">발신인: 카밀레교</span></p><button type="button" id="kamille-newmail-go">메일함 바로가기</button></div></div><div id="app"><main class="main"><section id="login-page"><h1 class="logo">SVTER</h1><form class="login-card" id="login-form" novalidate><div class="field"><label for="user">아이디 또는 전화번호</label><input id="user" autocomplete="username" spellcheck="false" value="Bong2@carat.kr"><button type="button" class="clear" data-clear="user" aria-label="아이디 지우기">X</button></div><div class="field password" id="password-field"><label for="password">비밀번호</label><input id="password" type="password" autocomplete="current-password" value=""><button type="button" class="clear" data-clear="password" aria-label="비밀번호 지우기">X</button><div class="error-message" id="login-error" hidden>아이디 또는 비밀번호가 일치하지 않습니다. 입력한 정보를 다시 확인해 주세요.</div></div><div class="options"><label class="remember"><input type="checkbox" id="svter-remember-login" checked>로그인 상태 유지</label><div class="toggle-wrap">IP 보안 <button type="button" id="ip-toggle" class="toggle on" aria-label="IP 보안 설정" aria-pressed="true"></button></div></div><div class="login-buttons"><button type="button" class="passkey">패스키 로그인</button><button class="submit" type="submit">로그인</button></div><div class="links"><span>아이디 찾기</span><span>비밀번호 찾기</span><span>회원가입</span></div></form><aside class="v616-memo" id="v616-memo"><div class="v616-memo-head" id="v616-memo-grip"><span aria-hidden="true">⠿</span><button aria-label="메모 닫기" id="v616-memo-close" type="button">×</button></div><button aria-expanded="false" class="v616-memo-paper" id="v616-memo-paper" type="button">잊지 말 것.<div class="v616-memo-body"><div><div class="v616-memo-copy">비밀번호<div class="v616-memo-pw">bongbong526**</div><div class="v616-memo-warn">또 잠금걸리면 불려간다!!</div></div></div></div><span class="v616-memo-arrow" id="v616-memo-arrow">⌄</span></button></aside><button hidden="" id="v616-memo-restore" type="button">▤ 메모 다시 열기</button></section><section id="mail-page"><header class="mail-header"><div class="mail-brand"><button type="button" id="mail-home" aria-label="받은 메일함으로 돌아가기"><span class="mobile-back-chevron" aria-hidden="true">‹</span>메일보관함</button></div><div class="greeting">안녕하세요, Bong2님!</div></header><div class="mail-layout"><button type="button" id="mail-menu-backdrop" class="mail-menu-backdrop" aria-label="메일 메뉴 닫기"></button><nav class="mail-nav" id="mail-nav"><button class="nav-action" type="button">메일 쓰기</button><button class="nav-action" type="button">내게 쓰기</button><div class="counts"><div class="count"><b id="mail-unread-count">0</b>안읽음</div><div class="count"><b id="mail-important-count">0</b>중요</div><div class="count"><b id="mail-attachment-count">0</b>첨부</div><div class="count"><b id="mail-to-count">0</b>TO</div></div><div class="nav-divider"></div><button class="folder primary" type="button" data-folder="all"><span class="folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 14h8"/></svg></span>전체 메일</button><button class="folder primary selected" type="button" data-folder="inbox"><span class="folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 13h5l2 3h4l2-3h5"/></svg></span>받은 메일함&nbsp; <b id="mail-inbox-unread-count">0</b></button><button class="folder primary" type="button" data-folder="sent"><span class="folder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span>보낸 메일함</button></nav><section class="mail-content"><div class="mail-toolbar"><div class="chips" id="chips"></div></div><div class="mail-list" id="mail-list"></div><div class="empty" id="empty-label"></div><div class="mail-panel" id="mail-panel"></div></section></div></section></main></div><script>
+// Preserve each player's first-ever launch time across refreshes.
+const SVTER_HAD_FIRST_LAUNCH_BEFORE_BOOT=(()=>{try{return !!localStorage.getItem('svter_first_launch_at_v1')}catch(e){return false}})();
+const SVTER_FIRST_LAUNCH_KEY='svter_first_launch_at_v1';
+function getFirstLaunchTime(){
+  try {
+    const saved=localStorage.getItem(SVTER_FIRST_LAUNCH_KEY);
+    if(saved && Number.isFinite(Date.parse(saved))) return new Date(saved);
+    const now=new Date();localStorage.setItem(SVTER_FIRST_LAUNCH_KEY,now.toISOString());return now;
+  }catch(e){
+    return window.__svterFallbackFirstLaunch||(window.__svterFallbackFirstLaunch=new Date());
+  }
+}
+const svterFirstLaunch=getFirstLaunchTime();
+const two=n=>String(n).padStart(2,'0');
+function formatMailTimestamp(date){
+  return `${two(date.getFullYear()%100)}.${two(date.getMonth()+1)}.${two(date.getDate())} ${two(date.getHours())}:${two(date.getMinutes())}`;
+}
+// For pre-existing messages, preserve the author's hour/minute and relative calendar days.
+// The original reference day (2026-11-13) becomes the player's first-launch day.
+// Calendar arithmetic, rather than elapsed milliseconds, also handles DST transitions.
+function shiftMailTimestamp(label){
+  const match=/^(\d{2})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2})$/.exec(label);
+  if(!match)return label;
+  const original=new Date(2000+Number(match[1]),Number(match[2])-1,Number(match[3]),Number(match[4]),Number(match[5]));
+  const dayDifference=Math.round((Date.UTC(original.getFullYear(),original.getMonth(),original.getDate())-Date.UTC(2026,10,13))/86400000);
+  const shifted=new Date(svterFirstLaunch.getFullYear(),svterFirstLaunch.getMonth(),svterFirstLaunch.getDate()+dayDifference,original.getHours(),original.getMinutes());
+  return formatMailTimestamp(shifted);
+}
+// Only the newest three received messages are anchored to the precise first-launch time.
+const newestInboxMinuteOffsets=[0,-6,-17];
+const inbox=[['카밀레교', '회원가입이 완료되었습니다. 환영합니다.', '26.11.13 01:20'], ['카밀레교', '인증번호입니다. 확인 후 입력하세요.', '26.11.13 01:14'], ['카밀레교', '회원가입을 위한 절차 안내 메일입니다. 꼭 확인하세요.', '26.11.12 23:57'], ['제보자이름', '[re] 안녕하세요, 기자님. 카밀레교라고 혹시 아시나요?', '26.11.12 22:20'], ['제보자이름', '안녕하세요, 기자님. 카밀레교라고 혹시 아시나요?', '26.11.12 20:48']];const sent=[['제보자이름', '안녕하세요, 카밀레교 관련 제보 받고 연락드립니다.', '26.11.13 21:05']];inbox.forEach((mail,i)=>{
+  mail[2]=i<newestInboxMinuteOffsets.length
+    ?formatMailTimestamp(new Date(svterFirstLaunch.getTime()+newestInboxMinuteOffsets[i]*60000))
+    :shiftMailTimestamp(mail[2]);
+});
+sent.forEach(mail=>mail[2]=shiftMailTimestamp(mail[2]));
+const KAMILLE_NEWMAIL_KEY='kamille_new_mail_received_v32';
+const KAMILLE_NEWMAIL_READ_KEY='kamille_new_mail_read_v32';
+const KAMILLE_NEWMAIL_SUBJECT='홈페이지 열람은 잘 하셨나요?';
+function kamilleMailReceived(){return !!localStorage.getItem(KAMILLE_NEWMAIL_KEY)}
+function installKamilleMail(){if(!kamilleMailReceived()||inbox.some(x=>x[1]===KAMILLE_NEWMAIL_SUBJECT))return;
+ const saved=Number(localStorage.getItem(KAMILLE_NEWMAIL_KEY));
+ inbox.unshift(['카밀레교',KAMILLE_NEWMAIL_SUBJECT,formatMailTimestamp(new Date(Number.isFinite(saved)&&saved>0?saved:Date.now()))]);
+}
+installKamilleMail();let folder='inbox';
+// v231: Real mailbox counters and per-message persistent status.
+// Match on folder + sender + subject + message timestamp, so arrivals never
+// apply read/important flags to the wrong row after the list is re-ordered.
+const SVTER_MAIL_FLAGS_KEY='svter_mail_flags_v231';
+const svterMailFlags=(()=>{try{const x=JSON.parse(localStorage.getItem(SVTER_MAIL_FLAGS_KEY)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch(e){return {}}})();
+function svterMailId(kind,mail){return [kind,...(mail||[])].map(x=>String(x??'')).join('\u241F')}
+function defaultMailImportant(kind,mail){
+ if(kind==='inbox')return !['인증번호입니다. 확인 후 입력하세요.','회원가입을 위한 절차 안내 메일입니다. 꼭 확인하세요.'].includes(mail?.[1]);
+ return mail?.[1]!=='안녕하세요, 카밀레교 관련 제보 받고 연락드립니다.';
+}
+function newMailState(kind,mail,defaultImportance){
+ const flags=svterMailFlags[svterMailId(kind,mail)];
+ const followup=kind==='inbox'&&mail?.[1]===KAMILLE_NEWMAIL_SUBJECT;
+ const alreadyFollowupRead=followup&&(()=>{try{return localStorage.getItem(KAMILLE_NEWMAIL_READ_KEY)==='1'}catch(e){return false}})();
+ return {checked:false,important:typeof flags?.important==='boolean'?flags.important:!!defaultImportance,
+   read:typeof flags?.read==='boolean'?flags.read:!!alreadyFollowupRead};
+}
+function storeMailFlags(){
+ for(const kind of ['inbox','sent']){
+  const list=kind==='inbox'?inbox:sent;
+  list.forEach((mail,i)=>{const row=state[kind][i];if(row)svterMailFlags[svterMailId(kind,mail)]={important:!!row.important,read:!!row.read}});
+ }
+ try{localStorage.setItem(SVTER_MAIL_FLAGS_KEY,JSON.stringify(svterMailFlags))}catch(e){}
+}
+const HAS_ATTACHMENT_SUBJECTS=new Set(['회원가입이 완료되었습니다. 환영합니다.','안녕하세요, 기자님. 카밀레교라고 혹시 아시나요?']);
+function updateMailCounts(){
+ const unread=state.inbox.filter(s=>!s.read).length;
+ const important=[...state.inbox,...state.sent].filter(s=>s.important).length;
+ const attachments=inbox.filter(m=>HAS_ATTACHMENT_SUBJECTS.has(m[1])).length;
+ // The original data has no per-recipient TO folder. Count explicitly self-addressed sent messages.
+ const to=userSent.filter(m=>m.to==='내게쓰기'||/^(bong2(@carat\.kr)?)$/i.test((m.to||'').trim())).length;
+ for(const [id,count] of [['mail-unread-count',unread],['mail-important-count',important],['mail-attachment-count',attachments],['mail-to-count',to],['mail-inbox-unread-count',unread]]){
+  const el=document.getElementById(id);if(el)el.textContent=String(count);
+ }
+}
+function markMailAsRead(kind,i){
+ if(kind!=='inbox'||!state.inbox[i]||state.inbox[i].read)return;
+ state.inbox[i].read=true;
+ storeMailFlags();updateMailCounts();
+ const row=mailListRow(kind,i);if(row)row.classList.remove('is-unread');
+}
+const state={inbox:inbox.map(m=>newMailState('inbox',m,defaultMailImportant('inbox',m))),sent:sent.map(m=>newMailState('sent',m,defaultMailImportant('sent',m)))};
+// V806: a combined view references the original folder and index for every row.
+// The original arrays and stored mail flags remain exactly as before.
+function mailFolderLabel(kind=folder){return kind==='all'?'전체 메일':kind==='sent'?'보낸 메일함':'받은 메일함'}
+function mailRows(kind=folder){
+ const refs=k=>(k==='inbox'?inbox:sent).map((mail,index)=>({kind:k,index,mail}));
+ if(kind!=='all')return refs(kind);
+ return [...refs('inbox'),...refs('sent')].sort((a,b)=>String(b.mail[2]||'').localeCompare(String(a.mail[2]||'')));
+}
+function mailListRow(kind,index){return document.querySelector('#mail-list .mail-row[data-mail-kind="'+kind+'"][data-mail-index="'+index+'"]')}
+function render(){
+ document.querySelectorAll('[data-folder]').forEach(b=>b.classList.toggle('selected',b.dataset.folder===folder));
+ document.getElementById('chips').innerHTML='<button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-label="메일 메뉴 열기">메뉴</button>'+
+  '<button type="button" class="chip active">'+mailFolderLabel()+'</button>';
+ const data=mailRows();
+ document.getElementById('mail-list').innerHTML=data.map(({kind,index:i,mail:[name,subject,date]},position)=>
+  `<div class="mail-row openable ${state[kind][i].checked?'row-checked':''} ${kind==='inbox'&&!state.inbox[i].read?'is-unread':''}" data-mail-kind="${kind}" data-mail-index="${i}"><input type="checkbox" class="check" data-index="${i}" aria-label="${position+1}번 메일 선택" ${state[kind][i].checked?'checked':''}><button class="important ${state[kind][i].important?'on':''}" type="button" data-index="${i}" aria-label="${position+1}번 메일 중요도 변경" aria-pressed="${state[kind][i].important}">중요</button><div class="sender">${escapeMail(name)}</div><div class="subject">${escapeMail(subject)}</div><div class="date">${escapeMail(date)}</div></div>`).join('');
+ document.getElementById('empty-label').textContent=folder==='all'?'더 이상 메일이 존재하지 않습니다.':`더 이상 ${folder==='inbox'?'받은':'보낸'} 메일이 존재하지 않습니다.`;
+ updateMailCounts();
+ window.SHINDO_browser?.mailPageChanged?.();
+}
+document.getElementById('login-form').addEventListener('submit',e=>{e.preventDefault();const user=document.getElementById('user').value.trim();const pass=document.getElementById('password').value;const valid=(user==='Bong2'||user==='Bong2@carat.kr')&&pass==='bongbong526**';document.getElementById('login-error').hidden=valid;document.getElementById('password-field').classList.toggle('error',!valid);if(valid){try{if(document.getElementById('svter-remember-login').checked)localStorage.setItem('svter_mail_remembered_v77','1');else localStorage.removeItem('svter_mail_remembered_v77')}catch(e){}v523OpenAuthenticatedInbox()}});document.querySelectorAll('[data-clear]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.clear);el.value='';el.focus()}));document.getElementById('ip-toggle').addEventListener('click',e=>{const b=e.currentTarget;b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))});document.querySelectorAll('[data-folder]').forEach(b=>b.addEventListener('click',()=>{folder=b.dataset.folder;closeMobileMailMenu();closeMailPanel();render()}));
+document.getElementById('mail-home').addEventListener('click',returnToInbox);
+document.getElementById('chips').addEventListener('click',e=>{if(e.target.closest('#mobile-menu-toggle'))toggleMobileMailMenu()});document.getElementById('mail-list').addEventListener('change',e=>{if(e.target.matches('.check')){const row=e.target.closest('.mail-row');if(!row)return;const item=state[row.dataset.mailKind]?.[Number(row.dataset.mailIndex)];if(!item)return;item.checked=e.target.checked;row.classList.toggle('row-checked',e.target.checked)}});
+document.getElementById('mail-list').addEventListener('click',e=>{const row=e.target.closest('.mail-row');if(!row)return;const kind=row.dataset.mailKind,i=Number(row.dataset.mailIndex);const b=e.target.closest('.important');if(b){const item=state[kind]?.[i];if(!item)return;item.important=!item.important;b.classList.toggle('on',item.important);if(kind==='sent'&&userSent[i]){userSent[i].important=item.important;try{localStorage.setItem(USER_SENT_KEY,JSON.stringify(userSent))}catch(e){}}storeMailFlags();updateMailCounts();b.setAttribute('aria-pressed',String(item.important));return}if(e.target.closest('.check'))return;if(row.classList.contains('openable'))openMail(kind,i)});
+
+
+// v37 mail panel. Only the two story messages and newly sent messages are openable.
+const mailPanel=document.getElementById('mail-panel');
+const mailContent=document.querySelector('.mail-content');
+const userSent=[];
+const USER_SENT_KEY='svter_user_sent_v1';
+try{const stored=JSON.parse(localStorage.getItem(USER_SENT_KEY)||'[]');if(Array.isArray(stored))stored.forEach(m=>{if(m&&typeof m.subject==='string'&&typeof m.body==='string')userSent.push(m)})}catch(e){}
+[...userSent].reverse().forEach(m=>{const record=[m.to||'내게쓰기',m.subject,m.date];sent.unshift(record);state.sent.unshift(newMailState('sent',record,!!m.important))});
+const reporterAddress='김제보 <plzhelpus@carat.com>';
+const reporterSubject='안녕하세요, 기자님. 카밀레교라고 혹시 아시나요?';
+const reporterBody=`봉봉 기자님께
+
+안녕하세요 기자님, 꼭 제보드리고 싶은 내용이 있어 메일 드립니다.
+
+카밀레교에 대해 들어보셨을까요? 이름 참 특이하죠. 상징이 캐모마일 꽃이랍니다. 듣기만 해도 딱 사이비 같잖아요. 카밀레니, 캐모마일이니.
+아마 기자님도 처음 들어보셨을 겁니다. 저 역시 평생 모르고 살 줄 알았습니다. 제 동생이 악마의 소굴로 직접 걸어 들어가기 전까지는요.
+
+카밀레교는 산속에 신도들만 출입할 수 있는 폐쇄적인 공동체에 모여 삽니다. 동생이 여기 들어간 뒤로 모든 연락이 끊겼습니다.
+아무리 가족이 간절하게 찾는다고 해도, 몰래 들어가려 해도, 번번이 쫓겨나기만 했습니다. 심지어 인근 마을 사람들이 말하는 걸 들어보니
+인신 공양도 하는 것 같다고 합니다. 이 21세기 대한민국에서요. 이게 말이 되는 일입니까?
+매일 아침 사람 태우는 연기가 산자락에 자욱하다고 합니다. 왜, 그 있잖습니까. 화장터에서 맡을 수 있는 태우는 냄새요.
+
+기자님. 제발 제 동생을 구해주세요. 다음 파일에 제 동생의 인적 사항과 동생이 늘 차고 다니는 팔찌 사진을 첨부해 보냅니다.
+
+투고자 A`;
+const reporterReplySubject='안녕하세요, 카밀레교 관련 제보 받고 연락드립니다.';
+const reporterReplyBody=`안녕하세요. 봉봉아티클 전국탐사부 기자 김봉봉입니다.
+
+먼저 용기 내어 제보해 주셔서 감사합니다. 말씀하신 내용이 사실이라면 결코 가볍게 넘길 수 없는 사안이라고 생각합니다.
+
+취재에 앞서 몇 가지 확인이 필요한 부분이 있어 연락드립니다.
+혹시 카밀레교에 관해 추가로 공유해 주실 수 있는 자료나 구체적 정황이 있을까요?
+위치나 목격담이나 사이트나, 아무거나 좋습니다.
+
+보내주신 제보가 가볍게 다뤄지지 않도록 신중히 살펴보겠습니다.
+회신 기다리겠습니다. 감사합니다.
+
+-봉봉아티클 김봉봉`;
+// V793: one built-in sent message; custom messages remain separate.
+const builtinSentBodies=[reporterReplyBody];
+// v233: Canonical user-supplied inbox bodies keyed by subject, not row offset.
+const inboxWrittenBodies={
+  "회원가입을 위한 절차 안내 메일입니다. 꼭 확인하세요.": "안녕하세요, 카밀레교입니다.\n새 신도님을 맞이하는 과정을 안내드립니다.\n\n아래 사이트 접속 후 회원가입을 완료하시면, 신도 신청서를 보내드립니다.\n회원가입 중 인증번호가 필요할 수 있으니 메일 알림은 켜두시길 권장드립니다.\n회원가입 중 문의가 있으시다면, 언제든 메일로 문의주시기 바랍니다.\n\n감사합니다.",
+  "[re] 안녕하세요, 기자님. 카밀레교라고 혹시 아시나요?": "안녕하세요 기자님, 회신 주셔서 감사드립니다.\n카밀레교가 워낙 비밀이 많은 곳인지라... 저도 아는 정보가 한정되어 있습니다.\n위치의 경우 산 깊은 곳이라고만 알고 있고, 핸드폰도 터지지 않는 곳이라고 합니다.\n사이트의 경우 뭐... 2가지? 로 나뉜다는데 제가 아는 사이트는 하나밖에 없습니다.\n사이트 링크 전달드릴테니 참고 부탁드립니다. 더 아는 정보가 나오게 되면 바로 연락 드리겠습니다.\n\n카밀레교 사이트 링크 > 링크"
+};
+const escapeMail=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById("mail-menu-backdrop").addEventListener("click",closeMobileMailMenu);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMobileMailMenu()});
+function closeMobileMailMenu(){document.getElementById("mail-page").classList.remove("mobile-menu-open");document.documentElement.classList.remove("sh-mobile-mail-menu-open");const b=document.getElementById("mobile-menu-toggle");if(b)b.setAttribute("aria-expanded","false")}
+function toggleMobileMailMenu(){const open=document.getElementById("mail-page").classList.toggle("mobile-menu-open");document.documentElement.classList.toggle("sh-mobile-mail-menu-open",open);if(open){const nav=document.getElementById("mail-nav");if(nav)nav.scrollTop=0;}const b=document.getElementById("mobile-menu-toggle");if(b)b.setAttribute("aria-expanded",String(open));}
+// V523: synchronize the authenticated inbox and the fictional browser tab.
+// Called only by the existing successful login or remembered-session boot.
+function v523OpenAuthenticatedInbox(){
+ const login=document.getElementById('login-page'),mail=document.getElementById('mail-page');
+ folder='inbox';closeMobileMailMenu();closeMailPanel();render();
+ document.getElementById('app').classList.add('ready');
+ login.style.display='none';mail.style.display='block';
+ window.SHINDO_browser?.selectMail?.();
+}
+// V619: recover an empty remembered mailbox without resetting the active browser tab.
+window.SHINDO_restoreEmptyMail=()=>{
+ if(document.querySelector('#shindo-vn.active')||document.documentElement.classList.contains('shindo-story-resuming'))return false;
+ const list=document.getElementById('mail-list'),panel=document.getElementById('mail-panel');
+ if(!list||!panel||list.querySelector('.mail-row')||panel.classList.contains('active'))return false;
+ folder='inbox';closeMobileMailMenu();closeMailPanel();render();return true;
+};
+// V712: repair missing rows in the current folder without resetting a valid panel.
+window.SHINDO_recoverVisibleMail=()=>{
+ if(document.querySelector('#shindo-vn.active')||document.documentElement.classList.contains('shindo-story-resuming'))return false;
+ const list=document.getElementById('mail-list'),panel=document.getElementById('mail-panel');
+ if(!list||!panel||panel.classList.contains('active'))return false;
+ const data=mailRows();
+ if(!data.length||list.querySelector('.mail-row'))return false;
+ render();return true;
+};
+function returnToInbox(){folder="inbox";closeMobileMailMenu();closeMailPanel();render();window.scrollTo({top:0,behavior:"smooth"})}
+// V236: distinguish reading a mail from composing/sending; preserve existing panel actions.
+function closeMailPanel(){mailPanel.classList.remove('active');mailContent.classList.remove('panel-mode','mail-reading');mailContent.closest('.mail-layout')?.classList.remove('mail-reading');mailPanel.innerHTML=''}
+function showPanel(html){closeMobileMailMenu();mailContent.classList.add('panel-mode');mailPanel.classList.add('active');mailPanel.innerHTML=html;const reading=!mailPanel.querySelector('.compose-area,.send-confirm');mailContent.classList.toggle('mail-reading',reading);mailContent.closest('.mail-layout')?.classList.toggle('mail-reading',reading);mailContent.scrollIntoView({block:'start',behavior:'smooth'});window.SHINDO_browser?.mailPageChanged?.()}
+function mailToolbar(label){return `<div class="panel-top"><button type="button" class="panel-menu-toggle" data-mobile-menu aria-label="메일 메뉴 열기">메뉴</button><span class="panel-label">${label}</span><div class="panel-mobile-chips">${label==='보낸 메일함'?'<span class="panel-mobile-chip active">보낸 메일함</span>':'<span class="panel-mobile-chip active">받은 메일함</span>'}</div></div>`}
+function formatKoreanMailDate(label){const m=/^(\d\d)\.(\d\d)\.(\d\d) (\d\d):(\d\d)$/.exec(label||'');if(!m)return escapeMail(label);return `${m[1]}.${m[2]}.${m[3]} ${Number(m[4])<12?'오전':'오후'} ${two(Number(m[4])%12||12)}:${m[5]}`}
+function openWelcomeMail(record,index){
+ const subject='회원가입이 완료되었습니다. 환영합니다.';
+ const body=`카밀레교와 함께 하게 된 것을 진심으로 축하합니다.<br>신도님께 주님의 은혜가 함께하기를 기원하겠습니다.<br><br>더 자세한 내용은 교회로 모신 후 직접 전달드릴 예정입니다.<br>첨부파일을 꼭 확인하시기 바랍니다.<br><br>그럼 오전에 뵙겠습니다.`;
+ const buttons=`<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button><button type="button" data-compose="reply" data-target="kamillechurch@daem.net" data-subject="${subject}">답장</button><button type="button" data-compose="forward" data-target="kamillechurch@daem.net" data-subject="${subject}">전달</button><button type="button" data-compose="replyall" data-target="kamillechurch@daem.net" data-subject="${subject}">전체답장</button></div>`;
+ showPanel(`${mailToolbar('받은 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${state.inbox[index].important?'is-important':'is-unimportant'}" data-detail-kind="inbox" data-detail-index="${index}" aria-pressed="${state.inbox[index].important}">${state.inbox[index].important?'중요':'비중요'}</button><h2>${subject}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>카밀레교 &lt;kamillechurch@daem.net&gt;</span></div><div class="panel-person">받는 사람 <span>Bong2</span></div></div><div class="panel-body"><div class="attachment">첨부파일 <button type="button" class="pending-attachment" title="첨부 자료는 추후 제공될 예정입니다">카밀레 새 가족 안내 <svg class="download-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div><div class="welcome-copy">${body}</div><a class="church-site-link" href="church/">카밀레교 사이트</a></div>`);
+}
+let v809ReplayingMail=false;
+function openKamilleFollowupMail(record,index){
+ if(!v809ReplayingMail)window.SHINDO_v749SleepDelay?.();
+ window.SHINDO_unlockSleepButton?.();
+
+ try{localStorage.setItem(KAMILLE_NEWMAIL_READ_KEY,'1')}catch(e){}
+ const subject=KAMILLE_NEWMAIL_SUBJECT;
+ const body=`카밀레교 홈페이지를 열심히 들여다보고 계신 신도님께 메일 드립니다.<br>자세한 건 교회 내부에서 더 알아보실 수 있습니다.<br><br>궁금한 게 있다면 무엇이든 방문 이후 신도들에게 여쭤봐주세요.<br>저희는 새 신도님을 맞이 할 준비를 모두 마치고 아침을 기다리고 있는 중입니다.<br><br>새 신도 김봉봉님, 그럼 아침에 뵙겠습니다.<br><br>평안한 밤 되시길.`;
+ const buttons=`<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button><button type="button" data-compose="reply" data-target="kamillechurch@daem.net" data-subject="${subject}">답장</button><button type="button" data-compose="forward" data-target="kamillechurch@daem.net" data-subject="${subject}">전달</button><button type="button" data-compose="replyall" data-target="kamillechurch@daem.net" data-subject="${subject}">전체답장</button></div>`;
+ showPanel(`${mailToolbar('받은 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${state.inbox[index].important?'is-important':'is-unimportant'}" data-detail-kind="inbox" data-detail-index="${index}" aria-pressed="${state.inbox[index].important}">${state.inbox[index].important?'중요':'비중요'}</button><h2>${subject}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>카밀레교 &lt;kamillechurch@daem.net&gt;</span></div><div class="panel-person">받는 사람 <span>Bong2</span></div></div><div class="panel-body"><div class="welcome-copy">${body}</div></div>`);
+}
+function openVerificationMail(record,index){
+ const subject='인증번호입니다. 확인 후 입력하세요.';
+ const buttons=`<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button><button type="button" data-compose="reply" data-target="kamillechurch@daem.net" data-subject="${subject}">답장</button><button type="button" data-compose="forward" data-target="kamillechurch@daem.net" data-subject="${subject}">전달</button><button type="button" data-compose="replyall" data-target="kamillechurch@daem.net" data-subject="${subject}">전체답장</button></div>`;
+ const body=`카밀레교 홈페이지에서 사용하실 인증번호를 보내드립니다.<br><br>인증번호는 최초 1회 발급으로, 재발급되지 않음에 유의바랍니다.<br><br>인증번호 메일을 삭제하거나 기억이 나시지 않을 경우,<br>교회에 직접 방문 후 인증번호를 찾으실 수 있으니 주의하시기 바랍니다.<br><br><strong>사용하실 인증번호</strong><div class="verification-digits" aria-label="인증번호 0526"><span>0</span><span>5</span><span>2</span><span>6</span></div><div class="verification-credentials">아이디: bong2bong<br>비밀번호: bongbong526**</div>`;
+ showPanel(`${mailToolbar('받은 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${state.inbox[index].important?'is-important':'is-unimportant'}" data-detail-kind="inbox" data-detail-index="${index}" aria-pressed="${state.inbox[index].important}">${state.inbox[index].important?'중요':'비중요'}</button><h2>${subject}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>카밀레교 &lt;kamillechurch@daem.net&gt;</span></div><div class="panel-person">받는 사람 <span>Bong2</span></div></div><div class="panel-body"><div class="verification-copy">${body}</div></div>`);
+}
+function openTitleOnlyMail(kind,index,record){
+ const label=kind==='inbox'?'받은 메일함':'보낸 메일함';
+ const important=!!state[kind][index].important;
+ const title=escapeMail(record[1]);
+ const person=escapeMail(record[0]);
+ showPanel(`${mailToolbar(label)}<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button></div><div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${important?'is-important':'is-unimportant'}" data-detail-kind="${kind}" data-detail-index="${index}" aria-pressed="${important}">${important?'중요':'비중요'}</button><h2>${title}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">${kind==='inbox'?'보낸':'받는'} 사람 <span>${person}</span></div></div><div class="panel-body"><p style="color:#79847C">이 메일의 상세 본문은 아직 게임 데이터에 등록되지 않았습니다.</p></div>`);
+}
+function openMail(kind,index){
+  const isInbox=kind==='inbox';const record=(isInbox?inbox:sent)[index];if(!record)return;
+  markMailAsRead(kind,index);
+  const mailSubject=record[1];
+  if(isInbox&&mailSubject===KAMILLE_NEWMAIL_SUBJECT){openKamilleFollowupMail(record,index);return;}
+  if(isInbox&&mailSubject==='회원가입이 완료되었습니다. 환영합니다.'){openWelcomeMail(record,index);return;}
+  if(isInbox&&mailSubject==='인증번호입니다. 확인 후 입력하세요.'){openVerificationMail(record,index);return;}
+  // Use subjects for received messages: deleted records and later arrivals reorder rows.
+  const baseIndex=isInbox?-1:index-userSent.length;
+  const custom=!isInbox&&index<userSent.length?userSent[index]:null;
+  const reporterIncoming=isInbox&&mailSubject===reporterSubject;
+  const authoredInbox=isInbox&&Object.prototype.hasOwnProperty.call(inboxWrittenBodies,mailSubject);
+  const authoredSent=!isInbox&&!custom&&baseIndex>=0&&baseIndex<builtinSentBodies.length;
+  if(!reporterIncoming&&!authoredInbox&&!authoredSent&&!custom){openTitleOnlyMail(kind,index,record);return;}
+  const subject=custom?custom.subject:mailSubject;
+  const body=custom?custom.body:(isInbox?(reporterIncoming?reporterBody:inboxWrittenBodies[mailSubject]):builtinSentBodies[baseIndex]);
+  const to=custom?(custom.to||'내게쓰기'):(isInbox?'Bong2':baseIndex===0?reporterAddress:record[0]);
+  const from=custom?'Bong2':(isInbox?(reporterIncoming?reporterAddress:record[0]):'Bong2');
+  const attachment=reporterIncoming;
+  const detailImportant=!!state[kind][index]?.important;
+  // The supplied church URL is an in-game internal destination, never an invented external URL.
+  const safeBody=escapeMail(body).replace('카밀레교 사이트 링크 &gt; 링크','카밀레교 사이트 링크 &gt; <a href="church/" class="church-site-link">링크</a>');
+  const buttons=`<div class="panel-subnav"><button type="button" data-panel="back">❮ &nbsp;${mailFolderLabel()}</button><button type="button" data-compose="reply" data-target="${escapeMail(to)}" data-subject="${escapeMail(subject)}">답장</button><button type="button" data-compose="replyall" data-target="${escapeMail(to)}" data-subject="${escapeMail(subject)}">전체답장</button><button type="button" data-compose="forward" data-target="${escapeMail(to)}" data-subject="${escapeMail(subject)}">전달</button></div>`;
+  showPanel(`${mailToolbar(isInbox?'받은 메일함':'보낸 메일함')}${buttons}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important ${detailImportant?'is-important':'is-unimportant'}" data-detail-kind="${kind}" data-detail-index="${index}" aria-pressed="${detailImportant}">${detailImportant?'중요':'비중요'}</button><h2>${escapeMail(subject)}</h2><span class="panel-time">${formatKoreanMailDate(record[2])}</span></div><div class="panel-person">보낸 사람 <span>${escapeMail(from)}</span></div><div class="panel-person">받는 사람 <span>${escapeMail(to)}</span></div></div><div class="panel-body">${attachment?'<div class="attachment">첨부파일 <button type="button" class="bracelet-attachment" title="동생의 팔찌 사진 열기">동생의 팔찌 사진 <svg class="download-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>':''}${safeBody}</div>`);
+}
+
+function openCompose(self=false,to='',subject=''){
+ const label=self?'내게 쓰기':'메일 쓰기';
+ const recipient=self?'내게쓰기':to;
+ const displaySubject=subject?subject:'';
+ const toolbar=`<div class="panel-subnav"><button type="button" class="send-action" data-panel="send">보내기</button><button type="button" data-panel="reserve">예약</button><button type="button" data-panel="draft">임시저장</button><button type="button" data-panel="self">내게쓰기</button></div>`;
+ showPanel(`${mailToolbar(label)}${toolbar}<div class="panel-meta"><div class="panel-subject-row"><button type="button" class="panel-important compose-importance is-unimportant" id="compose-importance" aria-pressed="false" title="중요/비중요 전환">비중요</button><input class="compose-subject" id="compose-subject" placeholder="제목을 입력해주세요." value="${escapeMail(displaySubject)}"><span class="panel-time">현재 시각: ${formatKoreanMailDate(formatMailTimestamp(new Date()))}</span></div><div class="panel-person">보낸 사람 <strong>Bong2@carat.kr</strong></div><div class="panel-person compose-person">받는 사람 <input id="compose-to" aria-label="받는 사람" placeholder="받는 분을 입력해주세요." value="${escapeMail(recipient)}" ${self?'readonly':''}></div></div><div class="panel-body compose-area"><div class="attachment">첨부파일 삽입 <button type="button" disabled style="color:#b5b5c7">파일첨부하기 <svg class="download-glyph" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div><textarea class="compose-body" id="compose-body" placeholder="메일 내용을 입력해주세요."></textarea></div>`);
+}
+function sendComposedMail(){
+ const to=document.getElementById('compose-to')?.value.trim()||'';
+ const subject=document.getElementById('compose-subject')?.value.trim()||'';
+ const body=document.getElementById('compose-body')?.value||'';
+ if(!to||!subject){alert('받는 사람과 제목을 입력해주세요.');return}
+ const date=formatMailTimestamp(new Date());
+ const important=document.getElementById('compose-importance')?.getAttribute('aria-pressed')==='true';
+ const item={to,subject,body,date,important};userSent.unshift(item);
+ const record=[to,subject,date];sent.unshift(record);state.sent.unshift(newMailState('sent',record,important));storeMailFlags();updateMailCounts();
+ try{localStorage.setItem(USER_SENT_KEY,JSON.stringify(userSent))}catch(e){}
+ showPanel(`<div class="panel-top"></div><div class="send-confirm"><span class="success-tag">전송 완료</span><strong>메일이 저장되었습니다.</strong><p>내게쓴메일은 [보낸 메일함]에서 확인할 수 있습니다.</p><div class="confirm-buttons"><button type="button" data-panel="sent">보낸메일함</button><button type="button" data-panel="self">내게쓰기</button></div></div>`);
+}
+mailPanel.addEventListener('click',event=>{
+ if(event.target.closest('[data-mobile-menu]')){toggleMobileMailMenu();return;}
+ const detailImportance=event.target.closest('.panel-important[data-detail-kind]');
+ if(detailImportance){const k=detailImportance.dataset.detailKind,i=Number(detailImportance.dataset.detailIndex);const entry=state[k]?.[i];if(entry){entry.important=!entry.important;detailImportance.classList.toggle('is-important',entry.important);detailImportance.classList.toggle('is-unimportant',!entry.important);detailImportance.textContent=entry.important?'중요':'비중요';detailImportance.setAttribute('aria-pressed',String(entry.important));if(k==='sent'&&userSent[i]){userSent[i].important=entry.important;try{localStorage.setItem(USER_SENT_KEY,JSON.stringify(userSent))}catch(e){}}storeMailFlags();updateMailCounts();const listRow=mailListRow(k,i);const importanceBtn=listRow?.querySelector('.important');if(importanceBtn){importanceBtn.classList.toggle('on',entry.important);importanceBtn.setAttribute('aria-pressed',String(entry.important));}}return;} 
+ const importance=event.target.closest('#compose-importance');
+ if(importance){const active=importance.getAttribute('aria-pressed')!=='true';importance.setAttribute('aria-pressed',String(active));importance.textContent=active?'중요':'비중요';importance.classList.toggle('is-important',active);importance.classList.toggle('is-unimportant',!active);return}
+ if(event.target.closest('.pending-attachment')){alert('첨부파일은 추후 제공될 예정입니다.');return;}
+ const action=event.target.closest('[data-panel]');
+ if(action){const a=action.dataset.panel;
+  if(a==='back'){closeMailPanel();render()}
+  else if(a==='self')openCompose(true);
+  else if(a==='sent'){folder='sent';closeMailPanel();render()}
+  else if(a==='send')sendComposedMail();
+  else if(a==='reserve'||a==='draft')alert('현재 사용할 수 없는 기능입니다.');
+  return;
+ }
+ const reply=event.target.closest('[data-compose]');
+ if(reply){const mode=reply.dataset.compose;const title=reply.dataset.subject||'';openCompose(false,reply.dataset.target||'',(mode==='forward'?'FW: ':'RE: ')+title)}
+});
+document.querySelectorAll('.nav-action').forEach((btn,i)=>btn.addEventListener('click',()=>openCompose(i===1)));
+
+
+// V809: view-only navigation bridge. No game state or passwords are stored in history.
+(()=>{
+ const identities=new WeakMap();let serial=0;
+ const id=s=>document.getElementById(s);
+ const currentMail=(kind,index)=>(kind==='inbox'?inbox:sent)[index];
+ function snapshot(){
+  if(getComputedStyle(id('mail-page')).display==='none'||getComputedStyle(id('login-page')).display!=='none')return null;
+  const base={folder};
+  if(!mailPanel.classList.contains('active'))return {...base,view:'list',key:'list:'+folder};
+  const detail=mailPanel.querySelector('[data-detail-kind]');
+  if(detail){
+   let identity=identities.get(detail);
+   if(!identity){const kind=detail.dataset.detailKind,record=currentMail(kind,Number(detail.dataset.detailIndex));if(!record)return {...base,view:'list',key:'list:'+folder};identity={kind,mailId:svterMailId(kind,record)};identities.set(detail,identity);}
+   return {...base,...identity,view:'detail',key:'detail:'+folder+':'+identity.mailId};
+  }
+  const compose=mailPanel.querySelector('.compose-area'),confirm=mailPanel.querySelector('.send-confirm'),node=compose||confirm;
+  if(!node)return {...base,view:'list',key:'list:'+folder};
+  let key=identities.get(node);if(!key){key=(compose?'compose:':'confirm:')+(++serial);identities.set(node,key);}
+  if(compose)return {...base,view:'compose',key,self:!!id('compose-to')?.readOnly,to:id('compose-to')?.value||'',subject:id('compose-subject')?.value||'',body:id('compose-body')?.value||'',important:id('compose-importance')?.getAttribute('aria-pressed')==='true'};
+  return {...base,view:'confirm',key,html:mailPanel.innerHTML};
+ }
+ function restore(page){
+  if(!page||!snapshot())return false;
+  folder=['all','sent','inbox'].includes(page.folder)?page.folder:'inbox';
+  closeMobileMailMenu();closeMailPanel();render();
+  if(page.view==='detail'){
+   const list=page.kind==='inbox'?inbox:sent;
+   const index=list.findIndex(record=>svterMailId(page.kind,record)===page.mailId);
+   if(index>=0){v809ReplayingMail=true;try{openMail(page.kind,index)}finally{v809ReplayingMail=false;}}
+  }else if(page.view==='compose'){
+   openCompose(page.self,page.to,page.subject);
+   id('compose-body').value=page.body;
+   const importance=id('compose-importance');if(page.important){importance.setAttribute('aria-pressed','true');importance.classList.remove('is-unimportant');importance.classList.add('is-important');importance.textContent='중요';}
+   identities.set(mailPanel.querySelector('.compose-area'),page.key);
+  }else if(page.view==='confirm'){
+   // Restore the receipt only; never execute sendComposedMail again.
+   showPanel(page.html);identities.set(mailPanel.querySelector('.send-confirm'),page.key);
+  }
+  return true;
+ }
+ function refreshLogin(){
+  id('login-form')?.reset();id('login-error').hidden=true;id('password-field').classList.remove('error');
+ }
+ window.SHINDO_mailNavigation={snapshot,restore,refreshLogin};
+ mailPanel.addEventListener('input',()=>window.SHINDO_browser?.mailPageChanged?.());
+ mailPanel.addEventListener('click',()=>window.SHINDO_browser?.mailPageChanged?.());
+})();
+
+// Live clock and date are local to each player's device; mail timestamps still use the saved first launch.
+// Once the player reaches the lock screen, future refreshes resume here.
+const SVTER_LOCK_REACHED_KEY='svter_lock_reached_v1';
+function hasReachedLock(){try{return localStorage.getItem(SVTER_LOCK_REACHED_KEY)==='1'||!!localStorage.getItem('kamille_new_mail_received_v32')||localStorage.getItem('shindo_church_link_unlocked_v30')==='1'||localStorage.getItem('shindo_attachment_unlocked_v31')==='1'||localStorage.getItem('shindo_attachment_bracelet_unlocked_v810')==='1'}catch(e){return false}}
+function rememberLockReached(){try{localStorage.setItem(SVTER_LOCK_REACHED_KEY,'1')}catch(e){}}
+const lockScreen=document.getElementById('svter-lock');
+const lockClock=document.getElementById('lock-clock');
+const lockDate=document.getElementById('lock-date');
+const lockPinInput=document.getElementById('pin-input');
+const lockPrompt=document.getElementById('pin-prompt');
+const lockNotificationList=document.getElementById('lock-notifications');
+
+// v33: deleted lock notifications remain hidden after refresh.
+const LOCK_DELETED_KEY='svter_lock_deleted_notices_v33';
+function lockDeletedNotices(){try{return JSON.parse(localStorage.getItem(LOCK_DELETED_KEY)||'[]')}catch(e){return []}}
+function dismissLockNotices(keys){
+ const deleted=new Set(lockDeletedNotices());keys.forEach(key=>deleted.add(key));
+ try{localStorage.setItem(LOCK_DELETED_KEY,JSON.stringify([...deleted]))}catch(e){}
+ lockNotificationList.querySelectorAll('.lock-notice-row').forEach(row=>{
+  if(deleted.has(row.dataset.noticeKey))row.remove();
+ });
+}
+function clearLockNoticesOnUnlock(){
+ dismissLockNotices(['sent-original','unread-first','kamille-followup']);
+}
+
+function sortLockNotices(){
+ // Sort actual notification rows by arrival time; the original sent notice is from yesterday.
+ const rows=Array.from(lockNotificationList.querySelectorAll(':scope > .lock-notice-row'));
+ rows.sort((a,b)=>Number(b.dataset.noticeTimestamp||0)-Number(a.dataset.noticeTimestamp||0));
+ rows.forEach(row=>lockNotificationList.appendChild(row));
+}
+function makeLockNoticeDismissible(notice,key,timestamp){
+ if(lockDeletedNotices().includes(key)){notice.remove();return}
+ const row=document.createElement('div');row.className='lock-notice-row';row.dataset.noticeKey=key;row.dataset.noticeTimestamp=String(timestamp||0);
+ const del=document.createElement('button');del.type='button';del.className='lock-notice-delete';del.textContent='삭제';del.setAttribute('aria-label','알림 삭제');
+ notice.parentNode.insertBefore(row,notice);row.appendChild(del);row.appendChild(notice);sortLockNotices();
+ del.addEventListener('click',event=>{event.stopPropagation();const keys=lockDeletedNotices();if(!keys.includes(key)){keys.push(key);try{localStorage.setItem(LOCK_DELETED_KEY,JSON.stringify(keys))}catch(e){}}row.remove()});
+ let startX=0,startY=0,swiping=false;
+ row.addEventListener('touchstart',e=>{if(!matchMedia('(max-width:750px)').matches||!e.touches.length)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;swiping=false},{passive:true});
+ row.addEventListener('touchmove',e=>{if(!matchMedia('(max-width:750px)').matches||!e.touches.length)return;const dx=e.touches[0].clientX-startX,dy=e.touches[0].clientY-startY;if(Math.abs(dx)>18&&Math.abs(dx)>Math.abs(dy)*1.2)swiping=true},{passive:true});
+ row.addEventListener('touchend',e=>{if(!matchMedia('(max-width:750px)').matches||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-startX;if(swiping&&dx < -38){row.classList.add('revealed');e.preventDefault()}else if(swiping&&dx>38){row.classList.remove('revealed');e.preventDefault()}},{passive:false});
+ notice.addEventListener('click',e=>{if(swiping){e.stopImmediatePropagation();e.preventDefault();swiping=false;return}if(row.classList.contains('revealed')){row.classList.remove('revealed');e.stopImmediatePropagation();e.preventDefault()}},true);
+}
+// On mobile, swipe up on the lock wallpaper to open the PIN screen.
+let lockSwipeStart=null;
+lockScreen.addEventListener('touchstart',e=>{if(!matchMedia('(max-width:750px)').matches||lockScreen.classList.contains('pin-open')||!e.touches.length)return;lockSwipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY,onNotice:!!e.target.closest('.lock-notice-row')}},{passive:true});
+lockScreen.addEventListener('touchend',e=>{if(!lockSwipeStart||!e.changedTouches.length)return;const dx=e.changedTouches[0].clientX-lockSwipeStart.x,dy=e.changedTouches[0].clientY-lockSwipeStart.y;const isNotice=lockSwipeStart.onNotice;lockSwipeStart=null;if(!isNotice&&dy < -65&&Math.abs(dy)>Math.abs(dx)*1.3)openLockPin(false)},{passive:true});
+let lockNotificationTimer=null;
+let lockHasArrived=false;
+let lockUnlocked=false;
+const lockWeekdays=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+function updateLockClock(){
+ const now=new Date();
+ lockClock.textContent=`${two(now.getHours())}:${two(now.getMinutes())}`;
+ lockDate.textContent=`${lockWeekdays[now.getDay()]}, ${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일`;
+}
+updateLockClock();setInterval(updateLockClock,1000);
+// Notification chime: synthesized, short two-tone alert; browser audio permission is respected.
+// Reuse the game's audio context, but recover from browsers suspending it after navigation.
+// Playback is attempted even when the optional typing-sound toggle was not selected.
+async function lockNotificationChime(volumeScale=1,isActive=null){
+ try{
+   const AudioCtor=window.AudioContext||window.webkitAudioContext;
+   if(!AudioCtor)return;
+   audioContext=audioContext||new AudioCtor();
+   if(audioContext.state!=='running')await audioContext.resume();
+   if(audioContext.state!=='running'||(isActive&&!isActive()))return;
+   const ctx=audioContext,t=ctx.currentTime+.015,nodes=[];
+   for(const [delay,freq] of [[0,880],[.15,1174.66]]){
+     const osc=ctx.createOscillator(),gain=ctx.createGain();
+     osc.type='sine';osc.frequency.value=freq;
+     gain.gain.setValueAtTime(.0001,t+delay);
+     gain.gain.exponentialRampToValueAtTime(.19*volumeScale,t+delay+.014);
+     gain.gain.exponentialRampToValueAtTime(.0001,t+delay+.38);
+     osc.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));
+     osc.start(t+delay);osc.stop(t+delay+.4);nodes.push({osc,gain});
+   }
+   return ()=>{for(const {osc,gain} of nodes){try{gain.disconnect();osc.stop();}catch(_){}}};
+ }catch(e){console.warn('Notification chime unavailable:',e)}
+}
+// The player has already interacted with the game by the time the church mail arrives.
+// Keep the context ready for notifications on browsers that suspend background audio.
+document.addEventListener('pointerdown',()=>{
+ if(audioContext?.state==='suspended')audioContext.resume().catch(()=>{});
+},{passive:true});
+// Prime audio during an actual user gesture, not after the browser's autoplay window.
+// The title sequence may otherwise finish while Web Audio is still suspended.
+function primeLockAudio(){
+ try{
+  const Ctor=window.AudioContext||window.webkitAudioContext;
+  if(!Ctor)return;
+  audioContext=audioContext||new Ctor();
+  if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ }catch(e){}
+}
+document.addEventListener('pointerdown',primeLockAudio,{passive:true,capture:true});
+document.addEventListener('keydown',primeLockAudio,{capture:true});
+// V737: only the confirmed first-visit deadline can deliver a new follow-up.
+const KAMILLE_INTRO_DEADLINE_KEY='kamille_intro_deadline_v737';
+const kamilleToast=document.getElementById('kamille-newmail-toast');
+const KAMILLE_TOAST_ACK_KEY='kamille_newmail_popup_ack_v253';
+let kamilleFollowupTimer=0,kamilleScheduledDeadline=0,kamilleAlertChimed=false;
+function addKamilleLockNotice(){
+ if(!kamilleMailReceived()||document.getElementById('kamille-followup-lock-notice'))return;
+ const notice=document.createElement('button');notice.type='button';notice.className='lock-notice';notice.id='kamille-followup-lock-notice';
+ const date=new Date(Number(localStorage.getItem(KAMILLE_NEWMAIL_KEY))||Date.now());
+ notice.innerHTML=`<div class="notice-heading"><strong>메일함</strong><time>${two(date.getHours())}:${two(date.getMinutes())}</time></div><div class="notice-body">카밀레교에서 새로운 메일이 도착했습니다.</div>`;
+ lockNotificationList.prepend(notice);makeLockNoticeDismissible(notice,'kamille-followup',date.getTime());notice.addEventListener('click',()=>openLockPin(true));
+}
+function openFollowupInbox(){
+ if(!lockUnlocked||!kamilleToast.classList.contains('show'))return;
+ kamilleToast.classList.remove('show');
+ try{localStorage.setItem(KAMILLE_TOAST_ACK_KEY,'1')}catch(e){}
+ const browser=window.SHINDO_browser;
+ if(browser?.selectMail)browser.selectMail();
+ folder='inbox';closeMailPanel();render();
+ document.getElementById('mail-page').style.display='block';
+ document.getElementById('login-page').style.display='none';
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+document.getElementById('kamille-newmail-go').addEventListener('click',openFollowupInbox);
+function isKamilleToastSafeToShow(){
+ if(!lockUnlocked||!document.body.classList.contains('sh-browser-unlocked'))return false;
+ if(document.visibilityState==='hidden'||document.getElementById('shindo-story')?.classList.contains('active')||document.querySelector('#shindo-vn.active'))return false;
+ const intro=document.getElementById('sh-browser-guide');
+ if(intro&&!intro.hidden)return false;
+ return true;
+}
+function showKamilleFollowupToast(){
+ if(!kamilleMailReceived()||localStorage.getItem(KAMILLE_TOAST_ACK_KEY)||!isKamilleToastSafeToShow()){
+  kamilleToast.classList.remove('show');return;
+ }
+ if(localStorage.getItem(KAMILLE_NEWMAIL_READ_KEY)==='1'){
+  try{localStorage.setItem(KAMILLE_TOAST_ACK_KEY,'1')}catch(e){}
+  kamilleToast.classList.remove('show');return;
+ }
+ if(kamilleToast.classList.contains('show'))return;
+ kamilleToast.classList.add('show');
+ // Unlike the old temporary toast, this dialog persists until its button
+ // is pressed. A hidden tab does not consume the alert.
+ if(!kamilleAlertChimed){kamilleAlertChimed=true;lockNotificationChime();}
+}
+function readKamilleIntroDeadline(){
+ try{const value=Number(localStorage.getItem(KAMILLE_INTRO_DEADLINE_KEY));return Number.isSafeInteger(value)&&value>0?value:0;}catch(e){return 0}
+}
+function cancelKamilleFollowupTimer(){
+ clearTimeout(kamilleFollowupTimer);kamilleFollowupTimer=0;kamilleScheduledDeadline=0;
+}
+function receiveKamilleFollowup(){
+ // The former eight-view event or an arbitrary message can no longer award mail.
+ if(!kamilleMailReceived()){
+  const deadline=readKamilleIntroDeadline();
+  if(!deadline||Date.now()<deadline)return;
+  try{localStorage.setItem(KAMILLE_NEWMAIL_KEY,String(deadline))}catch(e){return}
+ }
+ // Also synchronize a receiving mail tab if another app tab committed delivery.
+ const alreadyInstalled=inbox.some(x=>x[1]===KAMILLE_NEWMAIL_SUBJECT);
+ installKamilleMail();
+ if(!alreadyInstalled){
+  dismissLockNotices(['sent-original','unread-first']);
+  if(state.inbox.length<inbox.length){state.inbox.unshift(newMailState('inbox',inbox[0],true));storeMailFlags()}
+  updateMailCounts();
+  if(folder==='all'){
+   const detail=mailPanel.querySelector('[data-detail-kind="inbox"]');
+   if(detail)detail.dataset.detailIndex=String(Number(detail.dataset.detailIndex)+1);
+  }
+  if(folder==='inbox'||folder==='all')render();
+  addKamilleLockNotice();
+ }
+ showKamilleFollowupToast();
+}
+function reconcileKamilleFollowup(){
+ if(kamilleMailReceived()){cancelKamilleFollowupTimer();receiveKamilleFollowup();return;}
+ const deadline=readKamilleIntroDeadline();
+ if(!deadline){cancelKamilleFollowupTimer();return;}
+ const remaining=deadline-Date.now();
+ if(remaining<=0){cancelKamilleFollowupTimer();receiveKamilleFollowup();return;}
+ if(kamilleScheduledDeadline!==deadline||!kamilleFollowupTimer){
+  cancelKamilleFollowupTimer();kamilleScheduledDeadline=deadline;
+  kamilleFollowupTimer=setTimeout(()=>{kamilleFollowupTimer=0;kamilleScheduledDeadline=0;reconcileKamilleFollowup()},Math.min(remaining,2147483647));
+ }
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==document.getElementById('sh-church-frame')?.contentWindow)return;
+ if(event.data?.type==='kamille-intro-confirmed-v737')reconcileKamilleFollowup();
+});
+window.addEventListener('focus',reconcileKamilleFollowup);
+window.addEventListener('pageshow',reconcileKamilleFollowup);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')kamilleToast.classList.remove('show');
+ else reconcileKamilleFollowup();
+});
+window.addEventListener('storage',e=>{
+ if(e.key===null||[KAMILLE_NEWMAIL_KEY,KAMILLE_NEWMAIL_READ_KEY,KAMILLE_INTRO_DEADLINE_KEY,KAMILLE_TOAST_ACK_KEY].includes(e.key))reconcileKamilleFollowup();
+});
+// Persistent absolute deadline, rescheduled after reload/return from background;
+// storage/message are immediate, the interval is only a recovery fallback.
+setInterval(reconcileKamilleFollowup,1200);
+reconcileKamilleFollowup();
+addKamilleLockNotice();
+function showNewMailNotification(silent=false){
+ if(lockHasArrived||lockUnlocked)return;
+ lockHasArrived=true;
+ const notice=document.createElement('button');
+ notice.type='button';notice.className='lock-notice'+(silent?'':' arriving');notice.id='new-mail-notice';
+ const date=new Date(svterFirstLaunch);
+ const received=`${two(date.getHours())}:${two(date.getMinutes())}`;
+ notice.innerHTML=`<div class="notice-heading"><strong>메일함</strong><time>${received}</time></div><div class="notice-body">읽지 않은 메일이 하나 있어요!</div>`;
+ lockNotificationList.prepend(notice);makeLockNoticeDismissible(notice,'unread-first',svterFirstLaunch.getTime());
+ notice.addEventListener('click',()=>openLockPin(true));
+ if(!silent){primeLockAudio();lockNotificationChime();}
+}
+function showLockScreen(resuming=false){
+ if(lockScreen.classList.contains('lock-visible'))return;
+ addKamilleLockNotice();rememberLockReached();
+ lockScreen.style.display='';
+ lockScreen.classList.add('lock-visible');
+ lockScreen.setAttribute('aria-hidden','false');
+ lockScreen.classList.remove('pin-open','lock-unlocking');
+ updateLockClock();
+ // Fixed sent-mail notification: the previous calendar day, at the authored 21:05 time.
+ document.getElementById('sent-notice-time').textContent='어제 21:05';
+ clearTimeout(lockNotificationTimer);
+ if(resuming)showNewMailNotification(true);
+ else lockNotificationTimer=setTimeout(showNewMailNotification,1000);
+}
+function openLockPin(fromNotification){
+ if(lockUnlocked)return;
+ lockPrompt.textContent=fromNotification?'로그인해야 읽을 수 있어요':(matchMedia('(max-width:750px)').matches?'잠금해제하기':'로그인하기');
+ lockPinInput.value='';
+ lockScreen.classList.add('pin-open');
+ setTimeout(()=>lockPinInput.focus({preventScroll:true}),550);
+}
+function closeLockPin(){lockScreen.classList.remove('pin-open');lockPinInput.blur()}
+document.getElementById('lock-open-btn').addEventListener('click',()=>openLockPin(false));
+makeLockNoticeDismissible(document.getElementById('sent-notice'),'sent-original',svterFirstLaunch.getTime()-86400000);
+document.getElementById('sent-notice').addEventListener('click',()=>openLockPin(true));
+document.getElementById('pin-back').addEventListener('click',closeLockPin);
+// Tap/click anywhere outside the actual PIN input form to return to the lock screen.
+// The input and submit button remain usable for unlocking.
+document.getElementById('pin-layer').addEventListener('click',event=>{
+ if(!lockScreen.classList.contains('pin-open')||lockUnlocked)return;
+ if(event.target.closest('#pin-form')||event.target.closest('#pin-back'))return;
+ closeLockPin();
+});
+document.getElementById('pin-form').addEventListener('submit',event=>{
+ event.preventDefault();
+ if(lockUnlocked)return;
+ if(lockPinInput.value!=='0214'){
+   lockPrompt.textContent='다시 입력해주세요';
+   lockPinInput.value='';lockPinInput.focus();return;
+ }
+ lockUnlocked=true;clearTimeout(lockNotificationTimer);
+ clearLockNoticesOnUnlock();
+ lockPinInput.blur();
+ document.getElementById('app').classList.add('ready');
+ ['fiction-disclaimer','loading','title-interlude'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('dismissed');el.style.display='none';}});
+ lockScreen.classList.add('lock-unlocking');
+ setTimeout(()=>{
+   lockScreen.classList.remove('lock-visible','lock-unlocking','pin-open');
+   lockScreen.style.display='none';lockScreen.setAttribute('aria-hidden','true');
+   document.documentElement.classList.remove('svter-resuming-lock');
+   document.body.classList.add('sh-browser-unlocked');
+ },1100);
+});
+
+// Two complete typing cycles, each with a short glitch and pause.
+const typedEl=document.getElementById('typed');
+const typingEl=document.getElementById('typing-text');
+const soundButton=document.getElementById('sound-enable');
+let audioContext=null;
+let soundEnabled=false;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function keyThud(){
+  if(!soundEnabled||!audioContext||audioContext.state!=='running')return;
+  const t=audioContext.currentTime;
+  const duration=.085;
+  const buffer=audioContext.createBuffer(1,Math.ceil(audioContext.sampleRate*duration),audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  let low=0;
+  for(let i=0;i<data.length;i++){
+    const x=i/audioContext.sampleRate;
+    low=low*.84+(Math.random()*2-1)*.16;
+    data[i]=(low*.8+Math.sin(2*Math.PI*105*x)*.23)*Math.exp(-x*54);
+  }
+  const source=audioContext.createBufferSource();source.buffer=buffer;
+  const filter=audioContext.createBiquadFilter();filter.type='lowpass';filter.frequency.value=780;
+  const gain=audioContext.createGain();gain.gain.value=.28;
+  source.connect(filter);filter.connect(gain);gain.connect(window.SHINDO_settings.destination(audioContext,"sfx"));
+  source.start(t);source.stop(t+duration);
+}
+async function enableKeyboardSound(){
+  try{
+    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+    await audioContext.resume();soundEnabled=true;
+    soundButton.textContent='키보드 소리 켜짐 ✓';soundButton.disabled=true;
+  }catch(e){soundButton.textContent='이 브라우저에서는 소리를 재생할 수 없습니다';}
+}
+soundButton.addEventListener('click',enableKeyboardSound);
+document.getElementById('loading').addEventListener('pointerdown',event=>{if(event.target.closest('#sound-enable'))return;if(!soundEnabled)enableKeyboardSound();},{passive:true});
+async function runLoading(){
+  const chars=Array.from('로딩중입니다...');
+  for(let cycle=0;cycle<3;cycle++){
+    typedEl.textContent='';typingEl.dataset.text='';
+    typingEl.classList.remove('glitching');
+    await wait(cycle===2?160:350);
+    if(cycle===2){
+      // Third pass: letters dissolve; only the visual signal glitch remains for 1.5s.
+      const loading=document.getElementById('loading');
+      loading.classList.add('third-cycle','dissolve-cycle');
+      const typing=(async()=>{
+        for(const char of chars){
+          if(!loading.classList.contains('dissolve-cycle'))break;
+          typedEl.textContent+=char;typingEl.dataset.text=typedEl.textContent;
+          keyThud();await wait(105+Math.random()*85);
+        }
+      })();
+      await wait(1500);
+      // Abrupt signal cut, followed by a clean black screen and the first kanji.
+      loading.classList.remove('dissolve-cycle');
+      loading.classList.add('hidden-loading');
+      loading.style.visibility='hidden';
+      typedEl.textContent='';typingEl.dataset.text='';
+      await runTitleInterlude();
+      await typing;
+      return;
+    }
+    for(const char of chars){
+      typedEl.textContent+=char;typingEl.dataset.text=typedEl.textContent;
+      keyThud();await wait(105+Math.random()*85);
+    }
+    await wait(400);
+    typingEl.classList.add('glitching');await wait(1280);
+    typingEl.classList.remove('glitching');await wait(280);
+  }
+}
+
+// Synthesized CRT/static interference; no external sound files needed.
+let titleNoise=null;
+function prepareTitleAudio(){
+  try{
+    audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+  }catch(e){}
+}
+function beginTitleNoise(){
+  if(!audioContext||audioContext.state!=='running')return;
+  endTitleNoise();
+  const ctx=audioContext, length=Math.floor(ctx.sampleRate*2);
+  const buffer=ctx.createBuffer(1,length,ctx.sampleRate), data=buffer.getChannelData(0);
+  let last=0;
+  for(let i=0;i<length;i++){
+    const white=Math.random()*2-1;
+    last=(last+0.055*white)/1.055;
+    data[i]=(white*.67+last*.33);
+  }
+  const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+  const highpass=ctx.createBiquadFilter();highpass.type='highpass';highpass.frequency.value=320;
+  const lowpass=ctx.createBiquadFilter();lowpass.type='lowpass';lowpass.frequency.value=4200;
+  const gain=ctx.createGain();gain.gain.value=0;
+  source.connect(highpass);highpass.connect(lowpass);lowpass.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));
+  const now=ctx.currentTime;gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.085,now+.08);
+  source.start();
+  const interval=setInterval(()=>{
+    if(ctx.state!=='running')return;
+    const t=ctx.currentTime;
+    const volume=Math.random()<.24?.16:.035+Math.random()*.065;
+    gain.gain.cancelScheduledValues(t);
+    gain.gain.setTargetAtTime(volume,t,.018);
+  },63);
+  titleNoise={source,gain,interval};
+}
+function endTitleNoise(immediate=false){
+  if(!titleNoise)return;
+  const {source,gain,interval}=titleNoise;titleNoise=null;clearInterval(interval);
+  try{const t=audioContext.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(0,t);source.stop(t+(immediate?.001:.16))}catch(e){}
+}
+function titleFlashCrackle(){
+  if(!audioContext||audioContext.state!=='running')return;
+  const ctx=audioContext,duration=.17,count=Math.ceil(ctx.sampleRate*duration);
+  const buffer=ctx.createBuffer(1,count,ctx.sampleRate),data=buffer.getChannelData(0);
+  for(let i=0;i<count;i++){const x=i/ctx.sampleRate;data[i]=(Math.random()*2-1)*Math.exp(-x*26)}
+  const source=ctx.createBufferSource();source.buffer=buffer;
+  const gain=ctx.createGain();gain.gain.value=.20;
+  source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,"sfx"));source.start();source.stop(ctx.currentTime+duration);
+}
+// The login page remains visible while corruption intensifies and the image fades to black.
+let transitionRunning=false;
+function runBurnTransition(){
+ if(transitionRunning)return Promise.resolve();
+ transitionRunning=true;
+ const canvas=document.getElementById('burn-transition');
+ const ctx=canvas.getContext('2d');
+ const ratio=Math.min(window.devicePixelRatio||1,2);
+ const w=window.innerWidth,h=window.innerHeight;
+ canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+ ctx.setTransform(ratio,0,0,ratio,0,0);
+ canvas.classList.add('active');
+ const duration=1800,start=performance.now();
+ return new Promise(resolve=>{
+  function frame(now){
+   const t=Math.min(1,(now-start)/duration);
+   const dark=Math.pow(t,1.55);
+   ctx.clearRect(0,0,w,h);
+   // The original login page is still visible beneath the darkening overlay.
+   ctx.fillStyle=`rgba(14,14,14,${Math.min(1,dark*.98)})`;
+   ctx.fillRect(0,0,w,h);
+   const intensity=Math.pow(t,.8);
+   const count=Math.floor(2+intensity*72);
+   for(let i=0;i<count;i++){
+    const y=Math.random()*h;
+    const height=1+Math.random()*(2+intensity*19);
+    const x=Math.random()*w;
+    const length=(.1+Math.random()*.85)*w;
+    const alpha=(.04+Math.random()*.24)*intensity;
+    ctx.fillStyle=Math.random()<.65?`rgba(220,225,225,${alpha})`:`rgba(0,0,0,${Math.min(.95,alpha*3)})`;
+    ctx.fillRect(x,y,Math.min(length,w-x),height);
+   }
+   // Broad horizontal signal failures grow more frequent near blackout.
+   if(Math.random()<.1+intensity*.75){
+    const y=Math.random()*h;
+    const hh=4+Math.random()*h*.13*intensity;
+    ctx.fillStyle=`rgba(0,0,0,${.18+.68*intensity})`;
+    ctx.fillRect(0,y,w,hh);
+   }
+   if(t<1){requestAnimationFrame(frame)}
+   else{
+    ctx.fillStyle='#0e0e0e';ctx.fillRect(0,0,w,h);
+    // Keep the blackout until the interlude is active to prevent a white flash.
+    document.getElementById('title-interlude').classList.add('active','corrupt');
+    canvas.classList.remove('active');transitionRunning=false;resolve();
+   }
+  }
+  requestAnimationFrame(frame);
+ });
+}
+// Low ceremonial drum hits generated in Web Audio; played for the three kanji reveals.
+let drumMaster=null;
+function drumHit(intensity=1){
+ if(!audioContext||audioContext.state!=='running')return;
+ const ctx=audioContext,t=ctx.currentTime;
+ if(!drumMaster){drumMaster=ctx.createGain();drumMaster.gain.value=1;drumMaster.connect(window.SHINDO_settings.destination(ctx,"sfx"))}
+ const osc=ctx.createOscillator(),env=ctx.createGain();
+ osc.type='sine';osc.frequency.setValueAtTime(125,t);
+ osc.frequency.exponentialRampToValueAtTime(48,t+.28);
+ env.gain.setValueAtTime(.0001,t);
+ env.gain.exponentialRampToValueAtTime(.33*intensity,t+.009);
+ env.gain.exponentialRampToValueAtTime(.0001,t+.56);
+ osc.connect(env);env.connect(drumMaster);
+ osc.start(t);osc.stop(t+.57);
+ const dur=.12,buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*dur),ctx.sampleRate);
+ const data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++){const x=i/ctx.sampleRate;data[i]=(Math.random()*2-1)*Math.exp(-x*38)}
+ const src=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+ src.buffer=buffer;lp.type='lowpass';lp.frequency.value=480;
+ g.gain.value=.19*intensity;src.connect(lp);lp.connect(g);g.connect(drumMaster);
+ src.start(t);src.stop(t+dur);
+}
+// Dry mechanical film advance: ratchet clicks and a faint winding motor, no glitch noise.
+let filmMaster=null;
+function filmWindTick(progress=0){
+ if(!audioContext||audioContext.state!=='running')return;
+ const ctx=audioContext,t=ctx.currentTime;
+ if(!filmMaster){filmMaster=ctx.createGain();filmMaster.connect(window.SHINDO_settings.destination(ctx,"sfx"))}
+ const dur=.075,buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*dur),ctx.sampleRate);
+ const a=buf.getChannelData(0);
+ for(let i=0;i<a.length;i++){
+   const x=i/ctx.sampleRate;
+   a[i]=(Math.random()*2-1)*Math.exp(-x*90)*(1+.25*Math.sin(x*1100));
+ }
+ const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+ src.buffer=buf;filter.type='bandpass';filter.frequency.value=1200+progress*500;filter.Q.value=.8;
+ gain.gain.value=.18+.12*progress;
+ src.connect(filter);filter.connect(gain);gain.connect(filmMaster);
+ src.start(t);src.stop(t+dur);
+ // Subtle lower mechanical clunk accompanying each film sprocket catch.
+ const osc=ctx.createOscillator(),env=ctx.createGain();osc.type='triangle';
+ osc.frequency.setValueAtTime(185,t);osc.frequency.exponentialRampToValueAtTime(75,t+.055);
+ env.gain.setValueAtTime(.085,t);env.gain.exponentialRampToValueAtTime(.0001,t+.065);
+ osc.connect(env);env.connect(filmMaster);osc.start(t);osc.stop(t+.07);
+}
+function stopFilmWinding(){
+ if(!filmMaster||!audioContext)return;
+ const t=audioContext.currentTime;
+ filmMaster.gain.cancelScheduledValues(t);filmMaster.gain.setValueAtTime(0,t);
+ filmMaster=null;
+}
+// Vintage film-camera shutter: sharp double mechanical clack, no bright-screen flash.
+function cameraShutterClack(){
+ if(!audioContext||audioContext.state!=='running')return;
+ const ctx=audioContext;
+ for(const [offset,volume,duration] of [[0,.45,.075],[.085,.31,.095]]){
+   const t=ctx.currentTime+offset;
+   const buf=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*duration),ctx.sampleRate);
+   const data=buf.getChannelData(0);
+   for(let i=0;i<data.length;i++){
+     const x=i/ctx.sampleRate;
+     data[i]=(Math.random()*2-1)*Math.exp(-x*(offset?53:75));
+   }
+   const src=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();
+   src.buffer=buf;hp.type='highpass';hp.frequency.value=650;
+   g.gain.value=volume;src.connect(hp);hp.connect(g);g.connect(window.SHINDO_settings.destination(ctx,"sfx"));
+   src.start(t);src.stop(t+duration);
+   const osc=ctx.createOscillator(),env=ctx.createGain();osc.type='square';
+   osc.frequency.setValueAtTime(offset?145:210,t);
+   osc.frequency.exponentialRampToValueAtTime(70,t+.035);
+   env.gain.setValueAtTime(.095,t);env.gain.exponentialRampToValueAtTime(.0001,t+.045);
+   osc.connect(env);env.connect(window.SHINDO_settings.destination(ctx,"sfx"));osc.start(t);osc.stop(t+.05);
+ }
+}
+let titlePlaying=false;
+async function runTitleInterlude(){
+ if(titlePlaying)return;
+ titlePlaying=true;
+ const screen=document.getElementById('title-interlude');
+ const wordEl=document.getElementById('kanji-word');
+ const symbol=screen.querySelector('div.title-symbol');
+ // No fade between the loading failure and the black kanji scene.
+ if(drumMaster)drumMaster.gain.value=1;
+ screen.className='active kanji-phase';
+ screen.style.opacity='1';
+ symbol.style.opacity='';symbol.style.visibility='';symbol.style.backgroundColor='';symbol.style.animation='';
+ const words=['信徒','神道','新道'];
+ for(let i=0;i<words.length;i++){
+   wordEl.classList.remove('change-glitch');
+   wordEl.textContent=words[i];wordEl.dataset.word=words[i];
+   wordEl.style.color=['#650000','#a00000','#e00000'][i];
+   void wordEl.offsetWidth;wordEl.classList.add('change-glitch');
+   drumHit(i===0?1:.92);
+   await wait(1000); // 1 second between kanji titles
+ }
+ wordEl.classList.remove('change-glitch');
+ // The third kanji ends with the last drum; then film winding takes over in total darkness.
+ screen.classList.remove('kanji-phase','corrupt','buildup','flash');
+ screen.classList.add('pure-black','film-kanji');
+ wordEl.classList.remove('change-glitch');
+ // Show only one centered kanji at a time, switching through all three every 100 ms.
+ const filmWords=['信徒','神道','新道'];
+ const kanjiRow=wordEl.parentElement;
+ kanjiRow.replaceChildren(wordEl);
+ wordEl.className='kanji-word';
+ wordEl.style.color='#c00000';
+ let filmFrame=0;
+ function shuffleFilmKanji(){
+   const word=filmWords[filmFrame%filmWords.length];
+   wordEl.textContent=word;wordEl.dataset.word=word;
+   wordEl.classList.remove('film-swap');void wordEl.offsetWidth;wordEl.classList.add('film-swap');
+   filmFrame++;
+ }
+ shuffleFilmKanji();
+ endTitleNoise(true);
+ if(drumMaster && audioContext){
+   const now=audioContext.currentTime;
+   drumMaster.gain.cancelScheduledValues(now);
+   drumMaster.gain.setValueAtTime(0,now);
+ }
+ const windingStart=performance.now(),windingDuration=4000;
+ let nextFilmTick=0,nextFilmFrame=100;
+ while(performance.now()-windingStart<windingDuration){
+   const elapsed=performance.now()-windingStart;
+   const progress=Math.min(1,elapsed/windingDuration);
+   if(elapsed>=nextFilmTick){
+     filmWindTick(progress);
+     nextFilmTick=elapsed+Math.max(80,225-125*Math.pow(progress,1.65));
+   }
+   if(elapsed>=nextFilmFrame){
+     shuffleFilmKanji();
+     nextFilmFrame+=100;
+   }
+   await wait(Math.min(20,Math.max(1,windingDuration-elapsed)));
+ }
+ stopFilmWinding();
+ screen.classList.remove('film-kanji');
+ kanjiRow.replaceChildren(wordEl);
+ // A brief silent black interval makes the shutter click and title feel abrupt.
+ screen.classList.remove('kanji-phase','buildup','corrupt','flash','final');
+ screen.classList.add('silent-blackout');
+ wordEl.textContent='';wordEl.dataset.word='';
+ symbol.style.animation='none';symbol.style.opacity='0';symbol.style.visibility='hidden';
+ await wait(500); // Exactly 0.5 seconds of silent black.
+ screen.classList.remove('silent-blackout');
+ screen.classList.add('pure-black','final');
+ symbol.style.animation='none';symbol.style.opacity='1';
+ symbol.style.visibility='visible';symbol.style.backgroundColor='#ff0000';
+ cameraShutterClack();
+ // Final Korean title stays on screen for 2 seconds.
+ await wait(2000);
+ showLockScreen();
+ screen.style.transition='opacity .65s ease';
+ screen.style.opacity='0';
+ await wait(680);
+ screen.className='';screen.style.opacity='';screen.style.transition='';
+ titlePlaying=false;
+}
+
+async function runOpeningDisclaimer(){
+ const screen=document.getElementById('fiction-disclaimer');
+ // Fade in, hold for two seconds at full opacity, then fade out to loading.
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ screen.classList.add('visible');
+ await wait(700);
+ await wait(2000);
+ screen.classList.remove('visible');
+ await wait(700);
+ screen.classList.add('dismissed');
+ await runLoading();
+}
+// v40: Never interrupt the legitimate opening with a wall-clock watchdog.
+// The full disclaimer -> loading -> title chain owns the transition to the lock screen.
+// Returning players resume at the lock screen using the first-launch/lock-reached markers.
+const v417BootTarget=(()=>{try{return sessionStorage.getItem('shindo_v417_boot_target')}catch(_){return null}})();
+if(v417BootTarget==='title'){
+ sessionStorage.removeItem('shindo_v417_boot_target');
+ document.documentElement.classList.remove('svter-resuming-lock');
+ for(const id of ['fiction-disclaimer','loading']){const el=document.getElementById(id);if(el){el.classList.add('dismissed');el.style.display='none';}}
+ runTitleInterlude().catch(error=>{console.error('[SHINDO V417] title restart',error);showLockScreen(true)});
+}else if(v417BootTarget==='mail'){
+ sessionStorage.removeItem('shindo_v417_boot_target');
+ rememberLockReached();lockUnlocked=true;clearTimeout(lockNotificationTimer);
+ ['fiction-disclaimer','loading','title-interlude'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('dismissed');el.style.display='none';}});
+ lockScreen.classList.remove('lock-visible','lock-unlocking','pin-open');lockScreen.style.display='none';lockScreen.setAttribute('aria-hidden','true');
+ document.documentElement.classList.remove('svter-resuming-lock');document.body.classList.add('sh-browser-unlocked');
+ document.getElementById('login-page').style.display='flex';document.getElementById('mail-page').style.display='none';
+ document.getElementById('app').classList.add('ready');folder='inbox';render();
+}else if((()=>{try{return localStorage.getItem('svter_mail_remembered_v77')==='1'}catch(e){return false}})()){
+ // An explicitly remembered, successfully authenticated mail session resumes directly in inbox.
+ rememberLockReached();lockUnlocked=true;clearTimeout(lockNotificationTimer);
+ ['fiction-disclaimer','loading','title-interlude'].forEach(id=>{const el=document.getElementById(id);if(el){el.classList.add('dismissed');el.style.display='none';}});
+ lockScreen.classList.remove('lock-visible','lock-unlocking','pin-open');lockScreen.style.display='none';lockScreen.setAttribute('aria-hidden','true');
+ document.documentElement.classList.remove('svter-resuming-lock');document.body.classList.add('sh-browser-unlocked');
+ document.getElementById('login-page').style.display='none';document.getElementById('mail-page').style.display='block';
+ document.getElementById('app').classList.add('ready');v523OpenAuthenticatedInbox();window.__shindoV523ResumeInbox=true;
+}else if(hasReachedLock()){
+ rememberLockReached();
+ // The notification has already arrived: skip disclaimer, loading, title, and chime.
+ const disclaimer=document.getElementById('fiction-disclaimer');
+ disclaimer.classList.add('dismissed');disclaimer.style.display='none';
+ const loading=document.getElementById('loading');
+ loading.style.display='none';loading.style.visibility='hidden';
+ const title=document.getElementById('title-interlude');title.style.display='none';
+ showLockScreen(true);
+}else{
+ runOpeningDisclaimer().catch(error=>{
+   console.error('Opening sequence recovery:',error);
+   document.getElementById('fiction-disclaimer').style.display='none';
+   document.getElementById('loading').style.display='none';
+   document.getElementById('title-interlude').style.display='none';
+   showLockScreen(true);
+ });
+}
+window.__shindoMainLockReady=true;
+</script>
+<script id="shindo-lock-recovery-v45">
+/* Restore the actual application shell when an older stored session interrupts
+   the main initializer. Do not erase localStorage, cookies, or unlocked tabs. */
+(function(){
+ const $=id=>document.getElementById(id);
+ const failed=()=>!window.__shindoMainLockReady && document.documentElement.classList.contains('svter-resuming-lock');
+ function finishUnlock(){
+   const lock=$('svter-lock');
+   ['fiction-disclaimer','loading','title-interlude'].forEach(id=>{
+     const el=$(id);if(el){el.classList.add('dismissed');el.style.setProperty('display','none','important');el.style.visibility='hidden';}
+   });
+   const app=$('app');if(app){app.classList.add('ready');app.style.opacity='1';}
+   if(lock){lock.classList.remove('pin-open','lock-visible','lock-unlocking');lock.style.display='none';lock.setAttribute('aria-hidden','true');}
+   document.documentElement.classList.remove('svter-resuming-lock');
+   document.body.classList.add('sh-browser-unlocked');
+   // An incomplete initializer cannot restore the mailbox's event handlers.
+   // Expose the existing login view instead of trapping players on the intro.
+   const mail=$('mail-page'),login=$('login-page');
+   if(mail && login && getComputedStyle(mail).display==='none'){
+     login.style.display='flex';
+   }
+   window.scrollTo(0,0);
+ }
+ function openPin(){
+   if(!failed())return;
+   const lock=$('svter-lock');if(!lock)return;
+   lock.classList.add('lock-visible','pin-open');
+   const input=$('pin-input');if(input){input.value='';setTimeout(()=>input.focus({preventScroll:true}),50);}
+ }
+ document.addEventListener('click',e=>{
+   if(!failed())return;
+   if(e.target.closest('#lock-open-btn,.lock-notice')){e.preventDefault();openPin();}
+   if(e.target.closest('#pin-back')){e.preventDefault();$('svter-lock')?.classList.remove('pin-open');}
+ },true);
+ document.addEventListener('submit',e=>{
+   if(!failed()||e.target.id!=='pin-form')return;
+   e.preventDefault();e.stopImmediatePropagation();
+   const input=$('pin-input');if(!input)return;
+   if(input.value!=='0214'){$('pin-prompt').textContent='다시 입력해주세요';input.value='';return;}
+   finishUnlock();
+ },true);
+ window.addEventListener('load',()=>{
+   if(!failed())return;
+   const lock=$('svter-lock');if(lock){lock.classList.add('lock-visible');lock.setAttribute('aria-hidden','false');}
+ });
+})();
+</script>
+<style id="shindo-feedback-style">
+#shindo-feedback{position:fixed;inset:0;z-index:2147483640;background:#f1f1f1;color:#171717;display:none;overflow-y:auto;overscroll-behavior:contain;font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;letter-spacing:-.045em}
+#shindo-feedback.sf-open{display:block}
+#shindo-feedback .sf-wrap{min-height:100dvh;max-width:1360px;margin:auto;display:flex;flex-direction:column;align-items:center;padding:clamp(56px,10vh,150px) 28px 58px;box-sizing:border-box}
+#shindo-feedback h2{font-size:clamp(26px,2.7vw,38px);font-weight:850;margin:0 0 38px;text-align:center}
+#shindo-feedback .sf-people{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#shindo-feedback button{font:inherit;cursor:pointer;touch-action:manipulation}
+#shindo-feedback .sf-person,#shindo-feedback .sf-bottom button{background:#fff;border:1px solid #819e85;border-radius:11px;padding:12px 30px;color:#167787;font-weight:800;font-size:clamp(18px,1.7vw,26px)}
+#shindo-feedback .sf-person[aria-pressed="true"]{background:#006236;color:white}
+#shindo-feedback .sf-compose{width:100%;margin-top:clamp(65px,12vh,150px);max-width:1360px}
+#shindo-feedback .sf-hint{color:#888;font-size:clamp(13px,1.35vw,20px);font-weight:650;margin:0 0 14px}
+#shindo-feedback textarea{display:block;box-sizing:border-box;width:100%;min-height:125px;resize:vertical;background:transparent;border:0;border-bottom:1px solid #d0d0d0;outline:0;font:inherit;color:#222;font-size:clamp(15px,1.4vw,20px);padding:12px 0;line-height:1.7}
+#shindo-feedback textarea:focus{border-bottom-color:#006236}
+#shindo-feedback .sf-bottom{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:clamp(55px,12vh,135px)}
+#shindo-feedback .sf-bottom button{padding:12px 25px}
+#shindo-feedback .sf-status{min-height:24px;text-align:center;font-size:14px;color:#555;margin-top:15px}
+#shindo-feedback .sf-posts{width:100%;margin-top:80px;max-width:1360px}
+#shindo-feedback .sf-posts h3{font-size:20px;margin:0 0 18px}
+#shindo-feedback .sf-post{border-top:1px solid #d2d2d2;padding:17px 0 20px}
+#shindo-feedback .sf-post-meta{color:#777;font-size:13px;font-weight:650;margin-bottom:9px}
+#shindo-feedback .sf-post-text{font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+#shindo-feedback .sf-muted{color:#888;font-size:14px}
+@media(max-width:600px){#shindo-feedback .sf-wrap{padding:75px 20px 42px}#shindo-feedback h2{margin-bottom:28px}#shindo-feedback .sf-person{padding:10px 23px}#shindo-feedback .sf-compose{margin-top:75px}#shindo-feedback .sf-bottom{margin-top:55px}#shindo-feedback .sf-posts{margin-top:65px}}
+
+/* v58 — One-level replies beneath shared feedback. */
+#shindo-feedback .sf-reply-toggle{margin-top:13px;border:0;background:none;color:#176a58;font-size:14px;font-weight:750;padding:5px 0;text-align:left}
+#shindo-feedback .sf-reply-panel{margin:12px 0 0 13px;padding-left:17px;border-left:2px solid #b7c7be}
+#shindo-feedback .sf-reply{padding:11px 0;border-bottom:1px solid #ddd}
+#shindo-feedback .sf-reply-meta{font-size:12px;color:#777;margin-bottom:5px}
+#shindo-feedback .sf-reply-text{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+#shindo-feedback .sf-reply-compose{margin-top:13px}
+#shindo-feedback .sf-reply-people{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+#shindo-feedback .sf-reply-person{border:1px solid #a8b7aa;border-radius:8px;background:white;color:#376e59;font-size:13px;padding:6px 12px;font-weight:700}
+#shindo-feedback .sf-reply-person[aria-pressed="true"]{background:#006236;color:#fff}
+#shindo-feedback .sf-reply-compose textarea{min-height:68px;font-size:14px;padding:8px 0}
+#shindo-feedback .sf-reply-actions{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-top:9px}
+#shindo-feedback .sf-reply-submit{background:#006236;color:#fff;border:0;border-radius:8px;padding:8px 17px;font-size:13px;font-weight:750}
+#shindo-feedback .sf-reply-submit:disabled{opacity:.5;cursor:wait}
+#shindo-feedback .sf-reply-note{color:#777;font-size:12px}
+</style><section id="shindo-feedback" role="dialog" aria-modal="true" aria-label="베타테스트 피드백"><div class="sf-wrap"><h2>피드백을 남겨주세요!</h2><div class="sf-people" role="group" aria-label="작성자 선택"><button class="sf-person" data-person="셉카" aria-pressed="true">셉카</button><button class="sf-person" data-person="안처" aria-pressed="false">안처</button><button class="sf-person" data-person="비행" aria-pressed="false">비행</button></div><div class="sf-compose"><p class="sf-hint" id="sf-hint"></p><textarea id="sf-message" maxlength="3000" aria-label="피드백 내용" placeholder="피드백 내용을 적어주세요."></textarea></div><div class="sf-bottom"><button type="button" id="sf-save">저장하기</button><button type="button" id="sf-return">게임으로돌아가기</button></div><div class="sf-status" id="sf-status" role="status" aria-live="polite"></div><div class="sf-posts"><h3>모두의 피드백</h3><div id="sf-post-list" class="sf-muted">불러오는 중...</div></div></div></section><script src="feedback-config.js"></script><script id="shindo-feedback-script">
+(()=>{
+'use strict';
+const box=document.getElementById('shindo-feedback');
+const msg=document.getElementById('sf-message');
+const status=document.getElementById('sf-status');
+const list=document.getElementById('sf-post-list');
+const hint=document.getElementById('sf-hint');
+const buttons=[...box.querySelectorAll('.sf-person')];
+let person='셉카', lastFocus=null, fetching=false;
+const config=window.SHINDO_FEEDBACK_CONFIG||{};
+const endpoint=String(config.url||'').replace(/\/$/,'');
+const key=String(config.anonKey||'');
+const ready=endpoint.startsWith('https://')&&key&&!key.includes('여기에');
+const fmt=(date)=>{
+ const parts=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(date);
+ const get=k=>parts.find(x=>x.type===k)?.value||'00';
+ return `${get('year')}.${get('month')}.${get('day')} ${get('hour')}:${get('minute')}`;
+};
+function updateHint(){hint.textContent=`${fmt(new Date())} ${person} - 피드백 내용을 적어주세요. 모두에게 공유됩니다.`}
+function setStatus(s){status.textContent=s}
+function headers(){const h={'apikey':key,'Content-Type':'application/json'};if(!key.startsWith('sb_publishable_'))h.Authorization=`Bearer ${key}`;return h}
+const replyTable='shindo_beta_feedback_replies';
+const replyState=new Map();
+const replyKey=r=>`${r.created_at}|${r.author}`;
+const safeDate=v=>{try{return fmt(new Date(v))}catch(e){return ''}};
+function el(tag,className,txt){const node=document.createElement(tag);if(className)node.className=className;if(txt!==undefined)node.textContent=txt;return node}
+function renderPosts(rows,replies=[],replyError=false){
+ list.replaceChildren();if(!rows.length){list.textContent='아직 등록된 피드백이 없습니다.';return}
+ const grouped=new Map();for(const r of replies){const k=`${r.parent_created_at}|${r.parent_author}`;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(r)}
+ for(const r of rows){
+  const item=el('article','sf-post'),meta=el('div','sf-post-meta',`${safeDate(r.created_at)} ${r.author}`),body=el('div','sf-post-text',r.content);
+  item.append(meta,body);
+  const k=replyKey(r),replyRows=grouped.get(k)||[],toggle=el('button','sf-reply-toggle',`답글 ${replyRows.length}개 · 답글 달기`);
+  toggle.type='button';toggle.setAttribute('aria-expanded','false');
+  const panel=el('div','sf-reply-panel');panel.hidden=true;
+  if(replyError)panel.append(el('div','sf-reply-note','답글을 불러오지 못했어요. Supabase SQL 설정을 확인해주세요.'));
+  for(const rep of replyRows){const reply=el('div','sf-reply');reply.append(el('div','sf-reply-meta',`${safeDate(rep.created_at)} ${rep.author}`),el('div','sf-reply-text',rep.content));panel.append(reply)}
+  const compose=el('div','sf-reply-compose'),people=el('div','sf-reply-people'),field=el('textarea');
+  field.maxLength=1500;field.placeholder='이 피드백에 답글을 남겨주세요.';field.setAttribute('aria-label','답글 내용');
+  let author=person;
+  for(const name of ['셉카','안처','비행']){const b=el('button','sf-reply-person',name);b.type='button';b.setAttribute('aria-pressed',String(name===author));b.addEventListener('click',()=>{author=name;for(const x of people.children)x.setAttribute('aria-pressed',String(x===b))});people.append(b)}
+  const actions=el('div','sf-reply-actions'),note=el('span','sf-reply-note'),submit=el('button','sf-reply-submit','답글 저장');submit.type='button';
+  actions.append(note,submit);compose.append(people,field,actions);panel.append(compose);
+  toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)field.focus({preventScroll:true})});
+  submit.addEventListener('click',async()=>{
+   const content=field.value.trim();if(!content){note.textContent='답글 내용을 입력해주세요.';field.focus();return}
+   if(!ready){note.textContent='Supabase 연결이 필요합니다.';return}
+   submit.disabled=true;note.textContent='저장 중...';
+   try{const response=await fetch(`${endpoint}/rest/v1/${replyTable}`,{method:'POST',headers:{...headers(),'Prefer':'return=minimal'},body:JSON.stringify({parent_created_at:r.created_at,parent_author:r.author,author,content})});if(!response.ok)throw Error(`답글 저장 실패 (${response.status})`);
+    field.value='';note.textContent='답글을 저장했어요.';await loadPosts(true);
+   }catch(e){note.textContent='답글 저장에 실패했어요. SQL 설정을 확인해주세요.'}finally{submit.disabled=false}
+  });
+  item.append(toggle,panel);list.append(item);
+ }
+}
+async function loadPosts(force=false){
+ if(fetching)return;if(!ready){list.textContent='Supabase 연결 전입니다. 설정 파일에 프로젝트 URL과 공개 키를 입력해주세요.';return}
+ fetching=true;
+ try{
+  const r=await fetch(`${endpoint}/rest/v1/shindo_beta_feedback?select=author,content,created_at&order=created_at.desc&limit=100`,{headers:headers(),cache:'no-store'});
+  if(!r.ok)throw Error(`조회 실패 (${r.status})`);
+  const posts=await r.json();let replies=[],replyError=false;
+  if(posts.length){
+   try{
+    const dates=[...new Set(posts.map(x=>x.created_at))];
+    const encoded=dates.map(x=>`"${x.replace(/"/g,'')}"`).join(',');
+    const url=`${endpoint}/rest/v1/${replyTable}?select=parent_created_at,parent_author,author,content,created_at&parent_created_at=in.(${encodeURIComponent(encoded)})&order=created_at.asc&limit=5000`;
+    const rr=await fetch(url,{headers:headers(),cache:'no-store'});if(!rr.ok)throw Error(`답글 조회 실패 (${rr.status})`);replies=await rr.json();
+   }catch(e){replyError=true}
+  }
+  renderPosts(posts,replies,replyError);
+ }catch(e){list.textContent='피드백을 불러오지 못했어요. 서버 연결을 확인해주세요.'}finally{fetching=false}
+}
+function open(){if(box.classList.contains('sf-open'))return;lastFocus=document.activeElement;box.classList.add('sf-open');document.documentElement.style.setProperty('--sf-prior-overflow',document.documentElement.style.overflow);document.documentElement.style.overflow='hidden';updateHint();setStatus('');loadPosts();box.querySelector('.sf-person[aria-pressed="true"]').focus({preventScroll:true})}
+function close(){
+ // V497-5f: Feedback is only an overlay; never restart or mutate story progress.
+ box.classList.remove('sf-open');
+ document.documentElement.style.overflow=document.documentElement.style.getPropertyValue('--sf-prior-overflow')||'';
+ lastFocus?.focus?.({preventScroll:true});
+}
+buttons.forEach(b=>b.addEventListener('click',()=>{person=b.dataset.person;buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updateHint()}));
+box.querySelector('#sf-return').addEventListener('click',close);
+box.querySelector('#sf-save').addEventListener('click',async()=>{
+ const content=msg.value.trim();if(!content){setStatus('피드백 내용을 입력해주세요.');msg.focus();return}
+ if(!ready){setStatus('아직 공용 저장 서버가 연결되지 않았어요. Supabase 설정을 완료해주세요.');return}
+ const save=box.querySelector('#sf-save');save.disabled=true;setStatus('저장 중...');try{
+ const r=await fetch(`${endpoint}/rest/v1/shindo_beta_feedback`,{method:'POST',headers:{...headers(),'Prefer':'return=minimal'},body:JSON.stringify({author:person,content})});if(!r.ok)throw Error(`저장 실패 (${r.status})`);
+ msg.value='';setStatus('저장했어요. 다른 플레이어에게도 공개됩니다.');await loadPosts();updateHint()
+ }catch(e){setStatus('저장에 실패했어요. 네트워크와 Supabase 설정을 확인해주세요.')}finally{save.disabled=false}
+});
+// Keep feedback text editing independent from the story's global keyboard shortcuts.
+// Capture first, but do not cancel default browser behavior: Space inserts a space,
+// Enter inserts a newline, including in reply fields on mobile/desktop keyboards.
+document.addEventListener('keydown',e=>{
+ if(!box.classList.contains('sf-open'))return;
+ if(e.target.closest('#shindo-feedback textarea,#shindo-feedback input,[contenteditable="true"]')){
+  e.stopPropagation();
+ }
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
+window.SHINDO_openFeedback=open;
+})();
+</script><script src="browser-v20.js?v=815"></script><script src="mail-minigame-v672.js?v=745"></script><script src="story-v37.js?v=815"></script><script src="inventory-v109.js?v=815"></script><script>
+(()=>{
+ const popup=document.createElement('div');popup.id='v749-sleep-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');popup.setAttribute('aria-labelledby','v749-sleep-copy');
+ popup.innerHTML='<div class="v737-mail-popup"><p id="v749-sleep-copy">소집까지 얼마 남지 않았다.<br>이만 잘 시간이다.</p><button type="button">잠드시겠습니까?</button></div>';
+ document.body.appendChild(popup);
+ const action=popup.querySelector('button');let deadline=0,timer=0;
+ const key='shindo_sleep_gate_v48';
+ function eligible(){
+  // V787: the mail popup is never visible during the story. Test cheap
+  // state first so dialogue/choice mutations cannot force a layout read.
+  if(document.getElementById('shindo-vn')?.classList.contains('active')||document.visibilityState==='hidden')return false;
+  const b=document.getElementById('shindo-sleep-button');if(!b||b.hidden)return false;
+  const style=getComputedStyle(b);return style.display!=='none'&&style.visibility!=='hidden'&&b.getClientRects().length>0;
+ }
+ function sync(){const b=document.getElementById('shindo-sleep-button');if(b){if(b.tabIndex!==-1)b.tabIndex=-1;if(b.getAttribute('aria-hidden')!=='true')b.setAttribute('aria-hidden','true');}const show=!!eligible()&&Date.now()>=deadline;const was=popup.classList.contains('show');if(show!==was)popup.classList.toggle('show',show);if(show&&!was)action.focus({preventScroll:true});}
+ window.SHINDO_v749SleepDelay=()=>{if(deadline&&Date.now()<deadline)return;deadline=Date.now()+5000;clearTimeout(timer);sync();timer=setTimeout(sync,5000);};
+ action.addEventListener('click',()=>{if(!eligible()||Date.now()<deadline)return;popup.classList.remove('show');document.getElementById('shindo-sleep-button')?.click();sync();});
+ document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);
+ new MutationObserver(()=>{
+  // The active story's internal mutations cannot change mail eligibility.
+  // Still synchronize on entry if the popup was open and on every exit.
+  if(document.getElementById('shindo-vn')?.classList.contains('active')&&!popup.classList.contains('show'))return;
+  sync();
+ }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
+ sync();
+})();
+</script><script src="sleep-gate-v48.js?v=617"></script><script src="mail-login-persist-v268.js?v=619"></script><script>(()=>{const n=document.querySelector('#v616-memo'),g=document.querySelector('#v616-memo-grip'),p=document.querySelector('#v616-memo-paper'),r=document.querySelector('#v616-memo-restore');let drag=null;function clamp(){const pad=8;let x=Math.max(pad,Math.min(n.offsetLeft,innerWidth-n.offsetWidth-pad)),y=Math.max(pad,Math.min(n.offsetTop,innerHeight-n.offsetHeight-pad));n.style.left=x+'px';n.style.top=y+'px';n.style.right='auto'}p.onclick=()=>{let v=n.classList.toggle('open');p.setAttribute('aria-expanded',v);document.querySelector('#v616-memo-arrow').textContent=v?'⌃':'⌄';};n.addEventListener('transitionend',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});g.onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;clamp();drag={x:e.clientX,y:e.clientY,l:n.offsetLeft,t:n.offsetTop};g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'};g.onpointermove=e=>{if(!drag)return;n.style.left=drag.l+e.clientX-drag.x+'px';n.style.top=drag.t+e.clientY-drag.y+'px';clamp()};g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>{drag=null;g.style.cursor='grab'};document.querySelector('#v616-memo-close').onclick=()=>{n.hidden=true;r.hidden=false};r.onclick=()=>{n.hidden=false;r.hidden=true;clamp()};addEventListener('resize',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});})();</script></body></html>

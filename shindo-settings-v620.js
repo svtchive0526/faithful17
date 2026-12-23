@@ -1,0 +1,90 @@
+/* SHINDO V620 — shared game settings; independent of story saves. */
+(()=>{
+'use strict';
+const KEY='shindo_game_settings_v620', defaults={bgm:100,sfx:100,speed:'보통'};
+const bgmFiles=new Set(['arpeggios-with-strings-full.mp3','unnatural situation.mp3','chan_ending_bgm.mp3','gyeolsok-ending.mp3','tongkwae-ending.mp3','aftermath.mp3','soundtrack_horror_music.mp3','mingyu-route-bgm.mp3','megalix-tense-crossfade.mp3','spider_eyes_reversed.mp3','cryptic_sorrow.mp3','suspicious.mp3','megalix-mysterious.mp3','piano-and-violin-suspenseful.mp3','delosound-suspense.mp3','lifeinmotion.mp3','escape-effects-v600.wav']);
+const speeds={'느리게':50,'보통':30,'빠르게':15,'즉시':0};
+const category=src=>{let name=String(src||'').split(/[?#]/)[0].split('/').pop();try{name=decodeURIComponent(name)}catch(_){}return bgmFiles.has(name.toLowerCase())?'bgm':'sfx'};
+function read(){let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(_){};const s={...defaults};for(const k of ['bgm','sfx'])if(typeof raw[k]==='number'&&Number.isFinite(raw[k]))s[k]=Math.round(Math.min(100,Math.max(0,raw[k])));if(Object.hasOwn(speeds,raw.speed))s.speed=raw.speed;return s;}
+let settings=read();const factor=k=>settings[k]/100;
+const buses=new WeakMap(), liveBuses=new Set();
+function destination(ctx,k='sfx'){
+ let pair=buses.get(ctx);if(!pair){pair={};buses.set(ctx,pair)}
+ if(!pair[k]){const gain=ctx.createGain();gain.gain.value=factor(k);gain.connect(ctx.destination);pair[k]=gain;liveBuses.add({ctx,k,gain});}
+ return pair[k];
+}
+const mediaStates=new WeakMap(), liveMedia=new Set(), realmHooks=new WeakMap();
+const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
+let iosCtx=null;
+// iOS native media volume may be read-only. Same-origin ordinary audio can use
+// a separate gesture-unlocked gain graph without changing the original cue gain.
+function unlockIos(){if(!ios||settings.bgm===100&&settings.sfx===100)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;iosCtx??=new C();if(iosCtx.state==='suspended')iosCtx.resume().then(apply).catch(()=>{});}catch(_){}}
+for(const event of ['pointerdown','touchend','keydown','click'])window.addEventListener(event,unlockIos,{capture:true,passive:true});
+function installMedia(w){
+ const proto=w.HTMLMediaElement?.prototype, AudioEl=w.HTMLAudioElement;if(!proto||!AudioEl)return null;
+ if(realmHooks.has(proto))return realmHooks.get(proto);
+ const vd=Object.getOwnPropertyDescriptor(proto,'volume'),md=Object.getOwnPropertyDescriptor(proto,'muted'),play=proto.play;if(!vd?.get||!vd?.set||!md?.get||!md?.set)return null;
+ const isAudio=a=>a instanceof AudioEl;
+ function state(a){let s=mediaStates.get(a);if(!s){s={a,base:vd.get.call(a),muted:md.get.call(a),graph:false,vd,md};mediaStates.set(a,s);const off=()=>liveMedia.delete(s);a.addEventListener('pause',off);a.addEventListener('ended',off);a.addEventListener('error',off);a.addEventListener('playing',()=>{liveMedia.add(s);applyMedia(s)});}return s;}
+ Object.defineProperty(proto,'volume',{...vd,get(){return isAudio(this)?state(this).base:vd.get.call(this)},set(value){if(!isAudio(this))return vd.set.call(this,value);const n=Number(value);if(!Number.isFinite(n)||n<0||n>1)return vd.set.call(this,value);const s=state(this);s.base=n;applyMedia(s);}});
+ Object.defineProperty(proto,'muted',{...md,get(){return isAudio(this)?state(this).muted:md.get.call(this)},set(value){if(!isAudio(this))return md.set.call(this,value);const s=state(this);s.muted=!!value;applyMedia(s);}});
+ proto.play=function(...args){if(!isAudio(this))return play.apply(this,args);const s=state(this);liveMedia.add(s);applyMedia(s);let p;try{p=play.apply(this,args);}catch(e){liveMedia.delete(s);throw e;}if(p?.catch)p.catch(()=>{if(this.paused)liveMedia.delete(s)});return p;};
+ const hook={state};realmHooks.set(proto,hook);return hook;
+}
+function mediaState(a){return mediaStates.get(a)||realmHooks.get(a.ownerDocument.defaultView.HTMLMediaElement.prototype)?.state(a);}
+function applyMedia(s){
+ const a=s.a,k=category(a.src||a.currentSrc),f=s.graph?1:factor(k);
+ try{
+  // No rerouting of media which has (or may later acquire) a story-owned graph.
+  // Cross-origin lockpick recordings stay native to avoid a silent CORS graph.
+  if(ios&&iosCtx?.state==='running'&&!s.graph&&!s.manual&&!s.iosGain&&f!==1&&liveMedia.has(s)&&a.ownerDocument===document&&a.src&&new URL(a.src,location.href).origin===location.origin){
+   const g=iosCtx.createGain();g.gain.value=s.base*f;
+   const source=iosCtx.createMediaElementSource(a);source.connect(g);g.connect(iosCtx.destination);s.iosGain=g;
+  }
+ }catch(e){console.warn('[SHINDO settings] iOS media gain fallback:',e);s.manual=true;}
+ try{if(s.iosGain){s.iosGain.gain.value=s.base*f;s.vd.set.call(a,1);}else s.vd.set.call(a,s.base*f);}catch(_){}
+ try{s.md.set.call(a,s.muted||f===0);}catch(_){}
+}
+function manualMedia(a){const s=mediaState(a);if(s)s.manual=true;return a;}
+function graphSource(ctx,a){const source=ctx.createMediaElementSource(a);const s=mediaState(a);if(s){s.graph=true;applyMedia(s);}return source;}
+
+installMedia(window);
+// Minigames are same-origin iframe documents. Attach before player interaction;
+// their generated sounds and external recordings are all SFX.
+const installedFrames=new WeakSet();
+function installFrame(frame){try{const w=frame.contentWindow,doc=w.document;if(installedFrames.has(doc))return;installedFrames.add(doc);installMedia(w);const owned=new Set();w.addEventListener('pagehide',()=>{for(const b of liveBuses)if(owned.has(b.ctx))liveBuses.delete(b);for(const s of liveMedia)if(s.a.ownerDocument===doc)liveMedia.delete(s);});const proto=w.AudioNode?.prototype;if(!proto)return;const connect=proto.connect;proto.connect=function(target,...args){if(target===this.context.destination){owned.add(this.context);let pair=buses.get(this.context);if(!pair){pair={};buses.set(this.context,pair)}if(!pair.sfx){const g=this.context.createGain();g.gain.value=factor('sfx');connect.call(g,this.context.destination);pair.sfx=g;liveBuses.add({ctx:this.context,k:'sfx',gain:g});}return connect.call(this,pair.sfx,...args);}return connect.call(this,target,...args);};}catch(e){console.warn('[SHINDO settings] iframe audio',e);}}
+document.addEventListener('load',e=>{const f=e.target;if(f?.tagName==='IFRAME'&&f.classList.contains('v454-lock-frame'))installFrame(f)},true);
+function apply(){for(const b of liveBuses){if(b.ctx.state==='closed'){liveBuses.delete(b);continue;}try{b.gain.gain.value=factor(b.k)}catch(_){}}for(const s of liveMedia){if(s.a.paused||s.a.ended){liveMedia.delete(s);continue;}applyMedia(s);}sync();}
+function set(k,value){if(k==='speed'){if(!Object.hasOwn(speeds,value))return;settings.speed=value;}else if(k==='bgm'||k==='sfx'){const n=Number(value);if(!Number.isFinite(n))return;settings[k]=Math.round(Math.max(0,Math.min(100,n)));}else return;try{localStorage.setItem(KEY,JSON.stringify(settings))}catch(_){}unlockIos();apply();}
+window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){settings=read();apply();}});
+let layer=null,lastFocus=null,priorOverflow='',sampleAudio=null,sampleTimer=null,sampleKind=null;
+const $=id=>document.getElementById('sh-settings-'+id);
+function sync(){if(!layer)return;for(const k of ['bgm','sfx']){$(k).value=settings[k];$(k+'Val').textContent=settings[k]+'%';} $('speed').value=settings.speed;}
+// V624: previews own their media lifecycle; never stop story-owned audio.
+function syncSampleButtons(){if(!layer)return;for(const button of layer.querySelectorAll('[data-sample]')){const active=sampleAudio!==null&&button.dataset.sample===sampleKind;button.textContent=active?'정지':'미리 듣기';button.setAttribute('aria-pressed',String(active));}}
+function stopSample(expected){if(expected&&sampleAudio!==expected)return;const a=sampleAudio;sampleAudio=null;sampleKind=null;clearTimeout(sampleTimer);sampleTimer=null;if(a){liveMedia.delete(mediaStates.get(a));try{a.loop=false;a.pause();}catch(_){}try{a.removeAttribute('src');a.load();}catch(_){}}syncSampleButtons();}
+function sample(k){if(sampleAudio&&sampleKind===k){stopSample();return;}stopSample();const file=k==='bgm'?'story-audio/megalix-mysterious.mp3':'browser-click.wav';const a=new Audio(file);sampleAudio=a;sampleKind=k;a.loop=false;a.volume=k==='bgm'?.25:.78;syncSampleButtons();const finish=()=>stopSample(a);const failed=()=>{if(sampleAudio!==a)return;finish();alert('미리 듣기 음원을 재생하지 못했습니다.');};a.addEventListener('ended',finish,{once:true});a.addEventListener('error',failed,{once:true});sampleTimer=setTimeout(finish,k==='bgm'?5000:2000);try{Promise.resolve(a.play()).then(()=>{if(sampleAudio!==a){try{a.pause();a.removeAttribute('src');a.load();}catch(_){}}},failed);}catch(_){failed();}}
+window.addEventListener('pagehide',()=>stopSample());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSample();});
+function build(){if(layer)return;layer=document.createElement('div');layer.id='sh-settings-overlay';layer.hidden=true;layer.innerHTML="<section class=\"panel\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sh-settings-heading\"><div class=\"head\"><h2 id=\"sh-settings-heading\">게임 설정</h2><button class=\"close\" id=\"sh-settings-close\" aria-label=\"닫기\">×</button></div><hr class=\"sep\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><ellipse cx=\"6\" cy=\"18\" rx=\"3\" ry=\"3\"/><ellipse cx=\"18\" cy=\"16\" rx=\"3\" ry=\"3\"/></svg><label for=\"sh-settings-bgm\">배경음</label><span class=\"value\" id=\"sh-settings-bgmVal\">100%</span><button class=\"sample\" data-sample=\"bgm\">미리 듣기</button></div><input class=\"range\" id=\"sh-settings-bgm\" type=\"range\" min=\"0\" max=\"100\" value=\"100\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><path d=\"M3 9v6h4l5 4V5L7 9H3zM15 9q4 3 0 6M18 6q7 6 0 12\"/></svg><label for=\"sh-settings-sfx\">효과음</label><span class=\"value\" id=\"sh-settings-sfxVal\">100%</span><button class=\"sample\" data-sample=\"sfx\">미리 듣기</button></div><input class=\"range\" id=\"sh-settings-sfx\" type=\"range\" min=\"0\" max=\"100\" value=\"100\"><hr class=\"sep\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"><path d=\"M4 4h16v12H9l-5 4zM8 8h8M8 12h5\"/></svg><label for=\"sh-settings-speed\">대사 출력 속도</label><select class=\"speed\" id=\"sh-settings-speed\"><option>느리게</option><option selected>보통</option><option>빠르게</option><option>즉시</option></select></div><hr class=\"sep\"><button class=\"action\" id=\"sh-settings-feedback\"><span class=\"ico\">⚑</span>피드백<span class=\"arrow\">›</span></button><button class=\"action danger\" id=\"sh-settings-reset\"><span class=\"ico\">↶</span>전체 초기화<span class=\"arrow danger\">›</span></button></section>";document.body.append(layer);
+ for(const k of ['bgm','sfx'])$(k).addEventListener('input',()=>set(k,$(k).value));$('speed').addEventListener('change',()=>set('speed',$('speed').value));layer.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>sample(b.dataset.sample)));$('close').addEventListener('click',close);layer.addEventListener('click',e=>{if(e.target===layer)close();});$('feedback').addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){alert('현재 피드백 페이지를 열 수 없습니다.');return;}close();window.SHINDO_openFeedback();});$('reset').addEventListener('click',()=>{if(typeof window.SHINDO_requestFullResetV498!=='function'){alert('현재 전체 초기화를 실행할 수 없습니다.');return;}if(!confirm('지금까지의 모든 플레이 기록, 저장기록 및 대화 스크립트가 삭제되며 복구할 수 없습니다. 신도 타이틀 화면으로 돌아가시겠습니까?'))return;try{stopSample();window.SHINDO_requestFullResetV498();}catch(e){alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}});sync();}
+function open(){build();if(!layer.hidden)return;lastFocus=document.activeElement;priorOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';layer.hidden=false;sync();$('close').focus({preventScroll:true});}
+function close(){if(!layer||layer.hidden)return;stopSample();layer.hidden=true;document.documentElement.style.overflow=priorOverflow;lastFocus?.focus?.({preventScroll:true});}
+document.addEventListener('keydown',e=>{if(!layer||layer.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close();return;}if(e.key==='Tab'){const nodes=[...layer.querySelectorAll('button,input,select')];const a=nodes[0],b=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}}e.stopPropagation();},true);
+window.SHINDO_settings={open,close,get:()=>({...settings}),set,category,destination,manualMedia,graphSource,typingDelay:()=>speeds[settings.speed],isOpen:()=>!!layer&&!layer.hidden};
+window.SHINDO_openSettings=open;
+
+// V621: shared settings entry point, outside the story's click-to-advance surface.
+function mountIngameSettings(){
+ const vn=document.getElementById('shindo-vn');
+ if(!vn||document.getElementById('shindo-ingame-settings'))return;
+ const gear=document.createElement('button');gear.type='button';gear.id='shindo-ingame-settings';
+ gear.setAttribute('aria-label','게임 설정');gear.title='게임 설정';
+ gear.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.08A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.08A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.08A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.08A1.65 1.65 0 0 0 19.4 15Z"/></svg>`;
+ vn.after(gear);
+ for(const type of ['pointerdown','pointerup','touchstart','touchend','keydown','keyup'])gear.addEventListener(type,e=>e.stopPropagation());
+ gear.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open();});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountIngameSettings,{once:true});else mountIngameSettings();
+
+})();
