@@ -8957,7 +8957,9 @@ if(scene.pencil)keepPencil();else stopPencil();
 // v97: ignore volume-up cue for the removed confession clock.
 v256PolicePhotoFallback.hidden=true;
 illustration.onerror=null;illustration.onload=null;
-illustration.hidden=!scene.illustration;
+// V821: retire the day-one mail art instead of retaining it in a hidden img.
+illustration.hidden=!scene.illustration||scene.illustration==='confession-signboard';
+if(!scene.illustration&&illustration.getAttribute('src')===v641ArtworkPath('mail-01'))illustration.removeAttribute('src');
 if(scene.v256PolicePhoto){
  illustration.onerror=()=>{if(scenes[index]!==scene)return;illustration.hidden=true;v256PolicePhotoFallback.hidden=false;};
  illustration.onload=()=>{if(scenes[index]!==scene)return;v256PolicePhotoFallback.hidden=true;illustration.hidden=false;};
@@ -8972,7 +8974,26 @@ illustration.classList.toggle('v464-record-illustration',
 illustration.classList.toggle('v465-calendar-illustration',
  scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july');
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
-if(scene.illustration){const illustrationPath=v641ArtworkPath(scene.illustration);if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath)}
+if(scene.illustration){
+ const illustrationPath=v641ArtworkPath(scene.illustration);
+ if(scene.illustration==='confession-signboard'){
+  // A reused img can still paint its previous decoded bitmap while the new
+  // request is pending. Reveal only the requested signboard, never that bitmap.
+  const expected=new URL(illustrationPath,document.baseURI).href;
+  const reveal=()=>{
+   if(scenes[index]!==scene||illustration.getAttribute('src')!==illustrationPath)return;
+   if(illustration.complete&&illustration.naturalWidth>0&&illustration.currentSrc===expected)illustration.hidden=false;
+  };
+  illustration.onload=reveal;
+  illustration.onerror=()=>{if(scenes[index]===scene)illustration.hidden=true;};
+  if(illustration.getAttribute('src')!==illustrationPath){
+   illustration.removeAttribute('src');
+   illustration.setAttribute('src',illustrationPath);
+  }
+  reveal(); // Cached or consecutive signboard dialogue: no new animation.
+ }else if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);
+ else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath);
+}
 if(scene.kind==='image'){
  v689CancelPortraitRequest(portrait);v359RemoveSoloGhost();portrait.hidden=true;v744SetSpeaker('');content.textContent='';box.style.display='none';
  overlay.querySelector('.vn-hint').style.display='none';locked=true;
