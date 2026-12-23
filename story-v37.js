@@ -7331,7 +7331,7 @@ function v742EndingDetail(id,title,card,end){
  add('div','v742-kicker','[신도] 엔딩 도감');add('h2','v742-title',title);
  const src=v740EndingArt(id);if(src){const img=add('img','v742-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
  add('p','v742-desc',V742_ENDING_DESCRIPTIONS[id]||'');
- add('div','v742-stat-label','전체 플레이어 중 이 엔딩에 도달한 비율');add('div','v742-stat','--.--%');add('div','v742-track');add('div','v742-pending','정식 배포 후 공개 예정');
+ add('div','v742-stat-label','전체 플레이어 중 이 엔딩에 도달한 비율');add('div','v742-stat','--.--%');
  const close=add('button','v742-close','닫기');close.type='button';close.onclick=e=>{e.stopPropagation();modal.close();};
  modal.addEventListener('click',e=>e.stopPropagation());modal.addEventListener('close',()=>{modal.remove();if(card.isConnected)card.focus();});
  end.append(modal);modal.showModal();close.focus();
@@ -7386,14 +7386,13 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v739-ending-card:focus-visible{outline:2px solid #aaa;outline-offset:-3px}
 #shindo-vn .v742-detail{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid #444;border-radius:10px;background:#191919;color:#eee;padding:24px;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;margin:auto;}
 #shindo-vn .v742-detail::backdrop{background:rgba(0,0,0,.8)}
-#shindo-vn .v742-kicker,#shindo-vn .v742-stat-label,#shindo-vn .v742-pending{font-size:13px;color:#aaa}
-#shindo-vn .v742-title{font-size:30px;color:#D50000;margin:12px 0 18px}
-#shindo-vn .v742-art{display:block;width:100%;max-height:32vh;object-fit:contain;margin:0 auto 16px}
-#shindo-vn .v742-desc{white-space:pre-line;font-size:15px;line-height:1.65;margin:12px 0 22px;color:#ddd}
-#shindo-vn .v742-stat-label{border-top:1px solid #444;padding-top:18px}
-#shindo-vn .v742-stat{font-size:30px;font-weight:700;color:#D50000;margin:10px 0;font-variant-numeric:tabular-nums}
-#shindo-vn .v742-track{height:4px;background:#444;border-radius:4px;margin:12px 0}
-#shindo-vn .v742-close{display:block;width:100%;padding:12px;margin-top:22px;background:#292929;color:#eee;border:1px solid #444;border-radius:5px;font:inherit;cursor:pointer}
+#shindo-vn .v742-kicker,#shindo-vn .v742-stat-label{font-size:13px;line-height:1.5;color:#aaa}
+#shindo-vn .v742-title{font-size:30px;line-height:1.3;color:#D50000;margin:8px 0 0}
+#shindo-vn .v742-art{display:block;width:100%;max-height:32vh;object-fit:contain;margin:16px auto 0}
+#shindo-vn .v742-detail .v742-desc{white-space:pre-line;font-size:15px;line-height:1.65;margin:24px 0 24px;color:#ddd}
+#shindo-vn .v742-stat-label{border-top:1px solid #444;padding-top:16px}
+#shindo-vn .v742-stat{font-size:30px;line-height:1.3;font-weight:700;color:#D50000;margin:8px 0 0;font-variant-numeric:tabular-nums}
+#shindo-vn .v742-close{display:block;width:100%;padding:12px;margin-top:20px;background:#292929;color:#eee;border:1px solid #444;border-radius:5px;font:inherit;cursor:pointer}
 
 #shindo-vn .shindo-ending.v739-collection-screen{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:28px!important;padding:24px 22px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#080808!important}
 #shindo-vn .v739-collection{display:flex;flex-direction:column;gap:20px;width:min(100%,1460px);min-width:0;flex:none;animation:vn-image-appear .7s ease both;box-sizing:border-box;color:#eee;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em}
