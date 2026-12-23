@@ -39,17 +39,17 @@
    if(!window.indexedDB){reject(new Error('IndexedDB를 사용할 수 없습니다.'));return;}
    let req;
    try{req=indexedDB.deleteDatabase(DB);}catch(error){reject(error);return;}
-   req.onblocked=()=>status('다른 신도 탭을 모두 닫아 주세요. 저장소 연결이 해제되면 자동으로 계속됩니다.');
+   req.onblocked=()=>status('다른 신도 탭을 모두 닫아 주세요. 저장소 연결이 해제되면 자동으로 계속됩니다.',true);
    req.onerror=()=>reject(req.error||new Error('저장기록 삭제에 실패했습니다.'));
    req.onsuccess=()=>resolve();
   });
  }
  if(document.currentScript?.dataset.shindoResetMode==='reset'){
-  const statusEl=document.getElementById('reset-status'), retry=document.getElementById('reset-retry');
-  const status=message=>{statusEl.textContent=message;};
+  const statusEl=document.getElementById('reset-status'), retry=document.getElementById('reset-retry'), panel=statusEl.closest('main');
+  const status=(message,needsAttention=false)=>{statusEl.textContent=message;panel.hidden=!needsAttention;};
   let running=false;
   async function run(){
-   if(running)return;running=true;retry.hidden=true;
+   if(running)return;running=true;retry.hidden=true;panel.hidden=true;
    try{
     let title=new URL(location.href).searchParams.get('title')==='1';
     const task=async()=>{
@@ -77,7 +77,7 @@
     if(navigator.locks?.request)await navigator.locks.request('shindo-full-reset-v498',task);else await task();
     status('초기화가 완료되었습니다.');
     location.replace(new URL('index.html',location.href).href);
-   }catch(error){console.error('[SHINDO V498] reset',error);status('초기화를 완료하지 못했습니다. 다른 신도 탭을 닫고 다시 시도해 주세요.');retry.hidden=false;running=false;}
+   }catch(error){console.error('[SHINDO V498] reset',error);status('초기화를 완료하지 못했습니다. 다른 신도 탭을 닫고 다시 시도해 주세요.',true);retry.hidden=false;running=false;}
   }
   retry.addEventListener('click',run);run();return;
  }
