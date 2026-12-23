@@ -1145,6 +1145,8 @@ const KAMILLE_INTRO_DEADLINE_KEY='kamille_intro_deadline_v737';
 const kamilleToast=document.getElementById('kamille-newmail-toast');
 const KAMILLE_TOAST_ACK_KEY='kamille_newmail_popup_ack_v253';
 let kamilleFollowupTimer=0,kamilleScheduledDeadline=0,kamilleAlertChimed=false;
+let kamilleInboxRefreshPending=false;
+let kamilleAlertRecheckQueued=false;
 function addKamilleLockNotice(){
  if(!kamilleMailReceived()||document.getElementById('kamille-followup-lock-notice'))return;
  const notice=document.createElement('button');notice.type='button';notice.className='lock-notice';notice.id='kamille-followup-lock-notice';
@@ -1153,26 +1155,30 @@ function addKamilleLockNotice(){
  lockNotificationList.prepend(notice);makeLockNoticeDismissible(notice,'kamille-followup',date.getTime());notice.addEventListener('click',()=>openLockPin(true));
 }
 function openFollowupInbox(){
- if(!lockUnlocked||!kamilleToast.classList.contains('show'))return;
- kamilleToast.classList.remove('show');
- try{localStorage.setItem(KAMILLE_TOAST_ACK_KEY,'1')}catch(e){}
- const browser=window.SHINDO_browser;
- if(browser?.selectMail)browser.selectMail();
- folder='inbox';closeMailPanel();render();
- document.getElementById('mail-page').style.display='block';
- document.getElementById('login-page').style.display='none';
- window.scrollTo({top:0,left:0,behavior:'instant'});
+ if(!isKamilleToastSafeToShow()||!kamilleToast.classList.contains('show'))return;
+ try{
+  const browser=window.SHINDO_browser;
+  if(browser?.selectMail)browser.selectMail();
+  folder='inbox';closeMailPanel();render();
+  document.getElementById('mail-page').style.display='block';
+  document.getElementById('login-page').style.display='none';
+  // Consume the alert only after the destination was successfully opened.
+  localStorage.setItem(KAMILLE_TOAST_ACK_KEY,'1');
+  kamilleToast.classList.remove('show');
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+ }catch(error){console.warn('[SHINDO V825] follow-up inbox navigation',error);queueKamilleAlertRecheck();}
 }
 document.getElementById('kamille-newmail-go').addEventListener('click',openFollowupInbox);
 function isKamilleToastSafeToShow(){
- if(!lockUnlocked||!document.body.classList.contains('sh-browser-unlocked'))return false;
- if(document.visibilityState==='hidden'||document.getElementById('shindo-story')?.classList.contains('active')||document.querySelector('#shindo-vn.active'))return false;
+ // The visible shell is authoritative, including remembered-mail recovery.
+ if(!document.body.classList.contains('sh-browser-unlocked'))return false;
+ if(document.visibilityState==='hidden'||document.documentElement.classList.contains('shindo-story-resuming')||document.getElementById('shindo-story')?.classList.contains('active')||document.querySelector('#shindo-vn.active'))return false;
  const intro=document.getElementById('sh-browser-guide');
- if(intro&&!intro.hidden)return false;
+ if(intro&&!intro.hidden&&getComputedStyle(intro).display!=='none'&&getComputedStyle(intro).visibility!=='hidden')return false;
  return true;
 }
 function showKamilleFollowupToast(){
- if(!kamilleMailReceived()||localStorage.getItem(KAMILLE_TOAST_ACK_KEY)||!isKamilleToastSafeToShow()){
+ if(!kamilleMailReceived()||localStorage.getItem(KAMILLE_TOAST_ACK_KEY)==='1'||!isKamilleToastSafeToShow()){
   kamilleToast.classList.remove('show');return;
  }
  if(localStorage.getItem(KAMILLE_NEWMAIL_READ_KEY)==='1'){
@@ -1198,21 +1204,29 @@ function receiveKamilleFollowup(){
   if(!deadline||Date.now()<deadline)return;
   try{localStorage.setItem(KAMILLE_NEWMAIL_KEY,String(deadline))}catch(e){return}
  }
- // Also synchronize a receiving mail tab if another app tab committed delivery.
- const alreadyInstalled=inbox.some(x=>x[1]===KAMILLE_NEWMAIL_SUBJECT);
- installKamilleMail();
- if(!alreadyInstalled){
-  dismissLockNotices(['sent-original','unread-first']);
-  if(state.inbox.length<inbox.length){state.inbox.unshift(newMailState('inbox',inbox[0],true));storeMailFlags()}
-  updateMailCounts();
-  if(folder==='all'){
+ // Mail arrival and alert display are independent: a refresh failure must
+ // not lose a persisted unread notification. Retry the inbox refresh later.
+ try{
+  const alreadyInstalled=inbox.some(x=>x[1]===KAMILLE_NEWMAIL_SUBJECT);
+  installKamilleMail();
+  if(!alreadyInstalled)kamilleInboxRefreshPending=true;
+  if(state.inbox.length<inbox.length){
+   state.inbox.unshift(newMailState('inbox',inbox[0],true));
+   // The new top row shifts the detail index in both inbox and all-mail views.
    const detail=mailPanel.querySelector('[data-detail-kind="inbox"]');
    if(detail)detail.dataset.detailIndex=String(Number(detail.dataset.detailIndex)+1);
+   storeMailFlags();kamilleInboxRefreshPending=true;
   }
-  if(folder==='inbox'||folder==='all')render();
-  addKamilleLockNotice();
- }
- showKamilleFollowupToast();
+  if(kamilleInboxRefreshPending){
+   dismissLockNotices(['sent-original','unread-first']);
+   updateMailCounts();
+   if(folder==='inbox'||folder==='all')render();
+   addKamilleLockNotice();
+   kamilleInboxRefreshPending=false;
+  }
+ }catch(error){console.warn('[SHINDO V825] follow-up inbox refresh',error);}
+ finally{showKamilleFollowupToast();}
+
 }
 function reconcileKamilleFollowup(){
  if(kamilleMailReceived()){cancelKamilleFollowupTimer();receiveKamilleFollowup();return;}
@@ -1238,6 +1252,27 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('storage',e=>{
  if(e.key===null||[KAMILLE_NEWMAIL_KEY,KAMILLE_NEWMAIL_READ_KEY,KAMILLE_INTRO_DEADLINE_KEY,KAMILLE_TOAST_ACK_KEY].includes(e.key))reconcileKamilleFollowup();
 });
+// Recheck promptly on shell/guide/story visibility changes. Observe only
+// relevant nodes, not dialogue text or every subtree style mutation.
+function queueKamilleAlertRecheck(){
+ if(kamilleAlertRecheckQueued)return;
+ kamilleAlertRecheckQueued=true;
+ queueMicrotask(()=>{kamilleAlertRecheckQueued=false;reconcileKamilleFollowup();});
+}
+if(typeof MutationObserver!=='undefined'){
+ const observer=new MutationObserver(queueKamilleAlertRecheck);
+ const observed=new WeakSet();
+ function watchAlertNodes(){
+  for(const node of [document.body,document.documentElement,document.getElementById('sh-browser-guide'),document.getElementById('shindo-story'),document.getElementById('shindo-vn')]){
+   if(node&&!observed.has(node)){observed.add(node);observer.observe(node,{attributes:true,attributeFilter:['class','hidden','style']});}
+  }
+ }
+ watchAlertNodes();
+ // Browser guide and VN are created by later scripts.
+ document.addEventListener('DOMContentLoaded',watchAlertNodes,{once:true});
+ window.addEventListener('load',watchAlertNodes,{once:true});
+ document.addEventListener('click',()=>{if(document.querySelector('#shindo-vn.active'))return;watchAlertNodes();if(kamilleMailReceived()&&localStorage.getItem(KAMILLE_TOAST_ACK_KEY)!=='1')queueKamilleAlertRecheck();},true);
+}
 // Persistent absolute deadline, rescheduled after reload/return from background;
 // storage/message are immediate, the interval is only a recovery fallback.
 setInterval(reconcileKamilleFollowup,1200);
