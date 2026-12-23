@@ -7294,6 +7294,7 @@ function v739MarkEnding(end,id){
  // Debug/test starts must never award an achievement.
  if(v585Testing()||!overlay.classList.contains('active'))return;
  try{localStorage.setItem(V739_COLLECTION_PREFIX+id,'1')}catch(_){}
+ window.SHINDO_endingStatsV823?.record(id);
 }
 // V796: authored transparent ending-name art; original narrative, title timing and archive stay unchanged.
 const V796_ENDING_TITLES=Object.freeze({"jilsi":["질시","jilsi.png"],"doksil":["독실","doksil.png"],"escape":["탈출","escape.png"],"salvation":["구원","salvation.png"],"opan":["오판","opan.png"],"tongkwae":["통쾌","tongkwae.png"],"shortfall":["미달","shortfall.png"],"gunshot":["총살","gunshot.png"],"sunjik":["순직","sunjik.png"],"dogodai":["독고다이","dogodai.png"],"gyeollyeol":["결렬","gyeollyeol.png"],"gyeolsok":["결속","gyeolsok.png"],"hyungje":["형제","hyungje.png"],"wiban":["위반","wiban.png"],"gaekgi":["객기","gaekgi.png"],"judgment":["심판","judgment.png"],"revenge":["복수","revenge.png"],"fanatic":["광신도","fanatic.png"],"flight":["도주","flight.png"],"rapture":["휴거","rapture.png"],"mollak":["몰락","mollak.webp"],"haego":["해고","haego.png"]});
@@ -7331,7 +7332,8 @@ function v742EndingDetail(id,title,card,end){
  add('div','v742-kicker','[신도] 엔딩 도감');add('h2','v742-title',title);
  const src=v740EndingArt(id);if(src){const img=add('img','v742-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
  add('p','v742-desc',V742_ENDING_DESCRIPTIONS[id]||'');
- add('div','v742-stat-label','전체 플레이어 중 이 엔딩에 도달한 비율');add('div','v742-stat','--.--%');
+ add('div','v742-stat-label','전체 엔딩 도달 횟수 중 이 엔딩의 비율');const stat=add('div','v742-stat','--.--%');
+ if(!v585Testing())window.SHINDO_endingStatsV823?.percentage(id).then(value=>{if(modal.isConnected&&value!==null)stat.textContent=value;}).catch(()=>{});
  const close=add('button','v742-close','닫기');close.type='button';close.onclick=e=>{e.stopPropagation();modal.close();};
  modal.addEventListener('click',e=>e.stopPropagation());modal.addEventListener('close',()=>{modal.remove();if(card.isConnected)card.focus();});
  end.append(modal);modal.showModal();close.focus();
@@ -13190,7 +13192,7 @@ let n=v4973Resume?v4973Resume.index:Number(localStorage.getItem(KEY));
  render();if(v4973Resume){
   // Manual saves describe an already displayed scene. Replaying its rendering
   // reconstructs UI, then the exact displayed snapshot wins over replay writes.
-  if(v4973Resume.displayedState&&index===v4973Resume.index){const v779ReplayPending=v779Pending();v4973ReplaceState(v4973Resume.displayedState);if(['visit','end'].includes(v779ReplayPending?.kind)&&v779ReplayPending.index===index){localStorage.setItem(V779_PENDING,JSON.stringify(v779ReplayPending));v474CollectSubItem(v779ReplayPending.id);}v556SyncHansolIdentity();v608RecoverJoshua(scenes[index]);document.dispatchEvent(new Event('shindo-inventory-change'));}
+  if(v4973Resume.displayedState&&index===v4973Resume.index){const v779ReplayPending=v779Pending();const v823Completion=localStorage.getItem('shindo_stats_v823_result');if(v823Completion&&!v4973Resume.displayedState.shindo_stats_v823_result)v4973Resume.displayedState.shindo_stats_v823_result=v823Completion;v4973ReplaceState(v4973Resume.displayedState);if(['visit','end'].includes(v779ReplayPending?.kind)&&v779ReplayPending.index===index){localStorage.setItem(V779_PENDING,JSON.stringify(v779ReplayPending));v474CollectSubItem(v779ReplayPending.id);}v556SyncHansolIdentity();v608RecoverJoshua(scenes[index]);document.dispatchEvent(new Event('shindo-inventory-change'));}
   sessionStorage.removeItem(V4973_RESUME);
  }};
 // V478: authored Day-6 dawn, shared offering and next morning choice.
@@ -19583,6 +19585,8 @@ window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Te
    v4973Validate(record);prior=v4973RawState();priorResume=sessionStorage.getItem(V4973_RESUME);priorCursor=sessionStorage.getItem('svter_v4972_cursor');
    const state=v541NormalizeState(source.state,target);
    const displayedState=target.type==='manual'?v541NormalizeState(target.state,target):null;
+   // A manual snapshot saved after an ending was displayed keeps its original completion UUID.
+   if(displayedState?.shindo_stats_v823_result&&!state.shindo_stats_v823_result)state.shindo_stats_v823_result=displayedState.shindo_stats_v823_result;
    const cursor={index:target.index,entry:target.entry,day:target.day,place:target.place,step:target.step};
    sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor,state,displayedState}));
    v4973ReplaceState(state);v4972SetCursor(cursor);
