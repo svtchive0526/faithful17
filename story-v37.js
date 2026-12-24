@@ -7446,6 +7446,7 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v836-unlock-title{font-size:clamp(28px,7vw,42px);line-height:1.25;color:#D50000;margin:8px 0 0;font-weight:750}
 #shindo-vn .v836-unlock-art{display:block;width:100%;max-height:32vh;object-fit:contain;margin:18px auto 0;border-radius:5px}
 #shindo-vn .v836-unlock-count{margin:16px 0 20px;color:#aaa;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+#shindo-vn .v836-unlock-notice .v836-unlock-count{margin-bottom:24px!important}
 #shindo-vn .v836-unlock-share,#shindo-vn .v836-unlock-close{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:11px 14px;border:1px solid #444;border-radius:6px;font:inherit;font-weight:650;line-height:1.4;text-decoration:none;cursor:pointer;white-space:normal}
 #shindo-vn .v836-unlock-share{background:#eee;color:#171717}
 #shindo-vn .v836-unlock-share[aria-disabled="true"]{opacity:.55;cursor:wait}
