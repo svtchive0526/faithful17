@@ -7293,7 +7293,12 @@ function v739MarkEnding(end,id){
  end.dataset.v739EndingId=id;
  // Debug/test starts must never award an achievement.
  if(v585Testing()||!overlay.classList.contains('active'))return;
- try{localStorage.setItem(V739_COLLECTION_PREFIX+id,'1')}catch(_){}
+ try{
+  const key=V739_COLLECTION_PREFIX+id,first=localStorage.getItem(key)!=='1';
+  localStorage.setItem(key,'1');
+  // Keep a pending notice across an epilogue or reload, within the existing collection reset namespace.
+  if(first)localStorage.setItem(key+'_notice','pending');
+ }catch(_){}
  window.SHINDO_endingStatsV823?.record(id,{evidence:V582_ENDING_ITEMS.filter(hasEvidenceItem),ordinary:(()=>{try{return JSON.parse(localStorage.getItem(V474_SUB_ITEMS_KEY)||'[]')}catch(_){return []}})()});
 }
 // V796: authored transparent ending-name art; original narrative, title timing and archive stay unchanged.
@@ -7338,8 +7343,33 @@ function v742EndingDetail(id,title,card,end){
  modal.addEventListener('click',e=>e.stopPropagation());modal.addEventListener('close',()=>{modal.remove();if(card.isConnected)card.focus();});
  end.append(modal);modal.showModal();close.focus();
 }
+// V836: show a one-time achievement notice only after the actual collection screen is ready.
+function v836ShowNewEnding(end,section,id){
+ if(!end.isConnected||!section.isConnected||v585Testing()||!V739_COLLECTION_IDS.has(id)||section.querySelector('.v836-unlock-notice'))return;
+ const key=V739_COLLECTION_PREFIX+id+'_notice';
+ try{if(!v739Unlocked(id)||localStorage.getItem(key)!=='pending')return;}catch(_){return;}
+ const title=V739_COLLECTION.flat().find(([entry])=>entry===id)?.[1];if(!title)return;
+ const modal=document.createElement('dialog');modal.className='v836-unlock-notice';modal.setAttribute('aria-labelledby','v836-unlock-heading');
+ const add=(tag,cls,txt)=>{const el=document.createElement(tag);el.className=cls;if(txt!==undefined)el.textContent=txt;modal.append(el);return el;};
+ add('div','v836-unlock-kicker','새로운 엔딩 해금');
+ const h=add('h2','v836-unlock-title',title);h.id='v836-unlock-heading';
+ const src=v740EndingArt(id);if(src){const img=add('img','v836-unlock-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
+ add('p','v836-unlock-count','엔딩 도감 '+V739_COLLECTION.flat().filter(([entry])=>v739Unlocked(entry)).length+' / '+V739_COLLECTION_IDS.size);
+ const share=add('a','v836-unlock-share','트위터(X)에 공유하기');
+ const intent=new URL('https://twitter.com/intent/tweet');
+ intent.searchParams.set('text','신도(神道)에서 ['+title+'] 엔딩을 해금했습니다!\n#신도');
+ intent.searchParams.set('url','https://svtchive0526.github.io/faithful17/');
+ share.href=intent.href;share.target='_blank';share.rel='noopener noreferrer';
+ const close=add('button','v836-unlock-close','확인');close.type='button';
+ close.onclick=e=>{e.stopPropagation();modal.close();};
+ modal.addEventListener('click',e=>e.stopPropagation());
+ modal.addEventListener('close',()=>{modal.remove();section.querySelector('.is-current')?.focus({preventScroll:true});});
+ section.append(modal);
+ try{modal.showModal();localStorage.setItem(key,'shown');close.focus({preventScroll:true});}
+ catch(_){if(!modal.open)modal.remove();}
+}
 function v739ShowCollection(end){
- if(!end)return;
+ if(!end||end.querySelector('.v836-unlock-notice'))return;
  const current=end.dataset.v739EndingId;
  const unlocked=V739_COLLECTION.flat().filter(([id])=>v739Unlocked(id)).length;
  const section=document.createElement('section');
@@ -7371,7 +7401,9 @@ function v739ShowCollection(end){
  });
  // Keep all existing restart actions: only the title/wordmark content changes.
  // Call sites run at the exact former logo transition or final-art completion.
- end.classList.add('v739-collection-screen');end.replaceChildren(section);
+ // Preserve already-mounted actions and their handlers on a collection refresh.
+ const actions=Array.from(end.children).filter(child=>child.matches('.v4973-restart-group,.shindo-restart'));
+ end.classList.add('v739-collection-screen');end.replaceChildren(section,...actions);
  // Show the just-earned card even if it is outside the initial lower-row viewport.
  requestAnimationFrame(()=>{
   if(!end.isConnected)return;
@@ -7380,6 +7412,7 @@ function v739ShowCollection(end){
    const view=rail.getBoundingClientRect(),rect=active.getBoundingClientRect();
    if(rect.right>view.right||rect.left<view.left)rail.scrollLeft+=rect.left-view.left-(view.width-rect.width)/2;
   }
+  v836ShowNewEnding(end,section,current);
  });
 }
 const v739CollectionStyle=document.createElement('style');
@@ -7396,7 +7429,21 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v742-stat{font-size:30px;line-height:1.3;font-weight:700;color:#D50000;margin:8px 0 0;font-variant-numeric:tabular-nums}
 #shindo-vn .v742-close{display:block;width:100%;padding:12px;margin-top:20px;background:#292929;color:#eee;border:1px solid #444;border-radius:5px;font:inherit;cursor:pointer}
 
-#shindo-vn .shindo-ending.v739-collection-screen{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:28px!important;padding:24px 22px!important;overflow-y:auto!important;overflow-x:hidden!important;background:#080808!important}
+#shindo-vn .v836-unlock-notice{box-sizing:border-box;position:fixed;inset:0;width:min(410px,calc(100% - 32px));max-height:85vh;max-height:85dvh;overflow:auto;margin:auto;padding:24px;border:1px solid #444;border-radius:12px;background:#191919;color:#eee;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;overscroll-behavior:contain}
+#shindo-vn .v836-unlock-notice::backdrop{background:rgba(0,0,0,.82)}
+#shindo-vn .v836-unlock-kicker{font-size:15px;font-weight:650;color:#eee;line-height:1.5}
+#shindo-vn .v836-unlock-title{font-size:clamp(28px,7vw,42px);line-height:1.25;color:#D50000;margin:8px 0 0;font-weight:750}
+#shindo-vn .v836-unlock-art{display:block;width:100%;max-height:32vh;object-fit:contain;margin:18px auto 0;border-radius:5px}
+#shindo-vn .v836-unlock-count{margin:16px 0 20px;color:#aaa;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+#shindo-vn .v836-unlock-share,#shindo-vn .v836-unlock-close{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:11px 14px;border:1px solid #444;border-radius:6px;font:inherit;font-weight:650;line-height:1.4;text-decoration:none;cursor:pointer;white-space:normal}
+#shindo-vn .v836-unlock-share{background:#eee;color:#171717}
+#shindo-vn .v836-unlock-close{margin-top:8px;background:#292929;color:#eee}
+@media(max-height:490px){#shindo-vn .v836-unlock-notice{padding:16px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}#shindo-vn .v836-unlock-art{max-height:22vh}}
+/* V836: safe centering when there is room, top-aligned scrolling when there isn't.
+   Auto margins absorb only positive free space; the explicit action margin never shrinks. */
+#shindo-vn .shindo-ending.v739-collection-screen{--v836-action-gap:32px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:0!important;box-sizing:border-box!important;min-height:0!important;padding:24px 22px!important;padding:max(24px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;background:#080808!important}
+#shindo-vn .v739-collection-screen>.v739-collection{margin-top:auto!important;margin-bottom:0!important;flex:0 0 auto!important;max-width:100%;align-self:center}
+#shindo-vn .v739-collection-screen>.v739-collection:last-child{margin-bottom:auto!important}
 #shindo-vn .v739-collection{display:flex;flex-direction:column;gap:20px;width:min(100%,1460px);min-width:0;flex:none;animation:vn-image-appear .7s ease both;box-sizing:border-box;color:#eee;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.04em}
 #shindo-vn .v739-collection-head{display:flex;flex-direction:column;align-items:center;gap:8px}
 #shindo-vn .v739-collection-head h2{margin:0;font-size:clamp(21px,3vw,32px);font-weight:750;color:#eee;line-height:1.3}
@@ -7416,10 +7463,16 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v739-ending-card.is-current{background:#191919;border-color:#383838;color:#D50000}
 #shindo-vn .v740-card-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
 #shindo-vn .v740-card-art[hidden],#shindo-vn .v739-card-name[hidden]{display:none!important}
-#shindo-vn .v739-collection-screen>.v4973-restart-group,#shindo-vn .v739-collection-screen>.shindo-restart{position:static!important;inset:auto!important;transform:none!important;margin:0!important;flex:none;max-width:100%}
-#shindo-vn .v739-collection-screen>.v4973-restart-group .shindo-restart{position:static!important;inset:auto!important;transform:none!important}
+#shindo-vn .v739-collection-screen>.v4973-restart-group,#shindo-vn .v739-collection-screen>.shindo-restart{position:static!important;inset:auto!important;transform:none!important;margin:var(--v836-action-gap,32px) 0 0!important;flex:0 0 auto!important;min-width:0;max-width:100%!important;align-self:center;box-sizing:border-box}
+#shindo-vn .v739-collection-screen>.v4973-restart-group:last-child,#shindo-vn .v739-collection-screen>.shindo-restart:last-child{margin-bottom:auto!important}
+#shindo-vn .v739-collection-screen>.v4973-restart-group{display:flex!important;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:12px;width:min(100%,860px)}
+#shindo-vn .v739-collection-screen>.shindo-restart,#shindo-vn .v739-collection-screen>.v4973-restart-group .shindo-restart{position:static!important;inset:auto!important;transform:none!important;box-sizing:border-box;min-width:0;min-height:44px;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;line-height:1.4;text-align:center}
+#shindo-vn .v739-collection-screen>.v4973-restart-group .shindo-restart{margin:0!important;flex:0 1 auto}
 @media(max-width:750px){
- #shindo-vn .shindo-ending.v739-collection-screen{padding:20px 14px!important;gap:22px!important}
+ #shindo-vn .shindo-ending.v739-collection-screen{--v836-action-gap:28px;padding:20px 14px!important;padding:max(20px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important}
+ #shindo-vn .v739-collection-screen>.v4973-restart-group{width:min(100%,420px);flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
+ #shindo-vn .v739-collection-screen>.v4973-restart-group .shindo-restart{width:100%;padding:12px 18px}
+ #shindo-vn .v739-collection-screen>.shindo-restart{width:min(100%,420px)}
  #shindo-vn .v739-collection{gap:16px}
  #shindo-vn .v739-ending-row{gap:6px}
  #shindo-vn .v739-ending-main{width:100%}
@@ -7430,7 +7483,7 @@ v739CollectionStyle.textContent=`
  #shindo-vn .v739-card-name{font-size:13px}
  #shindo-vn .v739-collection-screen>.shindo-restart{font-size:14px}
 }
-@media(max-height:490px){#shindo-vn .shindo-ending.v739-collection-screen{justify-content:flex-start!important;gap:15px!important}}
+@media(max-height:490px){#shindo-vn .shindo-ending.v739-collection-screen{--v836-action-gap:24px;padding-top:max(16px,env(safe-area-inset-top))!important;padding-bottom:max(16px,env(safe-area-inset-bottom))!important}}
 `;
 document.head.append(v739CollectionStyle);
 
