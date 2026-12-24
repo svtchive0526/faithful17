@@ -227,7 +227,7 @@ const scenes=[
  {kind:"dialogue",speaker:"지훈",text:"우리는 가족입니다. 서로를 배려합시다.",portrait:"jihoon-body1-smile"},
  {kind:"dialogue",speaker:"주인공",text:"오케이, 이지훈.",inner:true},
  {kind:"dialogue",speaker:"주인공",text:"이 단체를 지키는 데에,",inner:true,clearPortrait:true},
- {kind:"dialogue",speaker:"주인공",text:"…고요 속에 걷다 보니 금새 마을 입구 앞에 도착했다.",inner:true},
+ {kind:"dialogue",speaker:"주인공",text:"…고요 속에 걷다 보니 금세 마을 입구 앞에 도착했다.",inner:true},
  {kind:"dialogue",speaker:"주인공",text:"심장이 쿵쾅거렸다.",inner:true},
  {kind:"image",illustration:"mail-01",duration:6000},
  {kind:"dialogue",speaker:"주인공",text:"아냐, 김봉봉. 해낸다. 해낼 수 있다. 해내야만 한다.",inner:true,clearPortrait:true},
@@ -4366,7 +4366,7 @@ function v289StartForestCue(){
 const V362_DAY1_BACKDROP_ANCHORS=[
  ['봉고차가 천천히 속도를 줄인다.','bg-van-interior.png'],
  ['와, 공기 죽여준다.','bg-forest-path.png'],
- ['…고요 속에 걷다 보니 금새 마을 입구 앞에 도착했다.','bg-village-front.png'],
+ ['…고요 속에 걷다 보니 금세 마을 입구 앞에 도착했다.','bg-village-front.png'],
  ['정신을 차리고 보니 어느덧 본당 앞이었다.','bg-sanctuary-front.png'],
  ['본당은 제법 그럴싸한 교회의 모습을 하고 있었다...','bg-sanctuary-inside.png'],
  ['본당을 나설 때쯤엔 온몸이 녹초가 되어있었다.','bg-confession-outside.png'],
@@ -22324,7 +22324,7 @@ const V753_DAY1_EDITS = [
  ],
  [
   61,
-  "…고요 속에 걷다 보니 금새 마을 입구 앞에 도착했다."
+  "…고요 속에 걷다 보니 금세 마을 입구 앞에 도착했다."
  ],
  [
   62,
