@@ -4171,8 +4171,8 @@ function v292ContinueAfterMorning(){
     if(v298ShouldOfferJilsi(day)){v299StartChanSequence(day);return true;}
     v291EnterDay3Afternoon();return true;
   }
-  // V509: the contacted Day-7 non-prayer morning routes share the fatal return.
-  if(day===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else if(v298ShouldOfferJilsi(7))v299StartChanSequence(7);else v471Move(V510_AT(28));return true;}
+  // V848: after the alternate morning activity, join the original Sunjik lie route.
+  if(day===7){v848ContinueDay7Morning();return true;}
   if(day===12){v584Exit();return true;}
   if(day===9){if(v298ShouldOfferJilsi(9))v299StartChanSequence(9);else v522StartConfession();return true;}
   if(day===10){if(v298ShouldOfferJilsi(day))v451StartMorningConfessionBridge(day);else v553StartConfession();return true;}
@@ -8272,6 +8272,8 @@ function v631RenderCore(){
  if(v4973Restoring)return;
  // V840: recover a legacy save that incorrectly entered a living-Chan branch.
  const v840Row=scenes[index];
+ // V848: saves in the retired pre-Eunjae bridge now enter the same lie route.
+ if(v840Row?.v509Missed){v848ContinueDay7Morning();return;}
  if((v840Row?.v299Chan||v840Row?.v298Jilsi)&&v554Dead('찬')){
   const day=Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||Number(localStorage.getItem('shindo_current_story_day_v109'))||3;
   v304StopChanBgm();v304KillJilsiTicks();localStorage.removeItem(V299_CHAN_EVENT_DAY);localStorage.removeItem(V299_CHAN_MEMORY_PAIR);
@@ -8808,7 +8810,7 @@ if(scene.kind==='day2-morning-choice'){
   return;
  }
  if(scene.kind==='v451-morning-confession-end'){
-  if(v421MorningDay()===7){if(v441PoliceContact()){localStorage.setItem('shindo_v509_missed_prayer','1');v471Move(V509_MISSED_START);}else if(v298ShouldOfferJilsi(7))v299StartChanSequence(7);else v471Move(V510_AT(28));return;}
+  if(v421MorningDay()===7){v848ContinueDay7Morning();return;}
   if(v421MorningDay()===4){index=V499_DAY4_MEMORY_START;save();render();return;}
   v451ContinueAfterApproach(v421MorningDay());return;
  }
@@ -13891,6 +13893,14 @@ function v486ShowTrio(shadow){
  v486TrioLayer.hidden=false;v486TrioLayer.classList.toggle('is-silhouette',shadow);v500LayoutTrio();
 }
 function v486HideTrio(){if(v486TrioLayer)v486TrioLayer.hidden=true;}
+// V848: both completion paths for Day 7's other morning locations converge
+// on the existing lie dialogue; do not fabricate a user choice or revive Seokmin.
+function v848ContinueDay7Morning(){
+ localStorage.removeItem('shindo_v509_missed_prayer');
+ if(v441PoliceContact()&&!v514Unavailable('석민')){v471Move(V486_LIE_START);return;}
+ if(v298ShouldOfferJilsi(7)){v299StartChanSequence(7);return;}
+ v471Move(V510_AT(28));
+}
 function v486ShowChoice(){
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
  overlay.querySelector('.vn-hint').style.display='none';
