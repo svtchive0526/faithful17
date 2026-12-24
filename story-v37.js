@@ -210,7 +210,7 @@ const scenes=[
  {kind:"dialogue",speaker:"지훈",text:"생활관으로 가시기 전에, 저희 교주님을 먼저 만나뵐 겁니다.",portrait:"jihoon-body1-default"},
  {kind:"dialogue",speaker:"주인공",text:"교주…님이요?"},
  {kind:"dialogue",speaker:"지훈",text:"가벼운 면담 후 입소가 절차라서요. 신청서는 챙겨오셨죠?",portrait:"jihoon-body1-default"},
- {kind:"dialogue",speaker:"주인공",text:"…….네, 챙겨왔죠"},
+ {kind:"dialogue",speaker:"주인공",text:"…….네, 챙겨왔죠."},
  {kind:"dialogue",speaker:"주인공",text:"어두운 내 표정을 알아챈 걸까.",inner:true},
  {kind:"dialogue",speaker:"지훈",text:"어려울 거 없고요, 가셔서 기본 목회 듣는 게 전부입니다. 그리 오래 걸리지도 않아요.",portrait:"jihoon-body1-default"},
  {kind:"dialogue",speaker:"지훈",text:"기본 생활 수칙은 미리 설명드리겠습니다. 제 담당이라서요. 아, 제 이름은 이지훈입니다.",portrait:"jihoon-body2-eyesmile",revealJihoon:true},
@@ -219,7 +219,7 @@ const scenes=[
  {kind:"dialogue",speaker:"주인공",text:"아침 식사는 7-9시, 점심 식사는 11-1시,",inner:true},
  {kind:"dialogue",speaker:"주인공",text:"아, 받아적어야지... 저, 메모지 하나만 주시겠어요?"},
  {kind:"dialogue",speaker:"주인공",text:"색이... 되게 로세같다.",inner:true,illustration:"memo-01"},
- {kind:"dialogue",speaker:"주인공",text:"아, 잠시만요",illustration:"memo-02",pencil:true},
+ {kind:"dialogue",speaker:"주인공",text:"아, 잠시만요.",illustration:"memo-02",pencil:true},
  {kind:"dialogue",speaker:"주인공",text:"소등은 밤 11시. 소등 후에는 야간 순찰 담당자 외에는 외출 금지.",inner:true,illustration:"memo-03",pencil:true},
  {kind:"dialogue",speaker:"주인공",text:"세탁 및 청소 일정과 당번은 매달 1일에 발표하며 주별로 변경된다.",inner:true,illustration:"memo-04",pencil:true},
  {kind:"dialogue",speaker:"주인공",text:"그 외에도 종교활동에 충실할 것.",inner:true,illustration:"memo-05",pencil:true},
@@ -22297,7 +22297,7 @@ const V753_DAY1_EDITS = [
  ],
  [
   53,
-  "아, 잠시만요"
+  "아, 잠시만요."
  ],
  [
   54,
