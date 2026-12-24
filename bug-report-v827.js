@@ -14,11 +14,25 @@ const element=(tag,txt,cls)=>{const x=document.createElement(tag);if(txt!=null)x
 const request=async(path,opts={})=>{const r=await fetch(URL_BASE+path,{cache:'no-store',...opts});if(!r.ok)throw Error('HTTP '+r.status);return r};
 const readLocal=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const safeInt=(value,min,max)=>/^[0-9]+$/.test(value||'')&&Number(value)>=min&&Number(value)<=max?Number(value):null;
+// V843: the report captures the current timeline AND the previous ending/retry.
+function readSession(k){try{return JSON.parse(sessionStorage.getItem(k)||'null')}catch(_){return null}}
+const endingNames=new Set(['구원','도주','심판','탈출','결속','독고다이','결렬','객기','독실','통쾌','위반','형제','순직','복수','휴거','질시','광신도','몰락','미달','총살','오판','해고']);
+function retryNote(){
+ const e=readSession('svter_v843_last_ending'),r=readSession('svter_v843_last_retry');
+ const validDay=n=>Number.isInteger(n)&&n>=1&&n<=13;
+ const ending=x=>endingNames.has(x?.ending)?x.ending:'미확인';
+ const police=x=>['예','아니오','미선택'].includes(x?.police)?x.police:'미확인';
+ const parts=[];
+ if(e&&validDay(e.day))parts.push('최근 엔딩: '+ending(e)+' / '+e.day+'일차 / 경찰 접선: '+police(e));
+ if(r&&validDay(r.day)&&validDay(r.toDay))parts.push('최근 복귀: '+ending(r)+' / '+r.day+'일차 → '+r.toDay+'일차 / 복귀 전 경찰 접선: '+police(r));
+ return parts.length?'\n\n[자동 진단 정보]\n'+parts.join('\n'):'';
+}
 function metadata(){
  const idx=safeInt(readLocal('shindo_story_progress_v37'),0,1000000);
  const day=safeInt(readLocal('shindo_current_story_day_v109'),1,13);
  const script=[...document.scripts].find(x=>/\/story-v37\.js(?:\?|$)/.test(x.src));
- return {scene:idx,recorded_day:day,police_contact:readLocal('shindo_story_started_v37')==='1'?readLocal('shindo_seungkwan_truth_branch_v177')==='1':null,version:(script?new URL(script.src).searchParams.get('v'):null)||'unknown',user_agent:navigator.userAgent.slice(0,1000),screen_size:screen.width+'x'+screen.height};
+ const choice=readLocal('shindo_seungkwan_truth_branch_v177');
+ return {scene:idx,recorded_day:day,police_contact:readLocal('shindo_story_started_v37')==='1'?(choice==='1'?true:choice==='2'?false:null):null,version:(script?new URL(script.src).searchParams.get('v'):null)||'unknown',user_agent:navigator.userAgent.slice(0,1000),screen_size:screen.width+'x'+screen.height};
 }
 function field(label,control){const l=element('label',label,'br-label');l.append(control);return l}
 function select(options,placeholder){const s=element('select');const o=element('option',placeholder);o.value='';o.disabled=true;o.selected=true;s.append(o);for(const v of options){const x=element('option',v);x.value=v;s.append(x)}return s}
@@ -61,12 +75,12 @@ function installReport(){
  const file=element('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';
  const submit=element('button','제보하기','br-primary');submit.type='submit';
  const status=element('div',null,'br-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- let lastFocus=null,priorOverflow='',context=null,busy=false;
+ let lastFocus=null,priorOverflow='',context=null,busy=false,diagnostic='';
  function close(){if(busy)return;box.hidden=true;document.documentElement.style.overflow=priorOverflow;lastFocus?.focus?.({preventScroll:true});}
  form.append(field('이용환경 (필수)',env),field('오류 유형 (필수)',cat),field('발생 일차',day),field('오류 내용 (필수)',msg),field('스크린샷 첨부 (선택 · 2MB 이하)',file),element('p','제보 및 첨부 이미지는 관리자만 열람할 수 있습니다. 개인정보나 비밀번호는 입력하지 마세요.','br-note'),submit,button('게임으로 돌아가기',close),status);
  wrap.append(form);box.append(wrap);document.body.append(box);
- function open(){if(Date.now()<RELEASE){previous?.();return}if(!box.hidden)return;context=metadata();lastFocus=document.activeElement;priorOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';box.hidden=false;status.textContent='';if(!day.value&&context.recorded_day)day.value=context.recorded_day+'일차';env.focus({preventScroll:true})}
- form.onsubmit=async e=>{e.preventDefault();if(busy)return;const content=msg.value.trim();if(!content){status.textContent='오류 내용을 입력해주세요.';msg.focus();return}if(Date.now()<RELEASE)return;busy=true;submit.disabled=true;status.textContent='제보를 전송하고 있습니다.';
+ function open(){if(Date.now()<RELEASE){previous?.();return}if(!box.hidden)return;context=metadata();diagnostic=retryNote();msg.maxLength=3000-diagnostic.length;lastFocus=document.activeElement;priorOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';box.hidden=false;status.textContent='';if(!day.value&&context.recorded_day)day.value=context.recorded_day+'일차';env.focus({preventScroll:true})}
+ form.onsubmit=async e=>{e.preventDefault();if(busy)return;const message=msg.value.trim();if(message.length+diagnostic.length>3000){status.textContent='자동 진단 정보를 포함해 오류 내용이 너무 깁니다. 내용을 줄여주세요.';msg.focus();return}const content=message+diagnostic;if(!message){status.textContent='오류 내용을 입력해주세요.';msg.focus();return}if(Date.now()<RELEASE)return;busy=true;submit.disabled=true;status.textContent='제보를 전송하고 있습니다.';
  try{const attachment=await imageData(file.files[0]);const payload={environment:env.value,category:cat.value,reported_day:day.value||null,content,attachment,...context};await request('/rest/v1/'+TABLE,{method:'POST',headers:{...headers(),'Prefer':'return=minimal'},body:JSON.stringify(payload)});form.reset();status.textContent='제보가 접수되었습니다. 감사합니다.'}catch(e){status.textContent=e.message.startsWith('HTTP')?'제보를 전송하지 못했습니다. 잠시 후 다시 시도해주세요.':e.message}finally{submit.disabled=false;busy=false}};
  // Capture input keys without letting global story shortcuts advance the game.
  document.addEventListener('keydown',e=>{if(!box.hidden){if(e.key==='Escape'){e.preventDefault();close()}e.stopPropagation()}},true);
@@ -86,7 +100,7 @@ function installAdmin(root){
  const fetchRows=async()=>{const t=token,version=sessionVersion;if(!t)return;list.replaceChildren();nav.replaceChildren();status.textContent='불러오는 중...';try{
  const params='select=id,created_at,environment,category,reported_day,content,status,scene,recorded_day,police_contact,version,user_agent,screen_size,has_attachment&order=created_at.desc,id.desc&limit='+limit+'&offset='+offset;
  const rows=await(await request('/rest/v1/'+TABLE+'?'+params,{headers:headers(t)})).json();if(version!==sessionVersion)return;status.textContent=rows.length?'제보 '+(offset+1)+'~'+(offset+rows.length)+'건':'등록된 제보가 없습니다.';
- for(const row of rows){const card=element('article',null,'br-card');card.append(element('h2',row.category+' · '+row.environment),element('div',new Date(row.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' / '+row.status,'br-note'),element('p',row.content),element('div','제보 일차: '+(row.reported_day||'-')+' / 기록 일차: '+(row.recorded_day??'-')+' / 장면: '+(row.scene??'-')+' / 경찰 접선: '+(row.police_contact==null?'-':row.police_contact?'예':'아니오')+' / 버전: '+row.version+' / 화면: '+row.screen_size+'\n'+row.user_agent,'br-note'));
+ for(const row of rows){const card=element('article',null,'br-card');card.append(element('h2',row.category+' · '+row.environment),element('div',new Date(row.created_at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' / '+row.status,'br-note'),element('p',row.content),element('div','제보 일차: '+(row.reported_day||'-')+' / 기록 일차: '+(row.recorded_day??'-')+' / 장면: '+(row.scene??'-')+' / 경찰 접선: '+(row.police_contact==null?'미선택 / 미확인':row.police_contact?'예':'아니오')+' / 버전: '+row.version+' / 화면: '+row.screen_size+'\n'+row.user_agent,'br-note'));
  const state=select(statuses,'처리 상태');state.value=row.status;state.onchange=async()=>{try{await request('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',headers:{...headers(t),Prefer:'return=minimal'},body:JSON.stringify({status:state.value})});if(version===sessionVersion)status.textContent='처리 상태를 변경했습니다.'}catch(_){state.value=row.status;status.textContent='상태 변경 실패. 다시 로그인해주세요.'}};card.append(field('처리 상태',state));
  if(row.has_attachment){const show=button('첨부 이미지 보기',async()=>{show.disabled=true;try{const data=await(await request('/rest/v1/'+TABLE+'?select=attachment&id=eq.'+encodeURIComponent(row.id),{headers:headers(t)})).json();const img=data[0]?.attachment;if(version!==sessionVersion)return;if(!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(img||''))throw Error();const pic=element('img');pic.alt='제보 스크린샷';pic.src=img;show.replaceWith(pic)}catch(_){show.disabled=false;status.textContent='첨부 이미지를 불러오지 못했습니다.'}});card.append(show)}
  card.append(button('제보 삭제',async()=>{if(!confirm('이 제보를 삭제할까요?'))return;try{await request('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'DELETE',headers:headers(t)});if(version===sessionVersion)fetchRows()}catch(_){status.textContent='삭제 실패. 다시 로그인해주세요.'}}));list.append(card)}

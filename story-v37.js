@@ -7297,6 +7297,7 @@ function v739MarkEnding(end,id){
  end.dataset.v739EndingId=id;
  // Debug/test starts must never award an achievement.
  if(v585Testing()||!overlay.classList.contains('active'))return;
+ v843RememberEnding(end);
  try{
   const key=V739_COLLECTION_PREFIX+id,first=localStorage.getItem(key)!=='1';
   localStorage.setItem(key,'1');
@@ -19559,10 +19560,43 @@ function v751DayRetry(records,day){
  if(!Number.isInteger(day)||day<1)return undefined;
  return records.filter(r=>r.type==='auto'&&r.day<=day&&(v751DayOpening(r.index)===r.day||(r.day===5&&r.index===V452_DAY5_INTRO_START)||(r.day===6&&r.index===V478_DAY6_INTRO_START))).sort((a,b)=>b.day-a.day||Number(b.createdAt)-Number(a.createdAt)).find(r=>{try{v4973Validate(r);return true}catch(_){return false}});
 }
-function v751EndingRetry(records,branch,policy,entry){
- const legacy=branch?v727BranchRecord(records):policy?v729RetryRecord(records,policy):v720RetryRecord(records,entry);
- if(legacy&&(branch||policy||entry!==null))return legacy;
- return v751DayRetry(records,branch?2:policy?.day??entry?.day??v4972Day())||(!branch&&!policy&&entry===null?legacy:undefined);
+// V843: distinguish the actual ending day from an intentionally earlier branch.
+function v751EndingRetry(records,branch,policy,entry,deathDay=v4972Day()){
+ if(!Number.isInteger(deathDay)||deathDay<1||deathDay>13)return undefined;
+ const special=branch||policy||entry!==null;
+ if(special){
+  const legacy=branch?v727BranchRecord(records):policy?v729RetryRecord(records,policy):v720RetryRecord(records,entry);
+  if(legacy&&Number.isInteger(legacy.day)&&legacy.day>=1&&legacy.day<=deathDay){
+   try{v4973Validate(legacy);return legacy}catch(_){}
+  }
+ }
+ const desired=branch?2:policy?.day??entry?.day??deathDay;
+ const targetDay=Number.isInteger(desired)&&desired>=1?Math.min(desired,deathDay):deathDay;
+ // Earlier saves are candidates only; the click handler must obtain consent.
+ // Never fall back to an unrelated latest manual/invalid record.
+ return v751DayRetry(records,targetDay);
+}
+function v843EndingContext(end){
+ const id=end?.dataset.v739EndingId;
+ const label=V739_COLLECTION.flat().find(pair=>pair[0]===id)?.[1]||null;
+ const raw=localStorage.getItem('shindo_seungkwan_truth_branch_v177');
+ const day=Number(end?.dataset.v843EndingDay)||v726GameDay();
+ return {ending:label,day,scene:Number(end?.dataset.v843EndingScene)||index,police:raw==='1'?'예':raw==='2'?'아니오':'미선택',at:Date.now()};
+}
+function v843RememberEnding(end){
+ try{
+  const info=v843EndingContext(end);
+  end.dataset.v843EndingDay=String(info.day);
+  end.dataset.v843EndingScene=String(info.scene);
+  sessionStorage.setItem('svter_v843_last_ending',JSON.stringify(info));
+ }catch(_){}
+}
+function v843RetryMessage(record,deathDay,records=[]){
+ // Even a stale calendar label must not allow a silent destructive rewind
+ // when the archive still contains a later, valid save.
+ const later=records.some(r=>{if(r.day<=record.day||!Number.isInteger(r.day)||r.day>13)return false;try{v4973Validate(r);return true}catch(_){return false}});
+ if(record.day===deathDay&&!later)return '';
+ return '현재 엔딩 기록은 '+deathDay+'일차입니다.\n'+(later?'더 늦은 일차의 유효한 저장 기록이 있습니다.\n':'')+record.day+'일차 '+(record.place||'저장 시점')+'으로 돌아가시겠습니까?\n이 시점 이후의 저장 기록은 삭제됩니다.';
 }
 function v4972Cursor(){try{return JSON.parse(sessionStorage.getItem('svter_v4972_cursor')||'null')}catch(_){return null}}
 function v4972SetCursor(value){try{sessionStorage.setItem('svter_v4972_cursor',JSON.stringify(value))}catch(_){} }
@@ -19666,8 +19700,12 @@ function v4972EntryHook(scene){
    const cursor={index,entry:index,place:match[1],day,step:1};
    v4972SetCursor(cursor);
    // Even snapshot preparation failure must not corrupt place/step metadata.
-   if(!opening)return;
-   const record=v4972Snapshot('auto','도입',opening,index,1);
+   // V843: retain the genuine pre-disclosure checkpoint for Sunjik/Mollak.
+   // It is internal, not an extra day-opening save shown in the archive.
+   const branchCheckpoint=!opening&&v727IsBranchPoint(scene)&&day===2&&seungkwanTruthBranch===0&&!Number(localStorage.getItem('shindo_seungkwan_truth_branch_v177')||0)&&localStorage.getItem('shindo_police_coop_v178')!=='1';
+   if(!opening&&!branchCheckpoint)return;
+   const record=v4972Snapshot('auto',opening?'도입':'승관과의 만남 · 분기점',opening||2,index,1);
+   if(branchCheckpoint)record.v843RetryOnly=true;
    window.SHINDO_saveArchiveV497.add(record).then(()=>document.dispatchEvent(new Event('shindo-v4972-save-change'))).catch(v4975cAutoFailure);
   }else if(prior&&prior.index!==index){
    const step=Number.isInteger(prior.step)&&prior.step>0?prior.step+1:null;
@@ -19731,7 +19769,7 @@ function v4973Validate(record){
  if(record.type==='manual'&&(scenes[record.index].v454Explore||scenes[record.index].kind==='v316-target-select'))throw new Error('제한 구간의 직접저장은 복원할 수 없습니다.');
  return source;
 }
-window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Testing())throw new Error('테스트를 종료한 후 저장을 불러와 주세요.');v587Reset();stopGongyangBell();
+window.SHINDO_v4973Restore=async(id,retryContext=null)=>{v632EscapeStop();v631StopSkip();if(v585Testing())throw new Error('테스트를 종료한 후 저장을 불러와 주세요.');v587Reset();stopGongyangBell();
  if(v4973Restoring)throw new Error('이미 복원 중입니다.');
  v4973Restoring=true;
  let prior,priorResume,priorCursor;
@@ -19749,6 +19787,8 @@ window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Te
    sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor,state,displayedState}));
    v4973ReplaceState(state);v4972SetCursor(cursor);
   },()=>{if(prior){v4973ReplaceState(prior);for(const [k,v] of [[V4973_RESUME,priorResume],['svter_v4972_cursor',priorCursor]]){if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}}});
+  // Preserve diagnostics outside the story snapshot and only after commit.
+  if(retryContext)try{sessionStorage.setItem('svter_v843_last_retry',JSON.stringify({...retryContext,toDay:target.day,toScene:target.index,at:Date.now()}));}catch(_){}
   v731AdvanceRound(true);v545ClearPopups();window.SHINDO_audioShutdownV728?.();location.reload();
  }catch(e){v4973Restoring=false;throw e;}
 };
@@ -19990,7 +20030,7 @@ function v798SaveStamp(record){
 }
 function v798SaveRows(records,type){
  // One column. Keep every record (including more than one manual save per day).
- return records.filter(r=>r.type===type).sort((a,b)=>Number(a.day)-Number(b.day)||Number(b.createdAt)-Number(a.createdAt));
+ return records.filter(r=>r.type===type&&!r.v843RetryOnly).sort((a,b)=>Number(a.day)-Number(b.day)||Number(b.createdAt)-Number(a.createdAt));
 }
 async function v778ChooseSave(group){
  if(overlay.querySelector('.v778-save-picker')||v4973Restoring)return;
@@ -20026,7 +20066,7 @@ async function v778ChooseSave(group){
   accept.onclick=async()=>{
    if(busy||v4973Restoring)return;
    busy=true;cancel.disabled=accept.disabled=true;accept.textContent='이동 중…';
-   try{await window.SHINDO_v4973Restore(record.id);}
+   try{await window.SHINDO_v4973Restore(record.id,end?{...v843EndingContext(end),kind:'시점 선택'}:null);}
    catch(err){busy=false;cancel.disabled=accept.disabled=false;accept.textContent='이동';note.textContent=err.message||'복원에 실패했습니다. 다시 시도해 주세요.';}
   };
   cancel.focus({preventScroll:true});
@@ -20083,17 +20123,23 @@ function v4973AttachEndingButtons(){
   const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='죽은 시점부터 다시 하기';retry.disabled=true;group.append(retry);
   const pick=document.createElement('button');pick.type='button';pick.className='shindo-restart v4973-retry';pick.textContent='시점 선택하여 다시 하기';group.insertBefore(pick,retry);
   pick.onclick=e=>{e.stopPropagation();if(!v4973Restoring)v778ChooseSave(group);};
-  const v727Branch=original.closest('.shindo-ending')?.dataset.v727BranchRetry==='1';
+  const end=original.closest('.shindo-ending'),endingContext=v843EndingContext(end);
+  const v727Branch=end?.dataset.v727BranchRetry==='1';
   
   const v720Entry=v720RetryEntry(scenes[index]);
   const v729Policy=v729RetryPolicy(scenes[index]);
   
-  window.SHINDO_saveArchiveV497.list().then(records=>{try{v4973Validate(v751EndingRetry(records,v727Branch,v729Policy,v720Entry));retry.disabled=false}catch(_){if(v727Branch||v720Entry!==null||v729Policy){retry.disabled=false;retry.title=v729Policy?'안전한 이전 자동저장 확인 필요':v727Branch?'2일차 분기점 저장 확인 필요':'해당 일차 고해소 자동저장 확인 필요';}}}).catch(()=>{if(v727Branch||v720Entry!==null||v729Policy)retry.disabled=false;});
+  // Keep the button usable even when no valid automatic save exists:
+  // explain the issue instead of silently failing or choosing an arbitrary save.
+  window.SHINDO_saveArchiveV497.list().then(()=>{retry.disabled=false;}).catch(()=>{retry.disabled=false;});
   retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;pick.disabled=true;try{
-   const record=v751EndingRetry(await window.SHINDO_saveArchiveV497.list(),v727Branch,v729Policy,v720Entry);
-   if(!record)throw new Error('복원할 수 있는 일차 도입 자동저장을 찾을 수 없습니다. 저장 목록을 확인해 주세요.');
-   if(v751DayOpening(record.index)===record.day)alert(record.day+'일차 도입부터 다시 진행합니다.');
-   await window.SHINDO_v4973Restore(record.id);
+   const records=await window.SHINDO_saveArchiveV497.list();
+   const record=v751EndingRetry(records,v727Branch,v729Policy,v720Entry,endingContext.day);
+   if(!record)throw new Error('복원할 수 있는 자동저장이 없습니다. 기존 저장 기록은 유지됩니다. 시점 선택하여 다시 하기를 이용해 주세요.');
+   const message=v843RetryMessage(record,endingContext.day,records);
+   if(message&&!window.confirm(message)){retry.disabled=false;original.disabled=false;pick.disabled=false;return;}
+   if(!message&&v751DayOpening(record.index)===record.day)alert(record.day+'일차 도입부터 다시 진행합니다.');
+   await window.SHINDO_v4973Restore(record.id,{...endingContext,kind:'죽은 시점부터'});
   }catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false;pick.disabled=false}};
   const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;pick.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;pick.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
  }
