@@ -9081,7 +9081,7 @@ illustration.classList.toggle('v465-calendar-illustration',
  scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july');
 illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
 if(scene.illustration){
- const illustrationPath=v641ArtworkPath(scene.illustration);
+ const illustrationPath=v641ArtworkPath(v845StoryIllustration(scene));
  if(scene.illustration==='confession-signboard'){
   // A reused img can still paint its previous decoded bitmap while the new
   // request is pending. Reveal only the requested signboard, never that bitmap.
@@ -15471,6 +15471,11 @@ function v503Sync(scene){
  if(n>=131&&n<=171){if(!v503Music){const a=new Audio('story-audio/suspicious.mp3');a.volume=.25;a.loop=true;v503Music=a;a.play().catch(()=>{if(v503Music===a)v503Music=null})}}
  else if(n===172)v503StopMusic(true);else v503StopMusic();
 }
+// V845: use the same route flag for shared ending artwork and title.
+function v845SharedSunjik(){return localStorage.getItem('shindo_v509_missed_prayer')==='1';}
+function v845StoryIllustration(scene){
+ return scene?.v505FallLine&&scene.illustration==='ending-jeonghan-v504'&&v845SharedSunjik()?'ending-seokmin':scene?.illustration;
+}
 function v503Control(scene){
  const n=scene.v503Seq;
  if(n===130){
@@ -15493,7 +15498,7 @@ function v503Control(scene){
   timer=setTimeout(()=>{if(index!==V503_AT(156))return;center.style.display='none';overlay.classList.remove('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='1';locked=false;index++;save();render()},2300);return true;
  }
  if(n===157){v471FadeJump(index+1,690);return true;}
- if(n===172){v486ShowSunjikEnding(localStorage.getItem('shindo_v509_missed_prayer')!=='1');return true;}
+ if(n===172){v486ShowSunjikEnding(!v845SharedSunjik());return true;}
  return false;
 }
 // V505: full-screen ending artwork behind the normal translucent dialogue.
