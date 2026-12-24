@@ -7332,7 +7332,7 @@ function v796InstallEndingTitle(end){
 }
 // V740: reuse only existing route artwork; resolve late-bound constants at render time.
 function v740EndingArt(id){
- return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment.png?v=693',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,dogodai:'story-illustrations/ending-jeonghan-v504.png',gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png',haego:V797_HAEGO_ART})[id]||'';
+ return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment.png?v=693',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png',haego:V797_HAEGO_ART})[id]||'';
 }
 const V742_ENDING_DESCRIPTIONS={"salvation": "가장 완벽한 해피엔딩이다.", "flight": "가까스로 도주했다. 나도, 조슈아도.", "judgment": "오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-", "escape": "살아나왔다, 이걸로 된 걸까?", "gyeolsok": "거짓 낙원이라 한들, 그 품에 안긴 이에게는 진실된 낙원이다.\n그 속에서 행복하기만 하다면.", "dogodai": "내민 손을 제때 잡는 것도 능력이다.", "gyeollyeol": "설득에 실패했다. 눈치 빠른 자에게는 거짓말을 하지 않는 편이 좋다.\n\n들켰다. 다음에는 신중하기를.", "gaekgi": "중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.", "doksil": "신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.", "tongkwae": "사람이 하고 싶은 말은 하고 살아야지!\n물론 그러다 죽을 수도 있긴 하지만.", "wiban": "공포영화에서 살아남는 첫 번째 방법은 하지 말라는 행동은 하지 않는 것이다.", "hyungje": "보고 있어? 내가 네 복수를 했어.\n다시 돌아가자. 그저 어렸던, 즐거웠던 그때로…", "sunjik": "정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.", "revenge": "등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.", "rapture": "인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?", "jilsi": "밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.", "fanatic": "도덕과 판단을 포기했다.\n무감각하다.\n행복하다.", "mollak": "아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.", "shortfall": "우리의 믿음을 허물기에 당신은 한참 부족합니다.", "gunshot": "잘 도망쳤어야지.", "opan": "탈출로 위치를 헷갈리면 어떡하니 봉봉아…", "haego": "어 엄마 나 잠깐 본가에 좀 머무르려고."};
 function v742EndingDetail(id,title,card,end){
@@ -7359,6 +7359,7 @@ function v836ShowNewEnding(end,section,id){
  add('div','v836-unlock-kicker','새로운 엔딩 해금');
  const h=add('h2','v836-unlock-title',title);h.id='v836-unlock-heading';
  const src=v740EndingArt(id);if(src){const img=add('img','v836-unlock-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
+ else if(id==='dogodai')add('p','v844-unlock-desc',V742_ENDING_DESCRIPTIONS[id]);
  add('p','v836-unlock-count','엔딩 도감 '+V739_COLLECTION.flat().filter(([entry])=>v739Unlocked(entry)).length+' / '+V739_COLLECTION_IDS.size);
  const share=add('a','v836-unlock-share','엔딩 통계 불러오는 중…');
  share.setAttribute('aria-disabled','true');share.tabIndex=-1;
@@ -7446,6 +7447,7 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v836-unlock-kicker{font-size:15px;font-weight:650;color:#eee;line-height:1.5}
 #shindo-vn .v836-unlock-title{font-size:clamp(28px,7vw,42px);line-height:1.25;color:#D50000;margin:8px 0 0;font-weight:750}
 #shindo-vn .v836-unlock-art{display:block;width:100%;max-height:32vh;object-fit:contain;margin:18px auto 0;border-radius:5px}
+#shindo-vn .v836-unlock-notice .v844-unlock-desc{white-space:pre-line;font-size:15px;line-height:1.65;margin:24px 0;color:#ddd}
 #shindo-vn .v836-unlock-count{margin:16px 0 20px;color:#aaa;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
 #shindo-vn .v836-unlock-notice .v836-unlock-count{margin-bottom:24px!important}
 #shindo-vn .v836-unlock-share,#shindo-vn .v836-unlock-close{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:11px 14px;border:1px solid #444;border-radius:6px;font:inherit;font-weight:650;line-height:1.4;text-decoration:none;cursor:pointer;white-space:normal}
