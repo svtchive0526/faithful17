@@ -19045,7 +19045,7 @@ function v588StartBuffer(v){
  try{const source=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime,buf=v.buffer,opts=v.opts;
   const a=v.spriteCue?v.spriteCue[0]:Math.min(opts.start||0,Math.max(0,buf.duration-.001)),b=Math.min(v.spriteCue?v.spriteCue[1]:(opts.end??buf.duration),buf.duration),length=Math.max(.001,b-a),rate=opts.rate||1;
   v.source=source;v.gain=gain;v.ctx=ctx;source.buffer=buf;source.playbackRate.value=rate;gain.gain.value=v.volume;
-  source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,v.spriteCue?"bgm":window.SHINDO_settings.category(v.file)));source.onended=()=>v587StopVoice(v);
+  source.connect(gain);gain.connect(window.SHINDO_settings.destination(ctx,v.spriteCue?"sfx":window.SHINDO_settings.category(v.file)));source.onended=()=>v587StopVoice(v);
   if(opts.loop||opts.repeats>1){source.loop=true;source.loopStart=a;source.loopEnd=b;source.start(now,a);if(opts.repeats>1)source.stop(now+length*opts.repeats/rate);}
   else source.start(now,a,length);
   if(opts.fadeStart!==undefined){gain.gain.setValueAtTime(v.volume,now+opts.fadeStart/rate);gain.gain.linearRampToValueAtTime(0,now+length/rate);}
