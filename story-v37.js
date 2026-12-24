@@ -984,15 +984,15 @@ scenes.push(
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"하지만 이미 정체를 들킨 거, 끝장은 봐야지.","speaker":"주인공"},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"…<은재의 방> 앞에 도착했다."},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"복도는 텅 비어있고, 내 숨소리만 유난히 선명하네...","speaker":"주인공"},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"뒤를 한 번 돌아본 뒤, 천천히 노크를 했다."},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"v833EunjaeSfx":"knock","text":"뒤를 한 번 돌아본 뒤, 천천히 노크를 했다."},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"승관이 알려준 대로...","speaker":"주인공"},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"은재… 씨를 찾으러 왔습니다.","speaker":"주인공"},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"고요하다."},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"잠금장치가 풀리는 소리가 들린다."},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"문이 열렸다. 안에는 승관 외에도 사람이 셋이나 더 있었다."},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"v833EunjaeSfx":"lock","text":"잠금장치가 풀리는 소리가 들린다."},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"v833EunjaeSfx":"open","text":"문이 열렸다. 안에는 승관 외에도 사람이 셋이나 더 있었다."},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"corridor","v178":true,"text":"놀라 도망치려는 나를, 그들은 침착하게 붙잡았다."},
  {"kind":"dialogue","eveningDay2":true,"eveningLocation":"eunjae","v178":true,"text":"진정하세요. 소리 내시면 안 됩니다.","speaker":"석민","portrait":"seokmin-body1-default","maskUntilMet":"석민","portraitFadeOutAfter":true},
- {"kind":"narration","eveningDay2":true,"eveningLocation":"eunjae","v178":true,"text":"문이 닫히자마자 잠금장치가 다시 걸린다.","clearPortrait":true},
+ {"kind":"narration","eveningDay2":true,"eveningLocation":"eunjae","v178":true,"v833EunjaeSfx":"lock","text":"문이 닫히자마자 잠금장치가 다시 걸린다.","clearPortrait":true},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"eunjae","v178":true,"text":"짐이 죄다 빠지고 스산하게 텅 빈 방..."},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"eunjae","v178":true,"text":"…이어야 하는데."},
  {"kind":"narration","eveningDay2":true,"eveningLocation":"eunjae","v178":true,"text":"방 안은 서류로 꽉 차 있었다."},
@@ -8819,6 +8819,7 @@ if(scene.kind==='day2-morning-choice'){
  if(scene.kind==='v481-junhui-art'){v481ShowJunhuiArt();return;}
  if(scene.v524Knock)v524PlayKnockTwice();
  if(scene.v471Sound)v471Sound(scene);
+ v833EunjaeSound(scene);
  if(scene.v554Sfx)v554PlaySfx(scene.v554Sfx);
  if(scene.kind==='v454-main-choice'){v454ShowSearchMenu('main');return;}
  if(scene.kind==='v454-desk-choice'){v454ShowSearchMenu('desk');return;}
@@ -12755,6 +12756,36 @@ function v454ShowSearchMenu(which){
 // V471: scene-local audio persists across dialogue advances; never the clock's 5-minute BGM.
 const V471_KEY_FLAG='shindo_yellow_key_owned';
 const v471SfxPlayers=new Set();
+// V833: Day 2 Eunjae room one-shot SFX. Share the existing persistent SFX pool,
+// never stop a cue on normal dialogue advance; only the usual reset cleanup does.
+let v833LastEunjaeScene=null;
+function v833EunjaeSound(scene){
+ if(scene===v833LastEunjaeScene)return;
+ v833LastEunjaeScene=scene;
+ if(!scene.v833EunjaeSfx)return;
+ const file={knock:'knock_sound02.wav',lock:'unlocking-with-keys-v833.wav',open:'opening-a-creaking-door.wav'}[scene.v833EunjaeSfx];
+ if(!file)return;
+ const a=new Audio('story-audio/'+file);a.loop=false;a.volume=.15;
+ let source=null,gain=null;
+ // iOS may ignore native media volume. Use the story's SFX gain bus when available.
+ if(V721_IOS){
+  try{
+   const ctx=audioContext(),settings=window.SHINDO_settings;
+   if(ctx?.state==='running'&&settings?.graphSource&&settings?.destination){
+    settings.manualMedia(a);
+    gain=ctx.createGain();gain.gain.value=.15;
+    source=settings.graphSource(ctx,a);source.connect(gain);gain.connect(settings.destination(ctx,'sfx'));a.volume=1;
+   }
+  }catch(err){console.warn('[SHINDO V833] SFX gain fallback',err);}
+ }
+ v471SfxPlayers.add(a);
+ const cleanup=()=>{
+  v471SfxPlayers.delete(a);
+  if(source){try{source.disconnect()}catch(_){}source=null}
+  if(gain){try{gain.disconnect()}catch(_){}gain=null}
+ };
+ a.addEventListener('ended',cleanup,{once:true});a.addEventListener('error',cleanup,{once:true});a.addEventListener('pause',cleanup,{once:true});a.play().catch(cleanup);
+}
 function v471Sound(scene){
  const cue={v524Hammer50:['hammer-smash.mp3',.5,1],v522Door20:['church_wood_open.wav',.2,1],creak:['creaking_floor.mp3',.5,1],run:['01-4.mp3',.7,2],hammer70:['hammer-smash.mp3',.7,1],hammer95:['hammer-smash.mp3',.95,1]}[scene.v471Sound];
  if(!cue)return;
