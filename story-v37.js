@@ -8432,6 +8432,10 @@ function v631RenderCore(){
  if(scene?.v513Seq===117){const witness=v513OfferingPlan().witness;scene.text=witness?'그러다 문득 걸음을 멈추더니 '+witness+'에게 무언가 속삭였다.':'그러다 문득 걸음을 멈추더니 무언가 속삭였다.';}
  // V499: skip undisclosed-journalist lines before saving or recording output.
  if(scene?.v499PoliceOnly&&!v441PoliceContact()){index++;save();render();return;}
+ // V847: remove only Mollak's two lines, retaining authored indices for saves
+ // and the shared Sunjik route. Apply punctuation before recording or typing.
+ if(v847SkipMollakLine(scene)){index=V503_AT(171);save();render();return;}
+ v847MollakPunctuation(scene);
  // V488: keep the bespoke Seokmin track alive across dialogue, date interludes
  // and ending art; scene numbers, rather than wall time, drive the dynamics.
  v488SyncBgm(scene);
@@ -15486,6 +15490,13 @@ function v845StoryIllustration(scene){
  if(v846MollakArt(scene))return 'ending-jeonghan-v504';
  if(scene?.v505FallLine&&scene.illustration==='ending-jeonghan-v504')return v845SharedSunjik()?'ending-seokmin':undefined;
  return scene?.illustration;
+}
+// V847: route-local dialogue correction; restore the original text in Sunjik
+// even when a prior Mollak play in this same page edited the shared scene.
+function v847SkipMollakLine(scene){return (scene?.v503Seq===169||scene?.v503Seq===170)&&!v845SharedSunjik();}
+function v847MollakPunctuation(scene){
+ if(scene?.v505FallLine===2)scene.text='석민에 대해 얘기하려 했으나 그들이 믿어주지 않을까 봐'+(v845SharedSunjik()?'':',');
+ if(scene?.v505FallLine===3)scene.text=v845SharedSunjik()?'결국 조용히 했던, 비겁한 내 모습도.':'결국 조용히 했던 비겁한 내 모습도.';
 }
 function v503Control(scene){
  const n=scene.v503Seq;
