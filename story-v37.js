@@ -7355,11 +7355,18 @@ function v836ShowNewEnding(end,section,id){
  const h=add('h2','v836-unlock-title',title);h.id='v836-unlock-heading';
  const src=v740EndingArt(id);if(src){const img=add('img','v836-unlock-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
  add('p','v836-unlock-count','엔딩 도감 '+V739_COLLECTION.flat().filter(([entry])=>v739Unlocked(entry)).length+' / '+V739_COLLECTION_IDS.size);
- const share=add('a','v836-unlock-share','트위터(X)에 공유하기');
- const intent=new URL('https://twitter.com/intent/tweet');
- intent.searchParams.set('text','신도(神道)에서 ['+title+'] 엔딩을 해금했습니다!\n#신도');
- intent.searchParams.set('url','https://svtchive0526.github.io/faithful17/');
- share.href=intent.href;share.target='_blank';share.rel='noopener noreferrer';
+ const share=add('a','v836-unlock-share','엔딩 통계 불러오는 중…');
+ share.setAttribute('aria-disabled','true');share.tabIndex=-1;
+ share.target='_blank';share.rel='noopener noreferrer';
+ const setShare=percentage=>{
+  if(!modal.isConnected)return;
+  const valid=typeof percentage==='string'&&/^(?:100\.00|(?:[0-9]|[1-9][0-9])\.[0-9]{2})%$/.test(percentage);
+  const statLine=valid?'플레이어의 전체 엔딩 도달 기록 중 '+percentage+'가 이 엔딩입니다.':'현재 엔딩 통계를 확인할 수 없습니다.';
+  const intent=new URL('https://twitter.com/intent/tweet');
+  intent.searchParams.set('text',['신도(神道)','','['+title+'] 엔딩을 해금했습니다!',statLine,'','(여기에 후기를 남겨주세요!)','','https://svtchive0526.github.io/faithful17'].join('\n'));
+  share.href=intent.href;share.removeAttribute('aria-disabled');share.tabIndex=0;share.textContent='트위터(X)에 공유하기';
+ };
+ Promise.resolve().then(()=>window.SHINDO_endingStatsV823?.percentage(id)).then(setShare).catch(()=>setShare(null));
  const close=add('button','v836-unlock-close','확인');close.type='button';
  close.onclick=e=>{e.stopPropagation();modal.close();};
  modal.addEventListener('click',e=>e.stopPropagation());
@@ -7437,6 +7444,7 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v836-unlock-count{margin:16px 0 20px;color:#aaa;font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
 #shindo-vn .v836-unlock-share,#shindo-vn .v836-unlock-close{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;padding:11px 14px;border:1px solid #444;border-radius:6px;font:inherit;font-weight:650;line-height:1.4;text-decoration:none;cursor:pointer;white-space:normal}
 #shindo-vn .v836-unlock-share{background:#eee;color:#171717}
+#shindo-vn .v836-unlock-share[aria-disabled="true"]{opacity:.55;cursor:wait}
 #shindo-vn .v836-unlock-close{margin-top:8px;background:#292929;color:#eee}
 @media(max-height:490px){#shindo-vn .v836-unlock-notice{padding:16px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}#shindo-vn .v836-unlock-art{max-height:22vh}}
 /* V836: safe centering when there is room, top-aligned scrolling when there isn't.
