@@ -11403,6 +11403,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v304FinalFadeAfter){if(vnTypingTimer!==null){stopVnTyping(true);return;}v304FadeToJilsiEnding();return;} // Unskippable: only V281's automatic timeline advances.
  if(v205HammerBlocked)return;
  if(locked)return;
+ if(index===3&&scenes[index]?.kind==='transition'&&scenes[index]?.text==='1일차 아침'&&!v585Testing()&&window.SHINDO_saveTutorialV832?.(()=>{if(index!==3)return;locked=false;next(userAdvance)})){locked=true;return;}
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
