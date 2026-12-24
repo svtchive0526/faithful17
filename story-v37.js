@@ -8171,7 +8171,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v731RenderedKnown=false;v731RenderedRound=0;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v776Sync(scenes[index]);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v776Sync(scenes[index]);v835NightSync(index);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -11487,6 +11487,7 @@ function next(userAdvance=false){
   return;
  }
  if(scenes[index]?.v293FadeToDay4){
+  v835NightExit(index);
   locked=true;overlay.classList.add('sleep-fadeout');
   timer=setTimeout(()=>{overlay.classList.add('confession-blackout','v293-day4-title');overlay.classList.remove('sleep-fadeout');locked=false;index=V293_DAY4_TITLE;save();render();},950);return;
  }
@@ -22611,6 +22612,69 @@ scenes.push(
  v293Bed("narration","아쉬운 마음을 뒤로 하고 다시 침대에 누웠다.",{"v293FadeToDay4": true})
 );
 const V764_NIGHT_END=scenes.length-1;
+// V835: Day 3 sleepless-night BGM. One independent voice for the entire
+// V764 script, including saved mid-scene resumes; never restart on a dialogue advance.
+let v835NightTrack=null,v835NightWanted=false,v835NightLeaving=false;
+function v835NightInRange(at){return at>=V764_NIGHT_START&&at<=V764_NIGHT_END;}
+function v835NightDispose(t=v835NightTrack){
+ if(!t)return;
+ if(t.fade!==null){clearInterval(t.fade);t.fade=null;}
+ t.a.pause();try{t.a.currentTime=0}catch(_){}
+ if(t.source){try{t.source.disconnect()}catch(_){}t.source=null;}
+ if(t.gain){try{t.gain.disconnect()}catch(_){}t.gain=null;}
+ if(v835NightTrack===t)v835NightTrack=null;
+}
+function v835NightStop(){v835NightWanted=false;v835NightLeaving=false;v835NightDispose();}
+function v835NightLevel(t,value){if(t.gain)t.gain.gain.value=value;else t.a.volume=value;}
+function v835NightFade(){
+ v835NightWanted=false;
+ const t=v835NightTrack;if(!t||t.fade!==null)return;
+ if(t.a.paused){v835NightDispose(t);return;}
+ const from=t.gain?t.gain.gain.value:t.a.volume,start=performance.now();
+ t.fade=setInterval(()=>{
+  const q=Math.min(1,(performance.now()-start)/950);
+  v835NightLevel(t,from*(1-q));
+  if(q===1)v835NightDispose(t);
+ },25);
+}
+function v835NightPlay(){
+ if(!v835NightWanted||v835NightLeaving)return;
+ if(v835NightTrack?.fade!==null&&v835NightTrack)v835NightDispose();
+ if(!v835NightTrack){
+  const a=new Audio('story-audio/suspence-horror-drone.mp3');a.loop=true;a.preload='metadata';a.volume=.10;
+  const t=v835NightTrack={a,pending:false,fade:null,source:null,gain:null};
+  // Keep the authored 10% level on iOS through the existing BGM mixer.
+  if(V721_IOS){
+   try{
+    const ctx=audioContext(),settings=window.SHINDO_settings;
+    if(ctx?.state==='running'&&settings?.graphSource&&settings?.destination){
+     settings.manualMedia(a);
+     const gain=ctx.createGain();gain.gain.value=.10;
+     const source=settings.graphSource(ctx,a);source.connect(gain);gain.connect(settings.destination(ctx,'bgm'));
+     t.source=source;t.gain=gain;a.volume=1;
+    }
+   }catch(err){console.warn('[SHINDO V835] BGM gain fallback',err);}
+  }
+  a.addEventListener('error',()=>{if(v835NightTrack===t)v835NightDispose(t);},{once:true});
+ }
+ const t=v835NightTrack,a=t.a;if(t.pending||!a.paused)return;
+ t.pending=true;
+ Promise.resolve(a.play()).then(()=>{
+  if(v835NightTrack!==t||(!v835NightWanted&&t.fade===null))a.pause();
+ }).catch(()=>{}).finally(()=>{t.pending=false;});
+}
+function v835NightSync(at){
+ if(v4973Restoring||!overlay.classList.contains('active')){v835NightStop();return;}
+ if(!v835NightInRange(at)){v835NightFade();v835NightLeaving=false;return;}
+ if(v835NightLeaving)return;
+ v835NightWanted=true;v835NightPlay();
+}
+function v835NightExit(at){if(v835NightInRange(at)){v835NightLeaving=true;v835NightFade();}}
+overlay.addEventListener('pointerdown',()=>{if(v835NightWanted)v835NightPlay();});
+new MutationObserver(()=>{if(!overlay.classList.contains('active'))v835NightStop();}).observe(overlay,{attributes:true,attributeFilter:['class']});
+window.addEventListener('pagehide',v835NightStop);
+window.addEventListener('pageshow',event=>{if(event.persisted)v835NightSync(index);});
+
 delete scenes[V293_DAY4_TITLE-1].v293FadeToDay4;
 function v764Next(at){if(at===V293_DAY4_TITLE-1)return V764_NIGHT_START;if(at>=V764_NIGHT_START&&at<V764_NIGHT_END)return at+1;return null;}
 
