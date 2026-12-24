@@ -3128,7 +3128,7 @@ scenes.push(
  v311ChanFollowup('prayer-end','',null,{clearPortrait:true})
 );
 function v311ShouldPlayChanFollowup(){
- if(!v219IsDay3Activity())return false;
+ if(v554Dead('찬')||!v219IsDay3Activity())return false;
  if(localStorage.getItem(V298_JILSI_RESULT_KEY)!=='1')return false;
  const chosenDay=Number(localStorage.getItem(V298_JILSI_DAY_KEY));
  const currentDay=Number(localStorage.getItem('shindo_current_story_day_v109'));
@@ -3182,12 +3182,12 @@ function v299EligiblePriests(){
  const aff=v298GetAffinityMap();
  return ['원우','명호','준휘','한솔'].filter(name=>{
   const state=String(statuses[name]||'').toLowerCase();
-  return !['사망','실종','dead','missing','deceased'].includes(state) && Number(aff[name])>=80;
+  return !v554Dead(name)&&!['사망','실종','dead','missing','deceased'].includes(state) && Number(aff[name])>=80;
  });
 }
 function v299ActivePriests(){
  let statuses={};try{statuses=JSON.parse(localStorage.getItem(V299_CHAN_STATUS_KEY)||'{}')||{}}catch(_){}
- return ['원우','명호','준휘','한솔'].filter(name=>!['사망','실종','dead','missing','deceased'].includes(String(statuses[name]||'').toLowerCase()));
+ return ['원우','명호','준휘','한솔'].filter(name=>!v554Dead(name)&&!['사망','실종','dead','missing','deceased'].includes(String(statuses[name]||'').toLowerCase()));
 }
 function v299ChooseMemoryPair(){
  const eligible=v299ActivePriests().filter(name=>V299_CHAN_MEMORY[name]);
@@ -3195,6 +3195,7 @@ function v299ChooseMemoryPair(){
  return pool.slice(0,2);
 }
 function v299StartChanSequence(day){
+ if(v554Dead('찬')){v298ContinueRegularAfternoon(day,false);return;}
  v304StopChanBgm();
  const d=Math.max(3,Math.floor(Number(day)||3));
  localStorage.setItem(V299_CHAN_EVENT_DAY,String(d));
@@ -4050,7 +4051,7 @@ function v335ShouldRunGyeolsokRoute(){
  const day=v335AccusationDay();
  if(day<4||day>6)return false;
  const target=v335AccusationTarget();
- return v335MinghaoAffinity()<60 || !['준휘','한솔'].includes(target);
+ return !v554Dead('승철')&&!!target&&!v554Dead(target)&&(v335MinghaoAffinity()<60||v554Dead('명호')||!['준휘','한솔'].includes(target));
 }
 function v335EnterGyeolsokRoute(){
  v316StopTick();locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
@@ -4068,12 +4069,12 @@ function v335EnterGyeolsokRoute(){
 function v344ShouldRunHyungjeRoute(){
  const day=v335AccusationDay();
  if(day<4||day>6)return false;
- return v335AccusationTarget()==='준휘' && v335MinghaoAffinity()>=60;
+ return !v554Dead('명호')&&!v554Dead('준휘')&&v335AccusationTarget()==='준휘' && v335MinghaoAffinity()>=60;
 }
 function v346ShouldRunHyungjeHansolRoute(){
  const day=v335AccusationDay();
  if(day<4||day>6)return false;
- return v335AccusationTarget()==='한솔' && v335MinghaoAffinity()>=60;
+ return !v554Dead('명호')&&!v554Dead('한솔')&&v335AccusationTarget()==='한솔' && v335MinghaoAffinity()>=60;
 }
 function v344EnterHyungjeRoute(){
  v354WarmHyungjeSfx();
@@ -4109,7 +4110,10 @@ function v325ShowS02End(){
  if(v344ShouldRunHyungjeRoute()){v344EnterHyungjeRoute();return;}
  if(v346ShouldRunHyungjeHansolRoute()){v346EnterHyungjeHansolRoute();return;}
  if(v335ShouldRunGyeolsokRoute()){v335EnterGyeolsokRoute();return;}
- v316StopTick();locked=true;areaSkipButton.hidden=true;box.style.display='none';
+ // No eligible character ending: use the authored ordinary afternoon, retaining the accusation record.
+ const day=v335AccusationDay();v336StopGyeolsokBgm();v316StopTick();
+ if(day===4){v580Enter();return;}if(day===5){v452EnterDay5Afternoon(true);return;}if(day===6){v480EnterDay6Afternoon();return;}
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';
  const menu=overlay.querySelector('.shindo-choices');
  if(menu){menu.classList.remove('shindo-morning-grid');menu.innerHTML='<h2>4~6일차 오후 고해소</h2><p>고발 결과 분기는 추후 추가됩니다.</p>';menu.style.display='flex';}
 }
@@ -4209,16 +4213,16 @@ function v298GetAffinityMap(){
 }
 // V299: Require each eligible priest to meet 80 individually; Joshua is excluded.
 function v298ShouldOfferJilsi(day){
+ if(v554Dead('찬'))return false;
  const d=Math.max(1,Math.floor(Number(day)||0));
  if(d<3||d>10||(d===7&&v441PoliceContact()))return false;
  const active=v299ActivePriests();if(active.length===0 || !active.every(name=>Number(v298GetAffinityMap()[name])>=80))return false;
  return !localStorage.getItem(V298_JILSI_RESULT_KEY) && !localStorage.getItem(V298_JILSI_DAY_KEY);
 }
-function v298ContinueRegularAfternoon(day){
+function v298ContinueRegularAfternoon(day,recordChoice=true){
  const d=Math.max(1,Math.floor(Number(day)||0));
  overlay.classList.remove('v299-chan-recall');storyBackdrop.classList.remove('v299-chan-recall-dim');
- localStorage.setItem(V298_JILSI_DAY_KEY,String(d));
- localStorage.setItem(V298_JILSI_RESULT_KEY,'1');
+ if(recordChoice){localStorage.setItem(V298_JILSI_DAY_KEY,String(d));localStorage.setItem(V298_JILSI_RESULT_KEY,'1');}
  if(d===3){v291EnterDay3Afternoon();return;}
  if(d===10){v553StartConfession();return;}
  if(d===7){v471Move(V510_AT(28));return;}
@@ -8236,6 +8240,15 @@ function render(){
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
+ // V840: recover a legacy save that incorrectly entered a living-Chan branch.
+ const v840Row=scenes[index];
+ if((v840Row?.v299Chan||v840Row?.v298Jilsi)&&v554Dead('찬')){
+  const day=Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||Number(localStorage.getItem('shindo_current_story_day_v109'))||3;
+  v304StopChanBgm();v304KillJilsiTicks();localStorage.removeItem(V299_CHAN_EVENT_DAY);localStorage.removeItem(V299_CHAN_MEMORY_PAIR);
+  overlay.querySelector('.v304-jilsi-curtain')?.remove();overlay.classList.remove('confession-blackout','v299-jilsi-daytitle','v299-jilsi-art');
+  v298ContinueRegularAfternoon(day,false);return;
+ }
+ if(v840Row?.v311JilsiS01Prayer&&v840Row.kind!=='prayer-end'&&v554Dead('찬')){v471Move(V311_JILSI_S01_PRAYER_FOLLOWUP_START+7);return;}
  v797Sync(scenes[index]);
  if(scenes[index]?.v797Haego&&v797Prepare(scenes[index]))return;
  v759CaptureOpening(index);
@@ -15326,11 +15339,11 @@ function v524Eligible(target,contact,affinity,dead){
 function v524ReserveIsolation(day,target){
  const existing=v524State();if(existing)return existing.day===day;
  // Only the last officer scheduled by the preceding day's accusation can trigger this route.
- if(v513Accusations()[day-1]!==target||!v524Eligible(target,v441PoliceContact(),Number(v298GetAffinityMap()['승관']||0),n=>window.SHINDO_isCharacterDeceased?.(n)===true))return false;
+ if(v513Accusations()[day-1]!==target||!v524Eligible(target,v441PoliceContact(),Number(v298GetAffinityMap()['승관']||0),v554Dead))return false;
  localStorage.setItem(V524_ROUTE_KEY,JSON.stringify({day,target,phase:'reserved'}));return true;
 }
 function v524AfterOffering(day){
- const r=v524State();if(!r||r.day!==day||r.phase!=='reserved'||!V524_POLICE.every(n=>window.SHINDO_isCharacterDeceased?.(n)===true))return false;
+ const r=v524State();if(!r||r.day!==day||r.phase!=='reserved'||v554Dead('승관')||!V524_POLICE.every(v554Dead))return false;
  // Once entered, no affinity recheck. All ordinary affinity events remain live.
  localStorage.setItem(V524_ROUTE_KEY,JSON.stringify({...r,phase:'active'}));localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V524_COMMIT_KEY);localStorage.removeItem(V524_MUSIC_KEY);
  v471Move(V524_AT(3));return true;
@@ -15432,7 +15445,7 @@ function v503Control(scene){
  const n=scene.v503Seq;
  if(n===130){
   localStorage.removeItem('shindo_v509_missed_prayer');
-  if(Number(v298GetAffinityMap()['정한']||0)<50){index=V503_AT(131);save();render();}
+  if(!v554Dead('정한')&&!v554Dead('석민')&&Number(v298GetAffinityMap()['정한']||0)<50){index=V503_AT(131);save();render();}
   else {localStorage.setItem('shindo_current_story_day_v109','7');index=V507_AT(173);save();render();}
   return true;
  }
@@ -15851,7 +15864,7 @@ function v528ExitDay(scene){
 function v528TryEnter(scene){
  const day=v528ExitDay(scene);if(!day||v524State()||v528State())return false;
  const target=day===11?localStorage.getItem('shindo_v703_day11_fanatic_target'):v513Accusations()[day]||'';
- if(!v528Eligible(day,target,Number(v298GetAffinityMap()['한솔']),n=>window.SHINDO_isCharacterDeceased?.(n)===true,n=>v513Read('shindo_character_status_v299',{})[n]==='실종'))return false;
+ if(!v528Eligible(day,target,Number(v298GetAffinityMap()['한솔']),v554Dead,n=>v513Read('shindo_character_status_v299',{})[n]==='실종'))return false;
  localStorage.setItem(V528_KEY,JSON.stringify({day,target,police:v441PoliceContact(),offeringDone:false}));
  localStorage.removeItem(V219_MODE_KEY);localStorage.removeItem(V480_DAY6_PM_KEY);
  v316StopTick();v323StopAccusationAudioAndTimers();stopEveningTick();stopEveningWalk();v471Move(V528_AT(147));return true;

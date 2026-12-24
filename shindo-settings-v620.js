@@ -18,7 +18,7 @@ const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.pl
 let iosCtx=null;
 // iOS native media volume may be read-only. Same-origin ordinary audio can use
 // a separate gesture-unlocked gain graph without changing the original cue gain.
-function unlockIos(){if(!ios||settings.bgm===100&&settings.sfx===100)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;iosCtx??=new C();if(iosCtx.state==='suspended')iosCtx.resume().then(apply).catch(()=>{});}catch(_){}}
+function unlockIos(){if(!ios||settings.bgm===100&&settings.sfx===100)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;iosCtx??=new C();if(iosCtx.state==='suspended'||iosCtx.state==='interrupted')iosCtx.resume().then(apply).catch(()=>{});}catch(_){}}
 for(const event of ['pointerdown','touchend','keydown','click'])window.addEventListener(event,unlockIos,{capture:true,passive:true});
 function installMedia(w){
  const proto=w.HTMLMediaElement?.prototype, AudioEl=w.HTMLAudioElement;if(!proto||!AudioEl)return null;
