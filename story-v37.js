@@ -7506,41 +7506,64 @@ let v731RenderedKnown=false,v731RenderedRound=0;
 function v731Round(){
  try{const n=Number(localStorage.getItem(V731_ROUND_KEY));return Number.isSafeInteger(n)&&n>=1?n:1;}catch(_){return 1;}
 }
-function v731AdvanceRound(){
- // Called only at the committed restart-from-beginning paths, never on
- // reaching an ending, checkpoint retry, save restoration or page reload.
- if(v585Testing()||v4973Restoring)return;
+function v731AdvanceRound(restored=false){
+ // A committed new play or explicit save restore creates a new attempt.
+ // A plain reload or re-render does not.
+ if(v585Testing()||(v4973Restoring&&!restored))return;
  try{const round=v731Round();if(round<Number.MAX_SAFE_INTEGER)localStorage.setItem(V731_ROUND_KEY,String(round+1));}catch(_){}
 }
 function v625SkipUnlocked(){return v731Round()>1;}
-function v731LineKey(scene,speaker,parts){
- // Stable authored index + effective story day (separate storage bucket) +
- // route + final displayed speaker/text/visual variant. Shared day scripts
- // and dynamically substituted dialogue cannot unlock unseen variants.
- const variant=JSON.stringify([v441PoliceContact(),speaker,parts.map(p=>p.text).join(''),scene.portrait||'',currentSceneBackdropKey||'']);
+function v842Hash(variant){
  let a=2166136261,b=5381;
  for(let i=0;i<variant.length;i++){const c=variant.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c;}
- return index.toString(36)+':'+(a>>>0).toString(36)+':'+(b>>>0).toString(36);
+ return (a>>>0).toString(36)+':'+(b>>>0).toString(36);
 }
-// V815: one parsed day bucket, invalidated by every external storage change.
-let v815ReadBucket=null;
+function v731LineKey(scene,speaker,parts,police=v441PoliceContact()){
+ // Exact legacy V731 signature, retained solely for reading existing history.
+ const variant=JSON.stringify([police,speaker,parts.map(p=>p.text).join(''),scene.portrait||'',currentSceneBackdropKey||'']);
+ return index.toString(36)+':'+v842Hash(variant);
+}
+let v815ReadBucket=null,v842LegacyIds=null;
 function v815ReadSkipBucket(key,raw){
  if(v815ReadBucket?.key===key&&v815ReadBucket.raw===raw)return v815ReadBucket.reads;
  const parsed=raw?JSON.parse(raw):{};
  const reads=parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:{};
  v815ReadBucket={key,raw,reads};return reads;
 }
+function v842LegacyReadIds(){
+ if(v842LegacyIds)return v842LegacyIds;
+ const ids=new Set();
+ for(let day=1;day<=13;day++)try{
+  const raw=JSON.parse(localStorage.getItem(V731_READ_PREFIX+'day_'+day)||'{}');
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw))
+   for(const [id,seen] of Object.entries(raw))if(Number.isSafeInteger(seen)&&seen>=1)ids.add(id);
+ }catch(_){}
+ return v842LegacyIds=ids;
+}
+window.addEventListener('storage',e=>{if(e.key===null||e.key?.startsWith(V731_READ_PREFIX)){v815ReadBucket=null;v842LegacyIds=null;}});
+function v842DialogueScene(scene){return !!scene&&['line','dialogue','narration'].includes(scene.kind);}
+function v842TextKey(speaker,parts){
+ // The displayed speaker and text, not location, artwork, route or day.
+ const text=parts.map(p=>p.text).join('').normalize('NFC').replace(/\s+/gu,' ').trim();
+ return text?v842Hash(JSON.stringify([String(speaker||'').normalize('NFC'),text])):'';
+}
 function v731RememberLine(scene,speaker,parts){
  v731RenderedKnown=false;v731RenderedRound=0;
- if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!v631PlainScene(scene)||!parts.some(p=>p.text))return;
+ if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!v842DialogueScene(scene)||!parts.some(p=>p.text))return;
  try{
-  const round=v731Round(),day=v726GameDay(scene),key=V731_READ_PREFIX+'day_'+day,id=v731LineKey(scene,speaker,parts);
-  const raw=localStorage.getItem(key),reads=v815ReadSkipBucket(key,raw);
-  const seen=Object.prototype.hasOwnProperty.call(reads,id)?reads[id]:0;
-  v731RenderedKnown=round>1&&Number.isSafeInteger(seen)&&seen>=1&&seen<round;
+  const id=v842TextKey(speaker,parts);if(!id)return;
+  const round=v731Round(),occurrence=v4975dCurrentOccurrence||null;
+  const key=V731_READ_PREFIX+'text_'+id.charAt(0),raw=localStorage.getItem(key),reads=v815ReadSkipBucket(key,raw);
+  const first=Object.prototype.hasOwnProperty.call(reads,id)?reads[id]:null;
+  const valid=first&&Number.isSafeInteger(first.round)&&first.round>=1;
+  const legacy=v842LegacyReadIds(),legacySeen=legacy.has(v731LineKey(scene,speaker,parts,true))||legacy.has(v731LineKey(scene,speaker,parts,false));
+  // A first encounter stays unread across a re-render/reload of that same
+  // occurrence. Any earlier encounter or committed replay/restore qualifies.
+  v731RenderedKnown=legacySeen||!!(valid&&(first.round<round||(first.occurrence&&occurrence&&first.occurrence!==occurrence)));
   v731RenderedRound=round;
-  if(!Number.isSafeInteger(seen)||seen<1||seen>round){
-   reads[id]=round;const serialized=JSON.stringify(reads);localStorage.setItem(key,serialized);v815ReadBucket={key,raw:serialized,reads};
+  if(!valid){
+   reads[id]={round,occurrence};const serialized=JSON.stringify(reads);
+   localStorage.setItem(key,serialized);v815ReadBucket={key,raw:serialized,reads};
   }
  }catch(_){v815ReadBucket=null;v731RenderedKnown=false;v731RenderedRound=0;}
 }
@@ -7874,15 +7897,18 @@ function skipCurrentArea(e){return v631ToggleSkip(e);}
 // Each rendered dialogue still executes its original state, audio, log and save hooks.
 let v631Skip=null,v631SkipTimer=null,v631Advancing=false,v631RenderDepth=0,v631RenderedIndex=-1;
 function v631PlainScene(scene){
- return !!scene&&['line','dialogue','narration'].includes(scene.kind)&&
-  !scene.v637Protected&&!scene.v587Recall&&!scene.recall&&!scene.v287Recall&&!scene.v283RecallCount&&!scene.v522Recall&&!scene.v299JilsiArt&&
-  !scene.v344AutoAdvanceMs&&!scene.v486FinalLine&&!scene.v505FallLine&&!scene.v524Art&&!scene.v528Auto&&!scene.v524Auto&&
-  !scene.v281WibanFinal&&!scene.v304FinalFadeAfter&&!scene.follow&&!scene.delayedConfessionBlackout&&
-  !scene.v454Explore&&!scene.illustration&&!scene.v554Art&&!scene.v335GyeolsokArt&&!scene.v411Art;
+ // Only genuinely timed/automatic scenes are excluded. Artwork, narration,
+ // background, and route-specific manual dialogue are no longer exclusions.
+ return v842DialogueScene(scene)&&!scene.v637Protected&&!scene.recall&&!scene.v299JilsiArt&&
+  !scene.v344AutoAdvanceMs&&!scene.v486FinalLine&&!scene.v505FallLine&&!scene.v528Auto&&!scene.v524Auto&&
+  !scene.v281WibanFinal&&!scene.follow&&!scene.delayedConfessionBlackout&&!scene.v454Explore;
 }
 function v631SkipAllowed(){
- if(!overlay.classList.contains('active')||!v625SkipUnlocked()||!v731RenderedKnown||v731RenderedRound!==v731Round()||v4973Restoring||v585Testing()||document.hidden||locked||v205HammerBlocked||v631RenderedIndex!==index||!v631PlainScene(scenes[index]))return false;
- if(v4972ManualRestriction(scenes[index])||phoneDrawer.classList.contains('is-open')||window.SHINDO_settings?.isOpen?.())return false;
+ const scene=scenes[index];
+ if(!overlay.classList.contains('active')||!v731RenderedKnown||v731RenderedRound!==v731Round()||v4973Restoring||v585Testing()||document.hidden||locked||v205HammerBlocked||v631RenderedIndex!==index||!v631PlainScene(scene))return false;
+ // Saving and skipping have different constraints; retain only the actual
+ // timed gameplay/interaction barriers for skipping already-read text.
+ if(scene.v662Door||scene.v672Mail==='play'||scene.v585Seq===281||(scene.v554Seq>=567&&scene.v554Seq<=577)||localStorage.getItem(V454_DEADLINE_KEY)||localStorage.getItem('shindo_v316_selection_deadline')||phoneDrawer.classList.contains('is-open')||window.SHINDO_settings?.isOpen?.())return false;
  if(document.querySelector('#sh-inventory-guide:not([hidden]),#sh-settings-overlay:not([hidden]),#shindo-feedback.sf-open'))return false;
  if(overlay.querySelector('.shindo-ending,.shindo-evidence-overlay,.v474-notebook-overlay,.v471-transition-mask,.v454-lock-layer,.v454-lock-frame'))return false;
  const choices=overlay.querySelector('.shindo-choices'),targets=overlay.querySelector('.shindo-v316-targets');
@@ -19723,7 +19749,7 @@ window.SHINDO_v4973Restore=async(id)=>{v632EscapeStop();v631StopSkip();if(v585Te
    sessionStorage.setItem(V4973_RESUME,JSON.stringify({index:target.index,runtime:v540OpeningRuntime(source.runtime,target.index),cursor,state,displayedState}));
    v4973ReplaceState(state);v4972SetCursor(cursor);
   },()=>{if(prior){v4973ReplaceState(prior);for(const [k,v] of [[V4973_RESUME,priorResume],['svter_v4972_cursor',priorCursor]]){if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}}});
-  v545ClearPopups();window.SHINDO_audioShutdownV728?.();location.reload();
+  v731AdvanceRound(true);v545ClearPopups();window.SHINDO_audioShutdownV728?.();location.reload();
  }catch(e){v4973Restoring=false;throw e;}
 };
 // V730: every authored afternoon-confession Doksil route uses its own entry snapshot.
