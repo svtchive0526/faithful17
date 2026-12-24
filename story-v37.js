@@ -7369,7 +7369,7 @@ function v836ShowNewEnding(end,section,id){
   const valid=typeof percentage==='string'&&/^(?:100\.00|(?:[0-9]|[1-9][0-9])\.[0-9]{2})%$/.test(percentage);
   const statLine=valid?'플레이어의 '+percentage+'가 도달했습니다.':'현재 엔딩 통계를 확인할 수 없습니다.';
   const intent=new URL('https://twitter.com/intent/tweet');
-  intent.searchParams.set('text',['신도(神道)','','['+title+'] 엔딩을 해금했습니다!',statLine,'','(여기에 후기를 남겨주세요!)','','https://svtchive0526.github.io/faithful17'].join('\n'));
+  intent.searchParams.set('text',[['salvation','flight','judgment','escape'].includes(id)?'신도(神道) 진엔딩':'신도(神道)','','['+title+'] 엔딩을 해금했습니다!',statLine,'','(여기에 후기를 남겨주세요!)','','https://svtchive0526.github.io/faithful17'].join('\n'));
   share.href=intent.href;share.removeAttribute('aria-disabled');share.tabIndex=0;share.textContent='트위터(X)에 공유하기';
  };
  Promise.resolve().then(()=>window.SHINDO_endingStatsV823?.percentage(id)).then(setShare).catch(()=>setShare(null));
