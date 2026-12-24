@@ -8441,6 +8441,7 @@ function v631RenderCore(){
  // V535: a restored legacy transition row must never expose the old art at default size.
  if(scene?.v528Seq===318||scene?.v528Seq===319)illustration.hidden=true;
  overlay.classList.toggle('v505-fall-dialogue',!!scene?.v505FallLine||!!scene?.v524Art);
+ overlay.classList.toggle('v846-mollak-dialogue',v846MollakArt(scene));
  if(!scene?.v486Trio)v486HideTrio();
  // V469: restores paused in the former V406 Day-4 offering replay the new Day-4
  // sequence rather than silently completing the superseded original dialogue.
@@ -9064,25 +9065,26 @@ if(scene.pencil)keepPencil();else stopPencil();
 v256PolicePhotoFallback.hidden=true;
 illustration.onerror=null;illustration.onload=null;
 // V821: retire the day-one mail art instead of retaining it in a hidden img.
-illustration.hidden=!scene.illustration||scene.illustration==='confession-signboard';
-if(!scene.illustration&&illustration.getAttribute('src')===v641ArtworkPath('mail-01'))illustration.removeAttribute('src');
+const storyIllustration=v845StoryIllustration(scene);
+illustration.hidden=!storyIllustration||storyIllustration==='confession-signboard';
+if(!storyIllustration&&illustration.getAttribute('src')===v641ArtworkPath('mail-01'))illustration.removeAttribute('src');
 if(scene.v256PolicePhoto){
  illustration.onerror=()=>{if(scenes[index]!==scene)return;illustration.hidden=true;v256PolicePhotoFallback.hidden=false;};
  illustration.onload=()=>{if(scenes[index]!==scene)return;v256PolicePhotoFallback.hidden=true;illustration.hidden=false;};
 }
-illustration.classList.toggle('vn-fade',!!scene.illustration&&(scene.kind==='image'&&scene.illustration!=='mail-01'||(scene.illustration==='complete-note'||scene.illustration==='complete-note-back'||scene.illustration==='actor-photo'||scene.illustration==='torn-note-1'||scene.illustration==='tiger-painting'||scene.illustration==='tiger-painting-silly'||scene.illustration==='police-team-four'||scene.illustration==='ending-chan-jilsi'||scene.illustration==='purification-record-jeonghan'||scene.illustration==='purification-record-mingyu'||scene.illustration==='purification-record-jihoon'||scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july')));
+illustration.classList.toggle('vn-fade',!!storyIllustration&&(scene.kind==='image'&&storyIllustration!=='mail-01'||(storyIllustration==='complete-note'||storyIllustration==='complete-note-back'||storyIllustration==='actor-photo'||storyIllustration==='torn-note-1'||storyIllustration==='tiger-painting'||storyIllustration==='tiger-painting-silly'||storyIllustration==='police-team-four'||storyIllustration==='ending-chan-jilsi'||storyIllustration==='purification-record-jeonghan'||storyIllustration==='purification-record-mingyu'||storyIllustration==='purification-record-jihoon'||storyIllustration==='confession-calendar-june'||storyIllustration==='confession-calendar-july')));
 // V464: Mark only the three authored purification-record illustrations for scoped UI styling.
 illustration.classList.toggle('v464-record-illustration',
- scene.illustration==='purification-record-jeonghan'||
- scene.illustration==='purification-record-mingyu'||
- scene.illustration==='purification-record-jihoon');
+ storyIllustration==='purification-record-jeonghan'||
+ storyIllustration==='purification-record-mingyu'||
+ storyIllustration==='purification-record-jihoon');
 // V465: June/July calendar pages appear only over the designated story lines.
 illustration.classList.toggle('v465-calendar-illustration',
- scene.illustration==='confession-calendar-june'||scene.illustration==='confession-calendar-july');
-illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&scene.illustration==='mail-01');
-if(scene.illustration){
- const illustrationPath=v641ArtworkPath(v845StoryIllustration(scene));
- if(scene.illustration==='confession-signboard'){
+ storyIllustration==='confession-calendar-june'||storyIllustration==='confession-calendar-july');
+illustration.classList.toggle('vn-mail-zoom',scene.kind==='image'&&storyIllustration==='mail-01');
+if(storyIllustration){
+ const illustrationPath=v641ArtworkPath(storyIllustration);
+ if(storyIllustration==='confession-signboard'){
   // A reused img can still paint its previous decoded bitmap while the new
   // request is pending. Reveal only the requested signboard, never that bitmap.
   const expected=new URL(illustrationPath,document.baseURI).href;
@@ -9097,7 +9099,7 @@ if(scene.illustration){
    illustration.setAttribute('src',illustrationPath);
   }
   reveal(); // Cached or consecutive signboard dialogue: no new animation.
- }else if(scene.illustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);
+ }else if(storyIllustration.startsWith('ending-'))v494SetEndingArtwork(illustrationPath);
  else if(illustration.getAttribute('src')!==illustrationPath)illustration.setAttribute('src',illustrationPath);
 }
 if(scene.kind==='image'){
@@ -9153,7 +9155,8 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
   if(portrait.hidden||portrait.dataset.officialDisplayedKey===requestedRelative)
    portrait.classList.toggle('special-solo',specialSolo);
   portrait.dataset.portraitKey=(specialSolo?'solo-':'')+currentPortrait;
-  portrait.dataset.officialShouldShow=(scene.illustration&&!scene.v414ArtIntro)||duoVisible?'0':'1';
+  portrait.dataset.officialShouldShow=(storyIllustration&&!scene.v414ArtIntro)||duoVisible?'0':'1';
+  if(v846MollakArt(scene))v359RemoveSoloGhost();
   assignOfficialPortrait(portrait,portrait.dataset.portraitKey);
   portrait.classList.toggle('prayer-silhouette',!!scene.silhouette&&!scene.v178);
   portrait.classList.toggle('art-silhouette',!!(scene.artHall&&scene.silhouette));
@@ -11534,6 +11537,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v524Seq===20){v526LibraryGlitch();return;}
  if(scenes[index]?.v524Seq===62){v471FadeJump(V524_AT(64),880);return;}
  if(scenes[index]?.v524Seq===121){v471FadeJump(V524_AT(123),850);return;}
+ if(v846MollakArt(scenes[index])&&scenes[index].v503Seq===149){v471FadeJump(V503_AT(150),690);return;}
  if(scenes[index]?.v503Seq===170){index=V503_AT(171);save();render();return;}
  // V341: the three Seungcheol illustration lines advance on user clicks.
  // Only after the third line is fully displayed does clicking trigger the fade.
@@ -15473,8 +15477,15 @@ function v503Sync(scene){
 }
 // V845: use the same route flag for shared ending artwork and title.
 function v845SharedSunjik(){return localStorage.getItem('shindo_v509_missed_prayer')==='1';}
+// V846: relocate Mollak's artwork to the seven existing Eunjae-room lines.
+// The shared Sunjik route continues to use its original Seokmin ending scene.
+function v846MollakArt(scene){
+ return !!scene&&Number.isInteger(scene.v503Seq)&&scene.v503Seq>=143&&scene.v503Seq<=149&&!v845SharedSunjik();
+}
 function v845StoryIllustration(scene){
- return scene?.v505FallLine&&scene.illustration==='ending-jeonghan-v504'&&v845SharedSunjik()?'ending-seokmin':scene?.illustration;
+ if(v846MollakArt(scene))return 'ending-jeonghan-v504';
+ if(scene?.v505FallLine&&scene.illustration==='ending-jeonghan-v504')return v845SharedSunjik()?'ending-seokmin':undefined;
+ return scene?.illustration;
 }
 function v503Control(scene){
  const n=scene.v503Seq;
@@ -15503,10 +15514,10 @@ function v503Control(scene){
 }
 // V505: full-screen ending artwork behind the normal translucent dialogue.
 const v505FallStyle=document.createElement('style');v505FallStyle.textContent=`
-#shindo-vn.v505-fall-dialogue .vn-illustration{position:absolute;inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:v486-art-fade .85s ease-out both}
-#shindo-vn.v505-fall-dialogue .vn-box{z-index:2}
+#shindo-vn.v505-fall-dialogue .vn-illustration,#shindo-vn.v846-mollak-dialogue .vn-illustration{position:absolute;inset:0;left:0;top:0;transform:none;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center center;z-index:1;animation:v486-art-fade .85s ease-out both}
+#shindo-vn.v505-fall-dialogue .vn-box,#shindo-vn.v846-mollak-dialogue .vn-box{z-index:2}
 #shindo-vn.v505-fall-dialogue .vn-hint{display:none!important}
-#shindo-vn.v505-fall-dialogue:not(.v489-original-dialogue) .vn-box::before{opacity:.65}
+#shindo-vn.v505-fall-dialogue:not(.v489-original-dialogue) .vn-box::before,#shindo-vn.v846-mollak-dialogue:not(.v489-original-dialogue) .vn-box::before{opacity:.65}
 `;document.head.appendChild(v505FallStyle);
 
 const v503Style=document.createElement('style');v503Style.textContent=`#shindo-story-backdrop.v503-dim{filter:brightness(.7)!important}#shindo-vn.v503-dim .vn-portrait,#shindo-vn.v503-dim .vn-duo img{filter:brightness(.7)!important}`;document.head.appendChild(v503Style);
