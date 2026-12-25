@@ -10765,10 +10765,10 @@ function showLivingChoice(){
   // Count total distinct visits (including a Day-2 pre-contact visit), not
   // the post-contact ordinal used by the existing first-three police scripts.
   const v432RoomVisit=v422Previous+1;
-  if(livingBranch===2&&v423PoliceRoom&&v422Day()>=5&&v422Day()<=6&&
-     (v432RoomVisit===4||v432RoomVisit===5)){
+  const v850RoomTarget=v423PoliceRoom?v850EunjaeTarget(v432RoomVisit,v423PoliceOrdinal,v422Day()):null;
+  if(livingBranch===2&&v850RoomTarget!==null){
    el.style.display='none';currentPortrait='';portrait.hidden=true;illustration.hidden=true;
-   index=v432RoomVisit===4?V432_EUNJAE_FOURTH_START:V432_EUNJAE_FIFTH_START;
+   index=v850RoomTarget;
    locked=false;save();render();return;
   }
   if(livingBranch===2&&(v219IsDay3Activity()||v256LaterDay)){
@@ -11521,6 +11521,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v344AutoAdvanceMs)return;
  if(scenes[index]?.v411Mingyu && index>=V411_MINGYU_BGM_START_INDEX && index<=V411_MINGYU_BGM_LAST_INDEX)v411EnsureMingyuBgm();
  if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if(index===V850_EUNJAE_PACKAGE_INDEX&&v441PoliceContact()&&v421MorningDay()!==12&&v850UseFifthEunjae(v422MorningPriorVisits('living:2')+1)){v471Move(V432_EUNJAE_FIFTH_START);return;}
  if(v782BeforeAdvance(scenes[index],userAdvance))return;
  if(v803AdvanceEmpty(scenes[index]))return;
  if(v587BeforeAdvance(scenes[index]))return;
@@ -11950,6 +11951,23 @@ scenes.push(
  v432RoomScene('한창 열띤 토론을 하다가 은재의 방을 나섰다.',{clearPortrait:true}),
  v432RoomEnd()
 );
+// V850: reuse the fifth room visit when either officer has died or on visit 6+.
+const V850_EUNJAE_PACKAGE_INDEX=scenes.findIndex((scene,i)=>i>=V257_DAY3_JEONGHAN_POLICE_PACKAGE_START&&i<V262_DAY5_EUNJAE_CASE13_START&&scene.v256EscapePackage);
+function v850UseFifthEunjae(visit){
+ return visit>=6||v514Unavailable('승관')||v514Unavailable('석민');
+}
+function v850EunjaeTarget(visit,policeOrdinal,day){
+ if(day===12)return null;
+ if(v850UseFifthEunjae(visit)){
+  // A first post-contact visit still grants the original cooperation package.
+  return policeOrdinal===1&&!hasEscapePackage()?V850_EUNJAE_PACKAGE_INDEX:V432_EUNJAE_FIFTH_START;
+ }
+ if(day>=5&&day<=6){
+  if(visit===4)return V432_EUNJAE_FOURTH_START;
+  if(visit===5)return V432_EUNJAE_FIFTH_START;
+ }
+ return null;
+}
 // S03: 3rd and later distinct Jihoon corridor conversation.
 const v432JihoonScene=(kind,text,speaker=null,extra={})=>v269JihoonScene(kind,text,speaker,{v432Living:true,...extra});
 const V432_JIHOON_THIRD_START=scenes.length;
