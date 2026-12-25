@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101010">
+  <title>신도(神道) Q&amp;A</title>
+  <link rel="stylesheet" href="qna-v1.css?v=1">
+  <script defer src="qna-v1.js?v=1"></script>
+</head>
+<body data-page="question">
+  <main class="shell">
+    <header class="masthead">
+      <div class="wordmark">신도<span>(神道)</span></div>
+      <h1>Q&amp;A</h1>
+      <p>신도에 대한 질문을 보내주세요.</p>
+    </header>
+    <section class="panel" aria-label="질문 접수">
+      <form id="question-form">
+        <div class="label-row">
+          <label for="question">질문</label>
+          <span id="counter" class="count" aria-hidden="true">0 / 2,000</span>
+        </div>
+        <textarea id="question" name="question" rows="7" maxlength="2000" required placeholder="궁금한 내용을 자유롭게 적어주세요." aria-describedby="privacy"></textarea>
+        <p id="privacy" class="hint">익명으로 접수되며, 질문은 관리자만 열람할 수 있습니다. 개인 식별 정보는 입력하지 말아주세요.</p>
+        <button id="submit-question" class="primary" type="submit">질문 제출하기</button>
+        <p id="submit-status" class="status" role="status" aria-live="polite" hidden></p>
+      </form>
+      <div id="success-panel" class="success" hidden>
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h2 tabindex="-1" id="success-title">질문이 접수되었습니다.</h2>
+        <p>소중한 질문을 남겨주셔서 감사합니다.</p>
+        <button type="button" id="another-question" class="primary">다른 질문 남기기</button>
+      </div>
+      <noscript><p class="status error">질문을 제출하려면 JavaScript를 활성화해주세요.</p></noscript>
+    </section>
+    <footer><a href="./">게임으로 돌아가기</a></footer>
+  </main>
+</body>
+</html>

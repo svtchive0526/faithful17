@@ -1,0 +1,128 @@
+/* SHINDO Q&A v1 — public submission, allowlisted administrator read only. */
+(()=>{
+  'use strict';
+  const BASE='https://buygequemzjfqwstkjox.supabase.co';
+  const KEY='sb_publishable_-IAzA4aP5p0dBBotjw3Dfw_uCdgp4I7';
+  const TABLE='shindo_qna_questions_v1';
+  const $=id=>document.getElementById(id);
+  const max=2000;
+  const status=(el,message='',error=false)=>{
+    el.textContent=message;
+    el.classList.toggle('error',error);
+    el.hidden=!message;
+  };
+  async function api(path,{method='GET',body,token,prefer}={}){
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),20000);
+    try{
+      const res=await fetch(BASE+path,{
+        method,
+        headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})},
+        body:body===undefined?undefined:JSON.stringify(body),
+        cache:'no-store',
+        credentials:'omit',
+        redirect:'error',
+        signal:controller.signal
+      });
+      if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e;}
+      const raw=await res.text();
+      return raw?JSON.parse(raw):null;
+    }finally{clearTimeout(timer);}
+  }
+  function initQuestion(){
+    const form=$('question-form'),input=$('question'),button=$('submit-question'),message=$('submit-status'),success=$('success-panel');
+    let busy=false;
+    const count=()=>{$('counter').textContent=input.value.length.toLocaleString('ko-KR')+' / 2,000';};
+    input.addEventListener('input',count);
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(busy)return;
+      const question=input.value.trim();
+      if(!question||question.length>max){status(message,'질문을 1~2,000자로 입력해주세요.',true);input.focus();return;}
+      busy=true;button.disabled=true;input.readOnly=true;button.textContent='제출 중…';status(message);
+      try{
+        await api('/rest/v1/'+TABLE,{method:'POST',body:{question},prefer:'return=minimal'});
+        input.value='';count();form.hidden=true;success.hidden=false;$('success-title').focus();
+      }catch(err){
+        status(message,err.name==='AbortError'?'응답을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.':'질문을 접수하지 못했습니다. 잠시 후 다시 시도해주세요.',true);
+      }finally{busy=false;button.disabled=false;input.readOnly=false;button.textContent='질문 제출하기';}
+    });
+    $('another-question').addEventListener('click',()=>{success.hidden=true;form.hidden=false;status(message);input.focus();});
+    count();
+  }
+  function initAdmin(){
+    const form=$('login-form'),loginPanel=$('login-panel'),adminPanel=$('admin-panel'),email=$('email'),password=$('password'),loginButton=$('login-button'),message=$('admin-status'),list=$('question-list'),pagination=$('pagination'),prev=$('prev'),next=$('next'),refresh=$('refresh'),logoutButton=$('logout');
+    const pageSize=25;
+    let token=null,epoch=0,page=0,loading=false,signingIn=false;
+    const isAdmin=access=>api('/rest/v1/rpc/shindo_qna_is_admin_v1',{method:'POST',body:{},token:access});
+    function reset(messageText='',error=false){
+      epoch++;token=null;page=0;loading=false;signingIn=false;
+      loginPanel.hidden=false;adminPanel.hidden=true;list.replaceChildren();pagination.hidden=true;password.value='';loginButton.disabled=false;
+      status(message,messageText,error);
+    }
+    function expire(){reset('로그인 세션 또는 관리자 권한을 확인할 수 없습니다. 다시 로그인해주세요.',true);}
+    async function load(target=page){
+      if(!token||loading)return;
+      const access=token,version=epoch;
+      loading=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;pagination.hidden=true;list.replaceChildren();
+      status(message,'질문을 불러오는 중…');
+      try{
+        if(await isAdmin(access)!==true){if(version===epoch)expire();return;}
+        const query=new URLSearchParams({select:'id,created_at,question',order:'created_at.desc,id.desc',limit:String(pageSize+1),offset:String(target*pageSize)});
+        const result=await api('/rest/v1/'+TABLE+'?'+query,{token:access});
+        if(version!==epoch)return;
+        if(!Array.isArray(result))throw new Error('Invalid response');
+        const rows=result.slice(0,pageSize);
+        page=target;
+        status(message,rows.length?(page*pageSize+1)+'~'+(page*pageSize+rows.length)+'번째 질문':'');
+        if(!rows.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=page?'이 페이지에 질문이 없습니다.':'아직 접수된 질문이 없습니다.';list.append(empty);}
+        for(const row of rows){
+          const card=document.createElement('article');card.className='q-card';
+          const time=document.createElement('p');time.className='q-meta';
+          const date=new Date(row.created_at);
+          time.textContent=Number.isFinite(date.getTime())?date.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'접수 시각 미확인';
+          const text=document.createElement('p');text.className='q-text';text.textContent=String(row.question??'');
+          card.append(time,text);list.append(card);
+        }
+        $('page-number').textContent=(page+1)+' 페이지';
+        prev.disabled=page===0;next.disabled=result.length<=pageSize;pagination.hidden=page===0&&result.length<=pageSize;
+      }catch(err){
+        if(version!==epoch)return;
+        if(err.status===401||err.status===403){expire();return;}
+        status(message,'질문을 불러오지 못했습니다. 연결 및 SQL 설정을 확인해주세요.',true);
+      }finally{if(version===epoch){loading=false;refresh.disabled=false;}}
+    }
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(signingIn)return;
+      signingIn=true;loginButton.disabled=true;status(message,'로그인 중…');
+      const version=++epoch;
+      let access;
+      try{
+        const result=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:password.value}});
+        access=result?.access_token;
+        password.value='';
+        if(!access||await isAdmin(access)!==true)throw new Error('Not authorized');
+        if(version!==epoch)return;
+        token=access;loginPanel.hidden=true;adminPanel.hidden=false;
+        await load(0);
+      }catch(err){
+        if(version!==epoch)return;
+        if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});
+        reset('로그인 또는 관리자 권한 확인에 실패했습니다.',true);
+      }finally{if(version===epoch){signingIn=false;loginButton.disabled=false;password.value='';}}
+    });
+    refresh.addEventListener('click',()=>load(0));
+    prev.addEventListener('click',()=>{if(page>0)load(page-1);});
+    next.addEventListener('click',()=>load(page+1));
+    logoutButton.addEventListener('click',()=>{
+      const access=token;
+      reset('로그아웃되었습니다.');
+      if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});
+      email.focus();
+    });
+    window.addEventListener('pagehide',()=>reset());
+  }
+  if(document.body.dataset.page==='admin')initAdmin();
+  else if(document.body.dataset.page==='question')initQuestion();
+})();
