@@ -1,6 +1,17 @@
 /* SHINDO Q&A v1 — public submission, allowlisted administrator read only. */
 (()=>{
   'use strict';
+  // Drop only the ChatGPT referral marker; preserve other parameters and hashes.
+  try{
+    if(location.search){
+      const segments=location.search.slice(1).split('&');
+      const kept=segments.filter(part=>new URLSearchParams(part).get('utm_source')!=='chatgpt.com');
+      if(kept.length!==segments.length){
+        const query=kept.filter(Boolean).join('&');
+        history.replaceState(history.state,'',location.pathname+(query?'?'+query:'')+location.hash);
+      }
+    }
+  }catch(_){/* URL cleanup must never block question submission or login. */}
   const BASE='https://buygequemzjfqwstkjox.supabase.co';
   const KEY='sb_publishable_-IAzA4aP5p0dBBotjw3Dfw_uCdgp4I7';
   const TABLE='shindo_qna_questions_v1';
