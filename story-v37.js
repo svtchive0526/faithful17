@@ -4171,7 +4171,7 @@ function v292ContinueAfterMorning(){
     if(v298ShouldOfferJilsi(day)){v299StartChanSequence(day);return true;}
     v291EnterDay3Afternoon();return true;
   }
-  // V848: after the alternate morning activity, join the original Sunjik lie route.
+  // V852: after the alternate morning activity, go directly to the Day 8 Sunjik title.
   if(day===7){v848ContinueDay7Morning();return true;}
   if(day===12){v584Exit();return true;}
   if(day===9){if(v298ShouldOfferJilsi(9))v299StartChanSequence(9);else v522StartConfession();return true;}
@@ -8272,7 +8272,7 @@ function v631RenderCore(){
  if(v4973Restoring)return;
  // V840: recover a legacy save that incorrectly entered a living-Chan branch.
  const v840Row=scenes[index];
- // V848: saves in the retired pre-Eunjae bridge now enter the same lie route.
+ // V852: legacy saves in the retired pre-Eunjae bridge use the same Day 8 transition.
  if(v840Row?.v509Missed){v848ContinueDay7Morning();return;}
  if((v840Row?.v299Chan||v840Row?.v298Jilsi)&&v554Dead('찬')){
   const day=Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||Number(localStorage.getItem('shindo_current_story_day_v109'))||3;
@@ -13911,11 +13911,11 @@ function v486ShowTrio(shadow){
  v486TrioLayer.hidden=false;v486TrioLayer.classList.toggle('is-silhouette',shadow);v500LayoutTrio();
 }
 function v486HideTrio(){if(v486TrioLayer)v486TrioLayer.hidden=true;}
-// V848: both completion paths for Day 7's other morning locations converge
-// on the existing lie dialogue; do not fabricate a user choice or revive Seokmin.
+// V852: missing Day 7 prayer hall goes straight to the existing Day 8 Sunjik title.
+// Keep the police-contact/living Seokmin guard and the actual prayer choice intact.
 function v848ContinueDay7Morning(){
  localStorage.removeItem('shindo_v509_missed_prayer');
- if(v441PoliceContact()&&!v514Unavailable('석민')){v471Move(V486_LIE_START);return;}
+ if(v441PoliceContact()&&!v514Unavailable('석민')){v471FadeJump(V486_DAY8_TITLE,880);return;}
  if(v298ShouldOfferJilsi(7)){v299StartChanSequence(7);return;}
  v471Move(V510_AT(28));
 }
