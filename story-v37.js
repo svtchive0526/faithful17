@@ -5158,6 +5158,12 @@ function primeBackdrop(file){
  });
  v679BackdropCache.set(file,entry);return entry.promise;
 }
+// V859: retry a failed foreground background request once; never render/advance the scene again.
+async function v859PrimeBackdrop(file,token){
+ if(await primeBackdrop(file))return true;
+ if(token!==backdropChangeToken)return false;
+ return primeBackdrop(file);
+}
 function applySceneBackdrop(sceneIndex,scene){
  const file=getSceneBackdrop(sceneIndex+1,scene);
  const key=file||'__none';
@@ -5178,17 +5184,17 @@ function applySceneBackdrop(sceneIndex,scene){
  }
  if(!storyBackdrop.dataset.backdropReady){
   storyBackdrop.style.opacity='0';
-  primeBackdrop(file).then(ok=>{if(token!==backdropChangeToken)return;if(!ok){currentSceneBackdropKey='';return;}storyBackdrop.dataset.backdropReady='1';setSceneBackdropImage(file);reveal();});
+  v859PrimeBackdrop(file,token).then(ok=>{if(token!==backdropChangeToken)return;if(!ok){currentSceneBackdropKey='';return;}storyBackdrop.dataset.backdropReady='1';setSceneBackdropImage(file);reveal();});
   return;
  }
  // Preserve the intentional square blackout.
  if(file==='bg-central-square.jpg'&&scene?.square){
   storyBackdrop.style.opacity='0';
-  primeBackdrop(file).then(ok=>{if(token!==backdropChangeToken)return;if(!ok){currentSceneBackdropKey='';reveal();return;}setSceneBackdropImage(file);reveal();});
+  v859PrimeBackdrop(file,token).then(ok=>{if(token!==backdropChangeToken)return;if(!ok){currentSceneBackdropKey='';reveal();return;}setSceneBackdropImage(file);reveal();});
   return;
  }
  // Keep the old photograph visible during network/decode; then perform the original fade.
- primeBackdrop(file).then(ok=>{
+ v859PrimeBackdrop(file,token).then(ok=>{
   if(token!==backdropChangeToken)return;
   if(!ok){currentSceneBackdropKey='';reveal();return;}
   storyBackdrop.style.opacity='0';
@@ -6068,7 +6074,10 @@ function assignOfficialPortrait(img,key){
  img.dataset.officialPendingKey=relative;
  img.dataset.officialPendingRequest=request;
  // Keep the previous picture visible until the replacement has decoded.
- preloadOfficialPortrait(key).then(async path=>{
+ preloadOfficialPortrait(key).catch(error=>{
+  if(img.dataset.officialRequest!==request||img.dataset.officialShouldShow==='0')throw error;
+  return preloadOfficialPortrait(key);
+ }).then(async path=>{
   if(img.dataset.officialRequest!==request || img.dataset.officialShouldShow==='0')return;
   if(img===portrait){
    const metrics=await v359GetSoloMetrics(relative,path);
@@ -8262,6 +8271,8 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ // V859: repeated render requests cannot restart an already mounted Sunjik/Mollak timeline.
+ if(overlay.querySelector('.shindo-ending-v486[data-v859-scene="'+index+'"]'))return;
  // V819: stop before any post-choice dialogue, art, endings or scene side effects.
  if(window.SHINDO_previewV819?.gate(v544LogicalIndex(index))){locked=true;v631StopSkip();return;}
  if(v814KeepEvidencePopup())return;
@@ -11519,6 +11530,7 @@ function v526LibraryGlitch(){
  },560);
 }
 function next(userAdvance=false){
+ if(overlay.querySelector('.shindo-ending-v486[data-v859-scene="'+index+'"]'))return;
  if(window.SHINDO_previewV819?.blocked())return;
  if(v814KeepEvidencePopup())return;
  if(scenes[index]?.v797Haego&&['v797-haego-art','v797-haego-end'].includes(scenes[index].kind))return;
@@ -13339,7 +13351,7 @@ try{localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('s
 try{
  if(localStorage.getItem('shindo_scene_index_migrated_v176')!=='1'){
   const old=Number(localStorage.getItem(KEY));
-  if(Number.isInteger(old)&&old>=EVENING_DAY2_START+4){
+  if(localStorage.getItem('__shindo_reset_epoch')!=='2026-12-25-release-v820-1'&&Number.isInteger(old)&&old>=EVENING_DAY2_START+4){
    localStorage.setItem(KEY,String(old+2));
   }
   localStorage.setItem('shindo_scene_index_migrated_v176','1');
@@ -13986,6 +13998,8 @@ function v486ArtHold(){
  timer=setTimeout(()=>{if(scenes[index]?.kind!=='v486-seokmin-art-hold')return;locked=false;index++;save();render();},3500);
 }
 function v486ShowSunjikEnding(v503Fall=false){
+ if(overlay.querySelector('.shindo-ending-v486[data-v859-scene="'+index+'"]'))return;
+ const endingScene=index;
  stopVnTyping(false);stopEveningTick();v454StopTimer?.(true);
  stopGongyangBell();stopLeaderShout();stopGongyangApplause();stopConfessionTick();stopEndingBell();stopSanctuaryTick();
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
@@ -13993,10 +14007,10 @@ function v486ShowSunjikEnding(v503Fall=false){
  const menu=overlay.querySelector('.shindo-choices');if(menu)menu.style.display='none';
  overlay.classList.add('confession-blackout');
  const end=document.createElement('div');end.className='shindo-ending shindo-ending-doksil shindo-ending-v486';v739MarkEnding(end,v503Fall?'mollak':'sunjik');
- end.dataset.v727BranchRetry='1';
+ end.dataset.v727BranchRetry='1';end.dataset.v859Scene=String(endingScene);
  end.innerHTML='<div class="shindo-ending-stage"><div class="shindo-ending-copy"><h1>'+ (v503Fall?'몰락':'순직') +'</h1><p>'+ (v503Fall?'아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.':'정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.') +'</p></div></div>';
  v796InstallEndingTitle(end);overlay.appendChild(end);
- const later=(cb,ms)=>endingTimers.push(setTimeout(cb,ms));
+ const later=(cb,ms)=>endingTimers.push(setTimeout(()=>{if(end.isConnected&&index===endingScene)cb()},ms));
  const copy=end.querySelector('.shindo-ending-copy');
  requestAnimationFrame(()=>requestAnimationFrame(()=>copy?.classList.add('is-visible')));
  later(()=>{end.innerHTML='<div class="shindo-ending-logo">신도</div>'},3000);
@@ -23635,6 +23649,13 @@ v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)warmUpcomingPortraits(index);});
+// V859: validate resume indices and find the newest usable archive without altering it.
+window.SHINDO_hasStorySceneV859=at=>Number.isSafeInteger(at)&&at>=0&&!!scenes[at];
+window.SHINDO_v859RecoveryRecord=async()=>{
+ const records=await window.SHINDO_saveArchiveV497.list();
+ for(const record of records){try{v4973Validate(record);return {id:record.id,day:record.day,place:record.place};}catch(_){}}
+ return null;
+};
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
 window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v585ExitTest();return v613OriginalFullReset?.apply(this,args);};
 })();

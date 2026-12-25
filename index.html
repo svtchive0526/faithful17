@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><script src="faithful17-storage-v816.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no,email=no,address=no"><link rel="preload" as="image" href="shindo-lock-wallpaper-v815.jpg"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script>(()=>{try{const u=new URL(location.href);const values=u.searchParams.getAll('utm_source');if(!values.includes('chatgpt.com'))return;u.searchParams.delete('utm_source');for(const value of values)if(value!=='chatgpt.com')u.searchParams.append('utm_source',value);history.replaceState(history.state,'',u.href)}catch(_){}})();</script><script>window.SHINDO_SAFE_ENTRY=new URLSearchParams(location.search).get("shindo_safe")==="1";</script><script src="audio-guard-v728.js?v=840"></script><script src="shindo-reset-v498.js?v=832"></script>
+<!doctype html><html lang="ko"><head><script src="faithful17-storage-v816.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="format-detection" content="telephone=no,email=no,address=no"><link rel="preload" as="image" href="shindo-lock-wallpaper-v815.jpg"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><script>(()=>{try{const u=new URL(location.href);const values=u.searchParams.getAll('utm_source');if(!values.includes('chatgpt.com'))return;u.searchParams.delete('utm_source');for(const value of values)if(value!=='chatgpt.com')u.searchParams.append('utm_source',value);history.replaceState(history.state,'',u.href)}catch(_){}})();</script><script>window.SHINDO_SAFE_ENTRY=new URLSearchParams(location.search).get("shindo_safe")==="1";</script><script src="audio-guard-v728.js?v=840"></script><script src="shindo-reset-v498.js?v=859"></script>
 <script>
 /* V819 — pre-release gate. Storage is scoped by the V816 release bootstrap. */
 (()=>{'use strict';
@@ -1306,6 +1306,7 @@ function showNewMailNotification(silent=false){
  if(!silent){primeLockAudio();lockNotificationChime();}
 }
 function showLockScreen(resuming=false){
+ if(document.documentElement.classList.contains('shindo-story-resuming')||document.querySelector('#shindo-vn.active'))return;
  if(lockScreen.classList.contains('lock-visible'))return;
  addKamilleLockNotice();rememberLockReached();
  lockScreen.style.display='';
@@ -1978,7 +1979,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('sf-open'))close()});
 window.SHINDO_openFeedback=open;
 })();
-</script><script src="bug-report-v827.js?v=843"></script><script src="browser-v20.js?v=815"></script><script src="mail-minigame-v672.js?v=745"></script><script src="analytics-v824.js"></script>
+</script><script src="bug-report-v827.js?v=859"></script><script src="browser-v20.js?v=815"></script><script src="mail-minigame-v672.js?v=745"></script><script src="analytics-v824.js"></script>
 <script src="ending-stats-v823.js?v=824"></script>
 <style id="ending-logo-v826-style">
 #shindo-vn .v826-ending-logo-art{display:block;width:clamp(200px,36vw,520px);max-width:82vw;height:auto;margin:0 auto}
@@ -1998,7 +1999,7 @@ window.SHINDO_openFeedback=open;
  replaceLogo();
 })();
 </script><script src="save-tutorial-v832.js?v=832"></script>
-<script src="story-v37.js?v=857"></script><script src="inventory-v109.js?v=815"></script><script>
+<script src="story-v37.js?v=859"></script><script src="inventory-v109.js?v=815"></script><script>
 (()=>{
  const popup=document.createElement('div');popup.id='v749-sleep-popup';popup.setAttribute('role','dialog');popup.setAttribute('aria-modal','true');popup.setAttribute('aria-labelledby','v749-sleep-copy');
  popup.innerHTML='<div class="v737-mail-popup"><p id="v749-sleep-copy">소집까지 얼마 남지 않았다.<br>이만 잘 시간이다.</p><button type="button">잠드시겠습니까?</button></div>';
@@ -2014,7 +2015,7 @@ window.SHINDO_openFeedback=open;
  }
  function sync(){const b=document.getElementById('shindo-sleep-button');if(b){if(b.tabIndex!==-1)b.tabIndex=-1;if(b.getAttribute('aria-hidden')!=='true')b.setAttribute('aria-hidden','true');}const show=!!eligible()&&Date.now()>=deadline;const was=popup.classList.contains('show');if(show!==was)popup.classList.toggle('show',show);if(show&&!was)action.focus({preventScroll:true});}
  window.SHINDO_v749SleepDelay=()=>{if(deadline&&Date.now()<deadline)return;deadline=Date.now()+5000;clearTimeout(timer);sync();timer=setTimeout(sync,5000);};
- action.addEventListener('click',()=>{if(!eligible()||Date.now()<deadline)return;popup.classList.remove('show');document.getElementById('shindo-sleep-button')?.click();sync();});
+ action.addEventListener('click',event=>{if(!event.isTrusted||!eligible()||Date.now()<deadline)return;popup.classList.remove('show');window.SHINDO_confirmSleepV859?.();sync();});
  document.addEventListener('visibilitychange',sync);window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);
  new MutationObserver(()=>{
   // The active story's internal mutations cannot change mail eligibility.
@@ -2024,4 +2025,4 @@ window.SHINDO_openFeedback=open;
  }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style']});
  sync();
 })();
-</script><script src="sleep-gate-v48.js?v=617"></script><script src="mail-login-persist-v268.js?v=619"></script><script>(()=>{const n=document.querySelector('#v616-memo'),g=document.querySelector('#v616-memo-grip'),p=document.querySelector('#v616-memo-paper'),r=document.querySelector('#v616-memo-restore');let drag=null;function clamp(){const pad=8;let x=Math.max(pad,Math.min(n.offsetLeft,innerWidth-n.offsetWidth-pad)),y=Math.max(pad,Math.min(n.offsetTop,innerHeight-n.offsetHeight-pad));n.style.left=x+'px';n.style.top=y+'px';n.style.right='auto'}p.onclick=()=>{let v=n.classList.toggle('open');p.setAttribute('aria-expanded',v);document.querySelector('#v616-memo-arrow').textContent=v?'⌃':'⌄';};n.addEventListener('transitionend',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});g.onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;clamp();drag={x:e.clientX,y:e.clientY,l:n.offsetLeft,t:n.offsetTop};g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'};g.onpointermove=e=>{if(!drag)return;n.style.left=drag.l+e.clientX-drag.x+'px';n.style.top=drag.t+e.clientY-drag.y+'px';clamp()};g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>{drag=null;g.style.cursor='grab'};document.querySelector('#v616-memo-close').onclick=()=>{n.hidden=true;r.hidden=false};r.onclick=()=>{n.hidden=false;r.hidden=true;clamp()};addEventListener('resize',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});})();</script></body></html>
+</script><script src="sleep-gate-v48.js?v=859"></script><script src="mail-login-persist-v268.js?v=859"></script><script>(()=>{const n=document.querySelector('#v616-memo'),g=document.querySelector('#v616-memo-grip'),p=document.querySelector('#v616-memo-paper'),r=document.querySelector('#v616-memo-restore');let drag=null;function clamp(){const pad=8;let x=Math.max(pad,Math.min(n.offsetLeft,innerWidth-n.offsetWidth-pad)),y=Math.max(pad,Math.min(n.offsetTop,innerHeight-n.offsetHeight-pad));n.style.left=x+'px';n.style.top=y+'px';n.style.right='auto'}p.onclick=()=>{let v=n.classList.toggle('open');p.setAttribute('aria-expanded',v);document.querySelector('#v616-memo-arrow').textContent=v?'⌃':'⌄';};n.addEventListener('transitionend',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});g.onpointerdown=e=>{if(e.target.closest('button')||e.button!==0)return;clamp();drag={x:e.clientX,y:e.clientY,l:n.offsetLeft,t:n.offsetTop};g.setPointerCapture(e.pointerId);g.style.cursor='grabbing'};g.onpointermove=e=>{if(!drag)return;n.style.left=drag.l+e.clientX-drag.x+'px';n.style.top=drag.t+e.clientY-drag.y+'px';clamp()};g.onpointerup=g.onpointercancel=g.onlostpointercapture=()=>{drag=null;g.style.cursor='grab'};document.querySelector('#v616-memo-close').onclick=()=>{n.hidden=true;r.hidden=false};r.onclick=()=>{n.hidden=false;r.hidden=true;clamp()};addEventListener('resize',()=>{if(!n.hidden&&n.offsetWidth&&(n.style.left||n.offsetTop+n.offsetHeight>innerHeight-8||n.offsetLeft<8))clamp()});})();</script></body></html>

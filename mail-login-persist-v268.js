@@ -13,6 +13,9 @@
   function restoreRememberedMail() {
     if (!isRemembered()) return;
     if (document.querySelector('#shindo-vn.active') || document.documentElement.classList.contains('shindo-story-resuming')) return;
+    const pin=$('svter-lock');
+    // Never dismiss an actively opened PIN form through a delayed resume callback.
+    if(pin?.classList.contains('lock-visible')&&pin.classList.contains('pin-open'))return;
     const login = $('login-page');
     const mail = $('mail-page');
     if (!login || !mail) return;

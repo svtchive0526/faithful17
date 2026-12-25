@@ -20,7 +20,19 @@
   }catch(_){}
  }
  const nonce=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
- const needsReset=()=>!!localStorage.getItem(PENDING)||!!(FORCE_EPOCH&&localStorage.getItem(EPOCH)!==FORCE_EPOCH);
+ // V859: a missing epoch alone is not evidence of a pre-release save.
+ // Never delete the archive just because the browser lost a metadata key.
+ const needsReset=()=>{
+  if(localStorage.getItem(PENDING))return true;
+  const epoch=localStorage.getItem(EPOCH);
+  if(epoch===FORCE_EPOCH)return false;
+  if(FORCE_EPOCH===RELEASE_EPOCH&&epoch===null){
+   if(localStorage.getItem('shindo_preview_reached_v819')==='1')return true;
+   localStorage.setItem(EPOCH,FORCE_EPOCH);
+   return false;
+  }
+  return !!(FORCE_EPOCH&&epoch!==FORCE_EPOCH);
+ };
  const resetURL=title=>{const url=new URL('shindo-reset-v498.html',location.href);if(title)url.searchParams.set('title','1');return url.href;};
  function navigate(title,startup=false){
   if(startup){
@@ -193,5 +205,5 @@
    if(event.key===PENDING&&event.newValue){navigate(true);return;}
    if(event.key===GENERATION&&event.newValue&&event.newValue!==sessionStorage.getItem(SESSION))navigate(true);
   });
- }catch(error){console.error('[SHINDO V498] reset preflight',error);navigate(false,true);}
+ }catch(error){console.error('[SHINDO V859] reset preflight unavailable; preserving storage',error);}
 })();

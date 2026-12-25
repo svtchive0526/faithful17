@@ -23,6 +23,11 @@ function retryNote(){
  const ending=x=>endingNames.has(x?.ending)?x.ending:'미확인';
  const police=x=>['예','아니오','미선택'].includes(x?.police)?x.police:'미확인';
  const parts=[];
+ const progress=readLocal('shindo_story_progress_v37');
+ const state=progress==='complete'?'완료':progress==null?'없음':window.SHINDO_hasStorySceneV859?.(Number(progress))===true?'유효':'미확인';
+ const nav=performance.getEntriesByType?.('navigation')?.[0]?.type;
+ const screenState=document.querySelector('#shindo-v859-recovery')?'저장 확인':document.querySelector('#shindo-vn.active')?'스토리':document.querySelector('#svter-lock.lock-visible')?'잠금화면':'메일/도입';
+ parts.push('진행 기록: '+state+' / 시작 표시: '+(readLocal('shindo_story_started_v37')==='1'?'있음':'없음')+' / 화면: '+screenState+' / 접속: '+(['navigate','reload','back_forward'].includes(nav)?nav:'미확인'));
  if(e&&validDay(e.day))parts.push('최근 엔딩: '+ending(e)+' / '+e.day+'일차 / 경찰 접선: '+police(e));
  if(r&&validDay(r.day)&&validDay(r.toDay))parts.push('최근 복귀: '+ending(r)+' / '+r.day+'일차 → '+r.toDay+'일차 / 복귀 전 경찰 접선: '+police(r));
  return parts.length?'\n\n[자동 진단 정보]\n'+parts.join('\n'):'';
