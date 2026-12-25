@@ -19406,7 +19406,7 @@ function v4972Entries(){return v4972EntryCache??=( [
    [V587_AT(470),'본당 · 탈출 분기점',13],[V594_AT(512),'본당 · 탈출 분기점',13],[V597_AT(598),'본당 외부 · 탈출 분기점',13],
    [V672_MAIL_START,'교주실 · 메일 전송 준비',0],[V685_AT(1039),'교주실 · 메일 전송 준비',0],
    [V672_MAIL_START+1,'교주실 · 메일 전송 시작',0],[V685_AT(1042),'교주실 · 메일 전송 시작',0],
-   [V662_AT(753),'교주실',12],[V663_AT(809),'교주실',12],[V670_AT(857),'교주실',12],
+   [V662_AT(753),'교주실',0],[V663_AT(809),'교주실',0],[V670_AT(857),'교주실',0],
    ...Object.entries(V610_DAWN_START).flatMap(([d,start])=>scenes.slice(start,start+V312_DAY4_JOSHUA_END-V312_DAY4_JOSHUA_START).flatMap((x,i,a)=>i===0||x.backdrop!==a[i-1].backdrop?[[start+i,({'bg-bongbong-room.jpg':'생활관 개인실','bg-living-corridor.jpg':'생활관 복도','bg-village-front.png':'마을길','bg-prayer-hall-exterior.jpg':'기도관 외부','bg-prayer-hall-interior.jpg':'기도관 · 새벽기도'})[x.backdrop]||'새벽기도',Number(d)]]:[])),
    ...[[635,'중앙광장'],[637,'마을길'],[645,'쓰레기장'],[653,'숲 속'],[681,'산 속 도로']].map(([n,p])=>[V600_AT(n),p,13]),
    [V637_AT(823),'생활관 개인실',12],[V637_AT(833),'생활관 개인실',13],[V637_AT(835),'생활관 복도',13],[V637_AT(839),'중앙광장',13],[V637_AT(843),'공양장',13],[V637_AT(847),'예술당',13],[V637_AT(849),'중앙광장',13],
@@ -19659,6 +19659,21 @@ function v843RetryMessage(record,deathDay,records=[]){
 function v4972Cursor(){try{return JSON.parse(sessionStorage.getItem('svter_v4972_cursor')||'null')}catch(_){return null}}
 function v4972SetCursor(value){try{sessionStorage.setItem('svter_v4972_cursor',JSON.stringify(value))}catch(_){} }
 function v4972Day(){return Number(localStorage.getItem('shindo_current_story_day_v109'))||1}
+// V855: police escape dialogue is shared between Days 12 and 13.
+// Resolve the live date from the same flag as the on-screen calendar.
+function v855EscapeDay(scene=scenes[index]){
+ return scene?.v652Seq||scene?.v662Door?v726GameDay(scene):0;
+}
+// Legacy records can have Day 12 metadata but a valid Day 13 snapshot.
+// Correct only the presentation/retry metadata, never rewrite story state,
+// save ids, transcript ids, scene indices or the original IndexedDB record.
+function v855SaveRecord(record){
+ if(record?.type!=='manual'||record.day!==12)return record;
+ const scene=scenes[record.index];
+ if(!(scene?.v652Seq||scene?.v662Door))return record;
+ if(record.state?.shindo_v701_delayed_escape!=='1'||record.replay?.state?.shindo_v701_delayed_escape!=='1')return record;
+ return {...record,day:13};
+}
 function v4972Snapshot(type,place,day,entry,step){
  const state=v4973ReadState(),runtime=v540OpeningRuntime(v4975bCaptureRuntime(),index);
  // Both auto and manual saves need a coherent pre-render replay. A partial
@@ -19674,7 +19689,7 @@ function v4974Write(type,speaker,parts,dayOverride){
   if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!parts.some(p=>p.text))return;
   const cursor=v4972Cursor();
   if(type==='line'&&!v4975dCurrentOccurrence)throw new Error('대화 출력 식별값을 저장할 수 없습니다.');
-  const entry={type,index,day:Number(dayOverride)||cursor?.day||v4972Day(),place:cursor?.place||'장소 미확인',speaker,parts,...(type==='line'?{occurrence:v4975dCurrentOccurrence}:{})};
+  const entry={type,index,day:v855EscapeDay()||Number(dayOverride)||cursor?.day||v4972Day(),place:cursor?.place||'장소 미확인',speaker,parts,...(type==='line'?{occurrence:v4975dCurrentOccurrence}:{})};
   window.SHINDO_saveArchiveV497.appendTranscript(entry).then(added=>{if(added)document.dispatchEvent(new Event('shindo-v4974-transcript-change'))}).catch(error=>{
    console.warn('[SHINDO V497-4] 대화 기록 저장 실패',error);document.dispatchEvent(new Event('shindo-v4974-transcript-error'));
   });
@@ -19749,7 +19764,8 @@ function v4972EntryHook(scene){
   const prior=v4972Cursor();
   const opening=v751DayOpening(index);
   const match=opening?[index,'도입',opening]:scene.v797Entry?[index,scene.v797Entry,scene.storyDay]:scene.v750Entry?[index,scene.v750Entry,scene.storyDay]:v815EntryAt(index);
-  const day=opening|| (match&&scene.v554Seq===566?v649LeaderDay():match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day()));
+  const escapeDay=v855EscapeDay(scene);
+  const day=opening||escapeDay|| (match&&scene.v554Seq===566?v649LeaderDay():match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day()));
   // The fallback branch starts cover direct entry paths; a subactivity in
   // the same room is not a new physical visit. Main-hall rooms are distinct.
   const sameRoom=match?.[3]&&prior?.place===match[1]&&prior?.day===day;
@@ -19765,9 +19781,9 @@ function v4972EntryHook(scene){
    const record=v4972Snapshot('auto',opening?'도입':'승관과의 만남 · 분기점',opening||2,index,1);
    if(branchCheckpoint)record.v843RetryOnly=true;
    window.SHINDO_saveArchiveV497.add(record).then(()=>document.dispatchEvent(new Event('shindo-v4972-save-change'))).catch(v4975cAutoFailure);
-  }else if(prior&&prior.index!==index){
-   const step=Number.isInteger(prior.step)&&prior.step>0?prior.step+1:null;
-   v4972SetCursor({...prior,index,step});
+  }else if(prior&&(prior.index!==index||(escapeDay&&prior.day!==escapeDay))){
+   const step=prior.index===index?prior.step:Number.isInteger(prior.step)&&prior.step>0?prior.step+1:null;
+   v4972SetCursor({...prior,index,step,...(escapeDay?{day:escapeDay}:{})});
   }
  }catch(error){v4975cAutoFailure(error)}
 }
@@ -19790,7 +19806,7 @@ window.SHINDO_v4972ManualSave=async()=>{
  const reason=v4972ManualRestriction(scenes[index]);if(reason)throw new Error(reason);
  if(v4973Restoring||v4973BeforeRender?.index!==index)throw new Error('현재 시점은 저장할 수 없습니다.');
  const cursor=v4972Cursor();
- const record=v4972Snapshot('manual',cursor?.place||'장소 미확인',cursor?.day||v4972Day(),cursor?.entry??null,cursor?.step??null);
+ const record=v4972Snapshot('manual',cursor?.place||'장소 미확인',v855EscapeDay()||cursor?.day||v4972Day(),cursor?.entry??null,cursor?.step??null);
  const result=await window.SHINDO_saveArchiveV497.add(record);
  document.dispatchEvent(new Event('shindo-v4972-save-change'));return result;
 };
@@ -23594,6 +23610,9 @@ function v803AdvanceEmpty(scene){
  return true;
 }
 
+// V855: normalize the day for every reader of the existing archive.
+const v855RawSaveList=window.SHINDO_saveArchiveV497.list;
+window.SHINDO_saveArchiveV497.list=async()=> (await v855RawSaveList()).map(v855SaveRecord);
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
