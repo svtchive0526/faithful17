@@ -40,3 +40,64 @@
 #sh-browserbar #sh-menu .sh-settings-gear svg{display:block;width:100%;height:100%;filter:none!important;box-shadow:none!important}
 #shindo-vn .shindo-choices .v632-escape-timer{color:#C32D2D;font-size:clamp(16px,2.4vw,23px);font-weight:750;text-align:center;font-variant-numeric:tabular-nums;line-height:1.2}
 #shindo-vn.active.v632-escape-timed + #shindo-ingame-settings{display:none!important}
+
+/* V856: read-only collection over the existing settings overlay. */
+#sh-settings-overlay:has(.v856-gallery){background:#000b}
+#sh-settings-overlay .panel[hidden]{display:none!important}
+#sh-settings-overlay .v856-gallery{width:min(700px,calc(100% - 32px));max-width:100%;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);min-height:0;display:flex;flex-direction:column;background:#191919;color:#eee;border:1px solid #444;border-radius:14px;overflow:hidden;box-shadow:0 20px 80px #0008;letter-spacing:-.04em}
+#sh-settings-overlay .v856-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 23px 16px;flex:none}
+#sh-settings-overlay .v856-head h2{font-size:21px;margin:0;line-height:1.3;font-weight:750;text-align:center}
+#sh-settings-overlay .v856-back,#sh-settings-overlay .v856-close{border:0;background:transparent;color:#c4c4c4;white-space:nowrap;font-size:15px;padding:6px 0}
+#sh-settings-overlay .v856-close{font-size:25px;line-height:1;padding:3px 4px}
+#sh-settings-overlay .v856-body{padding:0 23px 18px;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#sh-settings-overlay .v856-progress{display:flex;align-items:center;justify-content:space-between;color:#bdbdbd;font-size:14px;margin:3px 0 9px}
+#sh-settings-overlay .v856-progress strong{font-size:19px;font-weight:750;color:#eee;font-variant-numeric:tabular-nums}
+#sh-settings-overlay .v856-meter{height:4px;background:#343434;border-radius:2px;overflow:hidden;margin-bottom:18px}
+#sh-settings-overlay .v856-meter span{height:100%;display:block;background:#d50000}
+#sh-settings-overlay .v856-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #3d3d3d;padding:3px;gap:3px;border-radius:9px;background:#111;margin-bottom:17px}
+#sh-settings-overlay .v856-tabs button{min-width:0;min-height:40px;padding:8px 4px;border:0;background:transparent;border-radius:6px;color:#999;font:inherit;font-size:14px;font-weight:650}
+#sh-settings-overlay .v856-tabs button[aria-pressed="true"]{background:#383838;color:#f1f1f1}
+#sh-settings-overlay .v856-group{margin:0 0 18px}
+#sh-settings-overlay .v856-group:last-child{margin-bottom:0}
+#sh-settings-overlay .v856-group h3{margin:0 0 11px;color:#d1d1d1;font-size:14px;font-weight:650}
+#sh-settings-overlay .v856-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:8px}
+#sh-settings-overlay .v856-only-open{grid-template-columns:repeat(3,minmax(0,1fr))}
+ /* Keep the whole card at one aspect ratio. The thumbnail grows into ALL remaining height;
+    the title is the bottom grid row, so it cannot leave a strip of unused space. */
+#sh-settings-overlay .v856-card{width:100%;min-width:0;min-height:0;aspect-ratio:4/4.3;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:stretch;justify-items:stretch;padding:0;margin:0;background:#191919;border:1px solid #454545;border-radius:7px;overflow:hidden;color:#d50000;box-shadow:none}
+#sh-settings-overlay .v856-card:focus-visible{outline:2px solid #aaa;outline-offset:-2px}
+#sh-settings-overlay .v856-open:hover{border-color:#888}
+#sh-settings-overlay .v856-thumb{width:100%;height:100%;min-width:0;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;background:#191919;color:#d50000;text-align:center;font-size:clamp(13px,4vw,17px);font-weight:750}
+#sh-settings-overlay .v856-art{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:center;display:block}
+#sh-settings-overlay .v856-art[hidden],#sh-settings-overlay .v856-name[hidden]{display:none!important}
+#sh-settings-overlay .v856-name{width:100%;min-width:0;min-height:30px;display:grid;place-items:center;padding:7px 2px;background:#242424;color:#e75555;font-size:13px;font-weight:700;text-align:center;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#sh-settings-overlay .v856-text-only{grid-template-rows:minmax(0,1fr)}
+#sh-settings-overlay .v856-locked{grid-template-rows:minmax(0,1fr);place-items:center;color:#808080;border-color:#383838}
+#sh-settings-overlay .v856-locked svg{width:23px;height:23px}
+#sh-settings-overlay .v856-empty{padding:25px 8px;text-align:center;color:#aaa;margin:0}
+#sh-settings-overlay .v856-foot{margin-top:auto;border-top:1px solid #383838;padding:16px 23px 20px;flex:none}
+#sh-settings-overlay .v856-dark-button{display:block;width:100%;min-height:44px;padding:11px 15px;background:#292929;border:1px solid #454545;border-radius:6px;color:#eee;font:inherit;font-weight:650;text-align:center}
+#sh-settings-overlay .v856-detail{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:18px;background:#000c;overflow:auto;overscroll-behavior:contain}
+#sh-settings-overlay .v856-detail-sheet{width:min(440px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto;background:#191919;color:#eee;border:1px solid #444;border-radius:11px;padding:24px;text-align:center}
+#sh-settings-overlay .v856-kicker,#sh-settings-overlay .v856-stat-label{font-size:13px;line-height:1.5;color:#aaa}
+#sh-settings-overlay .v856-detail-title{margin:8px 0 0;color:#d50000;font-size:32px;line-height:1.25}
+#sh-settings-overlay .v856-detail-art{display:block;width:100%;max-height:34vh;object-fit:contain;margin:16px auto 0;border-radius:5px}
+#sh-settings-overlay .v856-desc{white-space:pre-line;font-size:15px;line-height:1.65;color:#ddd;margin:24px 0}
+#sh-settings-overlay .v856-stat-label{border-top:1px solid #444;padding-top:16px}
+#sh-settings-overlay .v856-stat{margin:7px 0 20px;font-size:26px;font-weight:750;color:#d50000}
+@media(max-width:530px){
+ #sh-settings-overlay .v856-head{padding:19px 17px 14px}
+ #sh-settings-overlay .v856-body{padding:0 17px 15px}
+ #sh-settings-overlay .v856-foot{padding:14px 17px 17px}
+ #sh-settings-overlay .v856-head h2{font-size:19px}
+ #sh-settings-overlay .v856-only-open{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sh-settings-overlay .v856-cards{gap:6px}
+ #sh-settings-overlay .v856-locked svg{width:20px;height:20px}
+ #sh-settings-overlay .v856-name{font-size:12px;min-height:26px;padding:5px 2px}
+}
+@media(max-height:500px){
+ #sh-settings-overlay .v856-gallery{max-height:calc(100vh - 18px);max-height:calc(100dvh - 18px)}
+ #sh-settings-overlay .v856-head{padding-top:10px;padding-bottom:9px}
+ #sh-settings-overlay .v856-foot{padding-top:9px;padding-bottom:9px}
+ #sh-settings-overlay .v856-detail-sheet{padding:16px}
+}

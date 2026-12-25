@@ -7335,6 +7335,11 @@ function v740EndingArt(id){
  return ({salvation:'story-illustrations/ending-good-limbo-psycho.png?v=605',flight:v641ArtworkPath('ending-joshua-v643'),judgment:'story-illustrations/ending-good-judgment-v854.webp',escape:'story-illustrations/ending-good-judgment.png?v=693',gyeolsok:GYEOLSOK_ENDING_ILLUSTRATION,gyeollyeol:'story-backgrounds/bg-junhui-ending.png',gaekgi:V687_ART,doksil:DOKSIL_ENDING_ILLUSTRATION,tongkwae:TONGKWAE_ENDING_ILLUSTRATION,wiban:V281_WIBAN_FINAL_ART_SRC,hyungje:v641ArtworkPath('ending-hyungje-minghao'),sunjik:v641ArtworkPath('ending-seokmin'),revenge:v641ArtworkPath('ending-seungkwan-v524'),rapture:v641ArtworkPath('ending-hansol-v528'),jilsi:v641ArtworkPath(V298_JILSI_ENDING_ILLUSTRATION),fanatic:'story-illustrations/ending-fanatic-v653.png',mollak:v641ArtworkPath('ending-jeonghan-v504'),shortfall:'story-illustrations/ending-bad-v637.png',haego:V797_HAEGO_ART})[id]||'';
 }
 const V742_ENDING_DESCRIPTIONS={"salvation": "가장 완벽한 해피엔딩이다.", "flight": "가까스로 도주했다. 나도, 조슈아도.", "judgment": "오직 정의를 물 같이,\n공의를 마르지 않는 강 같이 흐르게 할지어다\n-아모스 5:24-", "escape": "살아나왔다, 이걸로 된 걸까?", "gyeolsok": "거짓 낙원이라 한들, 그 품에 안긴 이에게는 진실된 낙원이다.\n그 속에서 행복하기만 하다면.", "dogodai": "내민 손을 제때 잡는 것도 능력이다.", "gyeollyeol": "설득에 실패했다. 눈치 빠른 자에게는 거짓말을 하지 않는 편이 좋다.\n\n들켰다. 다음에는 신중하기를.", "gaekgi": "중요한 순간에 기계치한테 컴퓨터를 맡기다니,\n21세기 희대의 도전이다.", "doksil": "신실한 종교인의 역할은 종교와 체계에 대한 반발을 보이는 존재를 싹부터 없애는 것입니다.", "tongkwae": "사람이 하고 싶은 말은 하고 살아야지!\n물론 그러다 죽을 수도 있긴 하지만.", "wiban": "공포영화에서 살아남는 첫 번째 방법은 하지 말라는 행동은 하지 않는 것이다.", "hyungje": "보고 있어? 내가 네 복수를 했어.\n다시 돌아가자. 그저 어렸던, 즐거웠던 그때로…", "sunjik": "정의로운 경찰은 더 이상 이곳에 없다.\n종교에 투신한 자만이 남을 뿐.", "revenge": "등 뒤로 칼이 날아와 꽂히는 기분을 이제는 안다.\n너도 나도 결국은 변질자가 되었구나.", "rapture": "인생의 마지막 이벤트인데,\n최고 또라이 집단이 되는 것도?", "jilsi": "밑바닥 빠진 독처럼, 채워도 끝이 없는 마음.", "fanatic": "도덕과 판단을 포기했다.\n무감각하다.\n행복하다.", "mollak": "아무리 탄탄한 공조도 신뢰 없이는 모래성일 뿐이다.", "shortfall": "우리의 믿음을 허물기에 당신은 한참 부족합니다.", "gunshot": "잘 도망쳤어야지.", "opan": "탈출로 위치를 헷갈리면 어떡하니 봉봉아…", "haego": "어 엄마 나 잠깐 본가에 좀 머무르려고."};
+// V856: read-only projection for the settings gallery. Locked slots expose no name,
+ // ID, art, description or route hints. The permanent V739 keys remain authoritative.
+function v856EndingCollection(){
+ return V739_COLLECTION.map(items=>items.map(([id,name])=>v739Unlocked(id)?{id,name,art:v740EndingArt(id),description:V742_ENDING_DESCRIPTIONS[id]||''}:null));
+}
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
  const modal=document.createElement('dialog');modal.className='v742-detail';modal.setAttribute('aria-label',title+' 엔딩 상세');
@@ -8267,6 +8272,18 @@ function render(){
  v631RenderedIndex=-1;v731RenderedKnown=false;v731RenderedRound=0;v631RenderDepth++;
  try{return v631RenderCore();}
  finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v776Sync(scenes[index]);v835NightSync(index);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+}
+// V856: a colored phrase can contain the bold term AFTER a non-bold prefix.
+function v856ColorPhrase(target,scene){
+ const phrase=scene.v507ColorPhrase;if(!phrase)return;
+ const raw=target.textContent,at=raw.indexOf(phrase);if(at<0)return;
+ const span=document.createElement('span');span.style.color='#E32C2C';
+ const term=scene.v507BoldPhrase,offset=term?phrase.indexOf(term):-1;
+ if(offset>=0){
+  const b=document.createElement('strong');b.textContent=term;
+  span.append(document.createTextNode(phrase.slice(0,offset)),b,document.createTextNode(phrase.slice(offset+term.length)));
+ }else span.textContent=phrase;
+ target.replaceChildren(document.createTextNode(raw.slice(0,at)),span,document.createTextNode(raw.slice(at+phrase.length)));
 }
 function v631RenderCore(){
  if(v4973Restoring)return;
@@ -9221,7 +9238,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
    }
    content.replaceChildren(root);
   }
- if(scene.v507ColorPhrase){const raw=content.textContent,phrase=scene.v507ColorPhrase,at=raw.indexOf(phrase);if(at>=0){const span=document.createElement('span');span.style.color='#E32C2C';if(scene.v507BoldPhrase){const b=document.createElement('strong');b.textContent=scene.v507BoldPhrase;span.append(b,document.createTextNode(phrase.slice(b.textContent.length)));}else span.textContent=phrase;content.replaceChildren(document.createTextNode(raw.slice(0,at)),span,document.createTextNode(raw.slice(at+phrase.length)));}}
+ v856ColorPhrase(content,scene);
  if(scene.boldScale){const target=scene.boldWord||'';for(const node of content.querySelectorAll('strong')){if(node.textContent===target){node.style.fontSize=Number(scene.boldScale)<1?String(scene.boldScale)+'em':'';node.style.fontWeight='800';}}}
  // V786: eavesdropping never identifies a character; preserve portrait and text styling.
  if(scene.v750Second){
@@ -23613,6 +23630,7 @@ function v803AdvanceEmpty(scene){
 // V855: normalize the day for every reader of the existing archive.
 const v855RawSaveList=window.SHINDO_saveArchiveV497.list;
 window.SHINDO_saveArchiveV497.list=async()=> (await v855RawSaveList()).map(v855SaveRecord);
+window.SHINDO_readEndingCollectionV856=v856EndingCollection;
 v589CompleteTestRestore();
 v585InstallFeedback();
 // V679: no eager full-registry preload at startup. Resume only on visible play.
