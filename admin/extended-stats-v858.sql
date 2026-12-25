@@ -72,8 +72,8 @@ begin
    select o.day,o.scene,o.question,o.answer,o.n exposure
    from offered o left join chosen c using(day,scene,question,answer) where c.n is null
  ),
- time_day as (select (recorded_at at time zone 'Asia/Seoul')::date day,count(*) n from selections group by 1),
- time_hour as (select extract(hour from recorded_at at time zone 'Asia/Seoul')::int hour,count(*) n from selections group by 1),
+ time_day as (select (recorded_at at time zone 'Asia/Seoul')::date AS "day",count(*) n from selections group by 1),
+ time_hour as (select extract(hour from recorded_at at time zone 'Asia/Seoul')::int AS "hour",count(*) n from selections group by 1),
  story_day as (select day,count(*) n from selections group by 1)
  select jsonb_build_object(
    'linked_item_total',(select count(*) from valid),
