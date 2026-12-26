@@ -7379,7 +7379,7 @@ function v866ReplayRanges(id){
  }else if(id==='shortfall')add(V637_START,endAt(V637_START,s=>s.v587Seq===903),'미달 엔딩 원본');
  else if(id==='gunshot'||id==='opan')add(V587_START,endAt(V587_START,s=>s.v587Seq===903),'탈출 실패 엔딩 원본');
  else if(id==='salvation'||id==='flight'){
-  add(V587_START,V600_START,'탈출 원본');
+  const escapeEnd=V600_AT(696);add(V587_START,Number.isInteger(escapeEnd)?escapeEnd+1:V600_START,'탈출 원본');
   addFilter(s=>s.v693Seq!==undefined||s.v694Escape,'에필로그 원본');
  }else if(id==='judgment'||id==='escape'){
   add(V684_START,V684_START+(Array.isArray(V684_ROWS)?V684_ROWS.length:0),'경찰 탈출 원본');
