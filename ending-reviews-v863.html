@@ -5,6 +5,21 @@
 <meta name="theme-color" content="#0d0d0d"><meta name="description" content="신도(神道) 엔딩별 후기">
 <title>신도(神道) · 엔딩별 후기</title>
 <link rel="stylesheet" href="ending-reviews-v863.css?v=867">
+<script>
+(function(){
+  const loc=window.location;
+  const parts=loc.search.slice(1).split('&');
+  const kept=parts.filter(function(part){
+    try{
+      const i=part.indexOf('=');
+      return i<0||decodeURIComponent(part.slice(0,i))!=='utm_source'||decodeURIComponent(part.slice(i+1))!=='chatgpt.com';
+    }catch(e){return true;}
+  });
+  if(kept.length===parts.length)return;
+  const query=kept.join('&');
+  window.history.replaceState(window.history.state,'',loc.pathname+(query?'?'+query:'')+loc.hash);
+})();
+</script>
 </head>
 <body data-page="ending-reviews">
 <main class="shell">
