@@ -7756,7 +7756,7 @@ const v739CollectionStyle=document.createElement('style');
 v739CollectionStyle.textContent=`
 #shindo-vn .v739-ending-card.is-unlocked{cursor:pointer}
 #shindo-vn .v739-ending-card:focus-visible{outline:2px solid #aaa;outline-offset:-3px}
-.v742-replay-button{width:100%;margin-top:4px;padding:12px 14px;border:1px solid #777;border-radius:10px;background:#292929;color:#fff;font:inherit;font-weight:700;cursor:pointer}.v742-replay-button:hover{background:#3a3a3a}#shindo-vn .v742-detail{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid #444;border-radius:10px;background:#191919;color:#eee;padding:24px;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;margin:auto;}
+.v742-replay-button{width:100%;margin-top:4px;margin-bottom:16px;padding:12px 14px;border:1px solid #777;border-radius:10px;background:#292929;color:#fff;font:inherit;font-weight:700;cursor:pointer}.v742-replay-button:hover{background:#3a3a3a}#shindo-vn .v742-detail{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid #444;border-radius:10px;background:#191919;color:#eee;padding:24px;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;margin:auto;}
 #shindo-vn .v742-detail::backdrop{background:rgba(0,0,0,.8)}
 #shindo-vn .v742-kicker,#shindo-vn .v742-stat-label{font-size:13px;line-height:1.5;color:#aaa}
 #shindo-vn .v742-title{font-size:30px;line-height:1.3;color:#D50000;margin:8px 0 0}
@@ -7764,7 +7764,7 @@ v739CollectionStyle.textContent=`
 #shindo-vn .v742-detail .v742-desc{white-space:pre-line;font-size:15px;line-height:1.65;margin:24px 0 24px;color:#ddd}
 #shindo-vn .v742-stat-label{border-top:1px solid #444;padding-top:16px}
 #shindo-vn .v742-stat{font-size:30px;line-height:1.3;font-weight:700;color:#D50000;margin:8px 0 0;font-variant-numeric:tabular-nums}
-#shindo-vn .v742-close{display:block;width:100%;padding:12px;margin-top:20px;background:#292929;color:#eee;border:1px solid #444;border-radius:5px;font:inherit;cursor:pointer}
+#shindo-vn .v742-close{display:block;width:100%;padding:12px;margin-top:0;background:#292929;color:#eee;border:1px solid #444;border-radius:5px;font:inherit;cursor:pointer}
 
 #shindo-vn .v836-unlock-notice{box-sizing:border-box;position:fixed;inset:0;width:min(410px,calc(100% - 32px));max-height:85vh;max-height:85dvh;overflow:auto;margin:auto;padding:24px;border:1px solid #444;border-radius:12px;background:#191919;color:#eee;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;overscroll-behavior:contain}
 #shindo-vn .v836-unlock-notice::backdrop{background:rgba(0,0,0,.82)}
