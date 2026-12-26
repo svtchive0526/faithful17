@@ -7560,14 +7560,19 @@ function v868ReplayClose(){
  window.removeEventListener('pagehide',r.pagehide);
  v868ReplayStopRuntime();
  r.shell?.remove();r.finish?.remove();
- if(r.end){r.end.style.visibility=r.endVisibility;r.end.removeAttribute('aria-hidden');}
+ if(r.end){
+  r.end.style.visibility=r.endVisibility||'';
+  if(r.endAriaHidden===null)r.end.removeAttribute('aria-hidden');else r.end.setAttribute('aria-hidden',r.endAriaHidden);
+ }
  try{r.restoreLocal?.();r.restoreSession?.()}catch(error){console.warn('[SHINDO V868] replay state restore failed',error);}
  const oldClasses=r.overlayClasses;
  v868ActualReplay={restoring:true};
  index=r.index;locked=r.locked;
  if(oldClasses)overlay.className=oldClasses;
  overlay.classList.add('active');
- try{render()}catch(error){console.error('[SHINDO V868] original scene restore failed',error);}
+ // An ending card already owns the final screen; do not render the ending scene
+ // a second time when returning from its replay.
+ if(!r.end){try{render()}catch(error){console.error('[SHINDO V868] original scene restore failed',error);}}
  v868ActualReplay=null;
 }
 function v868ReplayFinish(){
@@ -7620,7 +7625,7 @@ function v868ReplayEnding(id,title,card,end){
  v868ActualReplay=r;
  if(end){
   const modal=end.querySelector('.v742-detail');if(modal?.open)modal.close();
-  r.endVisibility=end.style.visibility;end.style.visibility='hidden';end.setAttribute('aria-hidden','true');
+  r.endVisibility=end.style.visibility;r.endAriaHidden=end.getAttribute('aria-hidden');end.style.visibility='hidden';end.setAttribute('aria-hidden','true');
  }
  v868ReplayStopRuntime();
  overlay.classList.add('active','v868-actual-replay');
