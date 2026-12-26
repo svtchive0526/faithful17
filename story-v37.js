@@ -16914,7 +16914,7 @@ scenes.push(
 {"kind":"dialogue","text":"도어락 키패드랑 똑같이 생겼잖아.","v554Seq":574,"v486Story":true,"storyDay":10,"activityType":"도어락","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v554Source":{"순번":"574","일차":"10일차","오전활동":"도어락","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시 + 모르겠다. 힌트가 필요하다. 선택 시","출력조건":"도어락 2회 오류 시 / 1분 이상 도어락 화면에 머무를 시","캐릭터/그외":"주인공","출력대사":"도어락 키패드랑 똑같이 생겼잖아.","연출":"","일러스트":""},"speaker":"주인공","v612CsvSeq":574},
 {"kind":"narration","text":"숫자마다 아래에 알파벳이 딸려 있다.","v554Seq":575,"v486Story":true,"storyDay":10,"activityType":"도어락","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v554Source":{"순번":"575","일차":"10일차","오전활동":"도어락","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시 + 모르겠다. 힌트가 필요하다. 선택 시","출력조건":"도어락 2회 오류 시 / 1분 이상 도어락 화면에 머무를 시","캐릭터/그외":"상황설명","출력대사":"숫자마다 아래에 알파벳이 딸려 있다.","연출":"","일러스트":""},"v612CsvSeq":575},
 {"kind":"dialogue","text":"쪽지에서 참고하라던 게 이거구나.","v554Seq":576,"v486Story":true,"storyDay":10,"activityType":"도어락","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v554Source":{"순번":"576","일차":"10일차","오전활동":"도어락","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시 + 모르겠다. 힌트가 필요하다. 선택 시","출력조건":"도어락 2회 오류 시 / 1분 이상 도어락 화면에 머무를 시","캐릭터/그외":"주인공","출력대사":"쪽지에서 참고하라던 게 이거구나.","연출":"","일러스트":""},"speaker":"주인공","v612CsvSeq":576},
-{"kind":"dialogue","text":"알파벳을 숫자로 바꿔 누르면 되겠지.","v554Seq":577,"v486Story":true,"storyDay":10,"activityType":"도어락","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v554Source":{"순번":"577","일차":"10일차","오전활동":"도어락","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시 + 모르겠다. 힌트가 필요하다. 선택 시","출력조건":"도어락 2회 오류 시 / 1분 이상 도어락 화면에 머무를 시","캐릭터/그외":"주인공","출력대사":"알파벳을 숫자로 바꿔 누르면 되겠지.","연출":"대화창 이후 다시 도어락 화면으로","일러스트":""},"speaker":"주인공","v612CsvSeq":577},
+{"kind":"dialogue","text":"이니셜을 숫자로 바꾸면 세 자리 비밀번호가 나오겠지.","v554Seq":577,"v486Story":true,"storyDay":10,"activityType":"도어락","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v554Source":{"순번":"577","일차":"10일차","오전활동":"도어락","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시 + 모르겠다. 힌트가 필요하다. 선택 시","출력조건":"도어락 2회 오류 시 / 1분 이상 도어락 화면에 머무를 시","캐릭터/그외":"주인공","출력대사":"이니셜을 숫자로 바꾸면 세 자리 비밀번호가 나오겠지.","연출":"대화창 이후 다시 도어락 화면으로","일러스트":""},"speaker":"주인공","v612CsvSeq":577},
 {"kind":"narration","text":"도어락에서 귀가 찢어질 듯한 경보음이 울렸다.","v554Seq":578,"v486Story":true,"storyDay":10,"activityType":"교주실 문 앞","backdrop":"bg-leader-door.jpg","clearPortrait":true,"v554Source":{"순번":"578","일차":"10일차","오전활동":"교주실 문 앞","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 3회 오류 시 + 준휘 사망판정 아닐 시","캐릭터/그외":"","출력대사":"도어락에서 귀가 찢어질 듯한 경보음이 울렸다.","연출":"lock-beeping 효과음 4번 연속 재생(7.50초대부터 끝까지)(대화창 넘어가도 사운드 유지)","일러스트":""},"v554Sfx":"alarm","v612CsvSeq":578},
 {"kind":"narration","text":"여기저기서 누구야! 하는 고함이 터졌다.","v554Seq":579,"v486Story":true,"storyDay":10,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v554Source":{"순번":"579","일차":"10일차","오전활동":"본당","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 3회 오류 시 + 준휘 사망판정 아닐 시","캐릭터/그외":"상황설명","출력대사":"여기저기서 누구야! 하는 고함이 터졌다.","연출":"누구야! 볼드체 / 본당 내부 배경 전환","일러스트":""},"boldWord":"누구야!","v612CsvSeq":579},
 {"kind":"narration","text":"이쪽을 훑는 손전등 불빛과 어지러운 발소리.","v554Seq":580,"v486Story":true,"storyDay":10,"activityType":"본당","backdrop":"bg-sanctuary-inside.png","clearPortrait":true,"v554Source":{"순번":"580","일차":"10일차","오전활동":"본당","선택지구분":"야간순찰 자원 > 교주실 탐색 선택 시","출력조건":"도어락 3회 오류 시 + 준휘 사망판정 아닐 시","캐릭터/그외":"상황설명","출력대사":"이쪽을 훑는 손전등 불빛과 어지러운 발소리.","연출":"","일러스트":""},"v612CsvSeq":580},
@@ -18755,7 +18755,7 @@ function v585DoorHint(){
  v585RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{
   if(i===0){v585ShowDoor();return;}
   // Reuse the existing keypad hint without entering the Day-10 story.
-  v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v585ShowDoor());
+  v316ShowChoices('…핸드폰 자판. 이니셜 세 글자를 숫자 세 자리로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v585ShowDoor());
  });
 }
 function v725GeneralDoorMessage(event){
@@ -22585,7 +22585,7 @@ function v662Door(){
  const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=881';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);v748DoorHeader(layer,gameDay);
  frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v662State(),gameDay}},'*');});
 }
-function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}
+function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 이니셜 세 글자를 숫자 세 자리로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}
 function v725PoliceDoorMessage(e){
  if(!scenes[index]?.v662Door||!v662Layer||e.source!==v725DoorSource(v662Layer)||e.data?.type!=='shindo-v554-door')return;
  const st=v662State();if(st.opened||st.failures>=3)return;
