@@ -40,9 +40,21 @@ async function api(path,{method='GET',body,token,prefer}={}){
   const raw=await res.text();return raw?JSON.parse(raw):null;
  }finally{clearTimeout(timer)}
 }
-function appendArt(host,entry,mode='card'){
+function revealControl(entry,onReveal){
+ const control=el('span','art-reveal','일러스트 표시(스포일러)');
+ control.setAttribute('role','button');control.tabIndex=0;control.setAttribute('aria-label',entry.name+' 엔딩 일러스트 표시');
+ const reveal=e=>{e.stopPropagation();onReveal()};
+ control.addEventListener('click',reveal);
+ control.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reveal(e)}});
+ return control;
+}
+function appendArt(host,entry,revealed=false,onReveal=()=>{}){
  host.replaceChildren();
- if(!entry.art){host.append(el('div','text-art',entry.name));return}
+ if(!revealed){
+  host.append(el('div','text-art',entry.name));
+  if(entry.art)host.append(revealControl(entry,onReveal));
+  return;
+ }
  const img=document.createElement('img');img.alt=entry.name+' 엔딩 일러스트';img.loading='lazy';img.decoding='async';
  img.onerror=()=>{host.replaceChildren(el('div','text-art',entry.name))};
  img.src=entry.art;host.append(img);
@@ -53,7 +65,7 @@ function initPublic(){
  function renderCards(){
   for(const entry of ENDINGS){
    const card=el('button','ending-card');card.type='button';card.dataset.endingId=entry.id;card.setAttribute('aria-pressed','false');
-   const fig=el('figure');appendArt(fig,entry,'card');card.append(fig,el('strong','',entry.name));
+   const fig=el('figure');appendArt(fig,entry,false,()=>appendArt(fig,entry,true));card.append(fig,el('strong','',entry.name));
    card.addEventListener('click',()=>select(entry.id));grid.append(card);
   }
  }
@@ -71,7 +83,7 @@ function initPublic(){
  function select(id){
   selectedId=id;const entry=byId[id];if(!entry)return;
   grid.querySelectorAll('.ending-card').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.endingId===id)));
-  appendArt(selectedArt,entry,'selected');selectedName.textContent=entry.name;selected.hidden=false;form.hidden=false;formStatus.textContent='';
+  appendArt(selectedArt,entry,false,()=>appendArt(selectedArt,entry,true));selectedName.textContent=entry.name;selected.hidden=false;form.hidden=false;formStatus.textContent='';
   renderPublic();selected.scrollIntoView({behavior:'smooth',block:'start'});
  }
  async function loadPublic(){
