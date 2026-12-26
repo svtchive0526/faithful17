@@ -7368,7 +7368,7 @@ function v866ReplayRanges(id){
  else if(id==='gyeollyeol')add(V205_ESCAPE_START,endAt(V205_ESCAPE_START,s=>s.kind==='v205-bad-ending'),'결렬 엔딩 원본');
  else if(id==='wiban')add(V270_WIBAN_START,V270_WIBAN_START+49,'위반 엔딩 원본');
  else if(id==='sunjik')add(V486_DAY8_DIALOGUE_START,V486_SUNJIK_END+1,'순직 엔딩 원본');
- else if(id==='mollak')add(V503_START,endAt(V503_START,s=>s.v503Seq===172),'몰락 엔딩 원본');
+ else if(id==='mollak'){const before=endAt(V503_START,s=>s.v503Seq===171);add(V503_START,before,'몰락 엔딩 원본');add(V505_FALL_START,V505_FALL_START+5,'몰락 일러스트 연출');const titleAt=V503_AT(172);add(titleAt,titleAt+1,'몰락 엔딩 타이틀');}
  else if(id==='revenge')addFilter(s=>s.v524Seq!==undefined,'복수 엔딩 원본');
  else if(id==='rapture')addFilter(s=>s.v528Seq!==undefined,'휴거 엔딩 원본');
  else if(id==='fanatic')add(V653_START,endAt(V653_START,s=>s.v653Seq===27),'광신도 엔딩 원본');
