@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0d0d0d"><meta name="description" content="신도(神道) 엔딩별 후기">
-<title>신도(神道) · 엔딩별 후기</title>
-<link rel="stylesheet" href="ending-reviews-v863.css?v=867">
+<meta name="theme-color" content="#0d0d0d"><meta name="description" content="신도(神道) 게임 및 엔딩별 후기">
+<title>신도(神道) · 후기</title>
+<link rel="stylesheet" href="ending-reviews-v863.css?v=884">
 <script>
 (function(){
   const loc=window.location;
@@ -23,13 +23,14 @@
 </head>
 <body data-page="ending-reviews">
 <main class="shell">
-<header class="masthead"><a class="wordmark" href="./">신도<span>(神道)</span></a><p>엔딩별 후기</p></header>
-<section class="hero"><h1>엔딩별 후기</h1><p>도달한 엔딩에 대한 감상과 해석을 남겨주세요.</p><div class="notice">닉네임 없이 익명으로 접수됩니다. 작성한 후기는 먼저 관리자에게만 공개되며, 검토 후 전체공개로 전환될 수 있습니다.</div></section>
-<section aria-labelledby="gallery-title"><div class="gallery-title"><div><h2 id="gallery-title">엔딩을 선택해주세요</h2><p>일러스트가 없는 엔딩은 이름 카드로 표시됩니다.</p></div></div><div id="ending-grid" class="ending-grid"></div></section>
+<header class="masthead"><a class="wordmark" href="./">신도<span>(神道)</span></a><p>후기</p></header>
+<section class="hero"><h1>신도 후기</h1><p>게임 전체에 대한 감상과 도달한 엔딩의 후기를 남겨주세요.</p><div class="notice">닉네임 없이 익명으로 접수됩니다. 작성한 후기는 먼저 관리자에게만 공개되며, 검토 후 전체공개로 전환될 수 있습니다.</div></section>
+<nav class="review-types" aria-label="후기 종류"><button id="game-review-tab" class="review-type" type="button" aria-pressed="false">게임 후기</button><button id="ending-review-tab" class="review-type" type="button" aria-pressed="true">엔딩별 후기</button></nav>
+<section id="ending-gallery" aria-labelledby="gallery-title"><div class="gallery-title"><div><h2 id="gallery-title">엔딩을 선택해주세요</h2><p>일러스트가 없는 엔딩은 이름 카드로 표시됩니다.</p></div></div><div id="ending-grid" class="ending-grid"></div></section>
 <div class="review-layout">
-<section id="selected-preview" class="panel selected-preview" hidden aria-labelledby="selected-name"><div id="selected-art" class="selected-art"></div><div id="selected-name" class="selected-name"></div><p class="helper">이 엔딩에 대한 후기를 남겨주세요. 닉네임은 저장하지 않습니다.</p><form id="review-form" class="review-form"><textarea id="review-content" maxlength="2000" placeholder="엔딩을 본 뒤의 감상, 해석, 인상 깊었던 장면을 적어주세요." required></textarea><label><input id="review-spoiler" type="checkbox"> 스포일러가 포함되어 있습니다.</label><button id="submit-review" class="submit" type="submit">후기 접수하기</button><p id="form-status" class="status" role="status" aria-live="polite"></p></form></section>
+<section id="selected-preview" class="panel selected-preview" hidden aria-labelledby="selected-name"><div id="selected-art" class="selected-art"></div><div id="selected-name" class="selected-name"></div><p id="selected-helper" class="helper">이 엔딩에 대한 후기를 남겨주세요. 닉네임은 저장하지 않습니다.</p><form id="review-form" class="review-form"><textarea id="review-content" aria-label="후기 내용" maxlength="2000" placeholder="엔딩을 본 뒤의 감상, 해석, 인상 깊었던 장면을 적어주세요." required></textarea><label><input id="review-spoiler" type="checkbox"> 스포일러가 포함되어 있습니다.</label><button id="submit-review" class="submit" type="submit">후기 접수하기</button><p id="form-status" class="status" role="status" aria-live="polite"></p></form></section>
 <section class="panel public-panel" aria-labelledby="public-review-title"><h2 id="public-review-title">전체공개 후기</h2><p>관리자 검토 후 전체공개된 후기만 표시됩니다.</p><div id="public-review-list" class="review-list" aria-live="polite"><p class="empty">불러오는 중...</p></div></section>
 </div>
 </main>
-<script src="ending-reviews-v863.js?v=867"></script>
+<script src="ending-reviews-v863.js?v=884"></script>
 </body></html>
