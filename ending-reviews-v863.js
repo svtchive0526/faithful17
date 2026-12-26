@@ -104,7 +104,7 @@ function initPublic(){
    if(game){selectedArt.replaceChildren();selectedArt.hidden=true;selectedName.textContent='신도(神道) 게임 후기';}
    else{selectedArt.hidden=false;appendArt(selectedArt,entry,false,()=>appendArt(selectedArt,entry,true));selectedName.textContent=entry.name;}
    if(selectedHelper)selectedHelper.textContent=game?'신도 전체에 대한 후기를 남겨주세요. 닉네임은 저장하지 않습니다.':'이 엔딩에 대한 후기를 남겨주세요. 닉네임은 저장하지 않습니다.';
-   content.placeholder=game?'신도 전체를 플레이하며 느낀 점, 스토리·연출·캐릭터에 대한 감상이나 개선 의견을 자유롭게 적어주세요.':'엔딩을 본 뒤의 감상, 해석, 인상 깊었던 장면을 적어주세요.';
+   content.placeholder=game?'신도 전체를 플레이하며 느낀 점, 스토리·연출·캐릭터에 대한 감상을 자유롭게 적어주세요.':'엔딩을 본 뒤의 감상, 해석, 인상 깊었던 장면을 적어주세요.';
    const draft=drafts.get(id);content.value=draft?.text||'';spoiler.checked=!!draft?.spoiler;
    form.hidden=false;formStatus.textContent='';formStatus.className='status';
   }
