@@ -7470,7 +7470,7 @@ function v866ReplayEnding(id,title,card,end){
  const actions=document.createElement('div');actions.className='v866-replay-actions';
  const close=document.createElement('button');close.type='button';close.textContent='닫기';
  const next=document.createElement('button');next.type='button';next.className='v866-replay-next';next.textContent='다음';
- actions.append(close);copy.append(speaker,text,meta);stage.append(bg,shade,art,portrait,copy,actions,next);layer.append(stage);document.body.append(layer);
+ actions.append(close);copy.append(speaker,text,meta);stage.append(bg,shade,art,portrait,copy,actions,next);layer.append(stage);(end?.querySelector('.v742-detail')||document.body).append(layer);
  let at=-1,finished=false;
  const cleanup=()=>{layer.remove();document.removeEventListener('keydown',onKey);if(card?.isConnected)card.focus({preventScroll:true});};
  const finish=()=>{
