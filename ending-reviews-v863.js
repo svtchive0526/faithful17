@@ -32,8 +32,8 @@ const byId=Object.assign(Object.create(null),Object.fromEntries([GAME,...ENDINGS
 const $=id=>document.getElementById(id);
 function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function formatDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?date.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'시각 미확인'}
-async function api(path,{method='GET',body,token,prefer}={}){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+async function api(path,{method='GET',body,token,prefer,timeout=20000}={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeout);
  try{
   const headers={apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})};
   const res=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
@@ -143,7 +143,8 @@ function initAdmin(){
  const loginForm=$('login-form'),loginPanel=$('login-panel'),adminPanel=$('admin-panel'),email=$('email'),password=$('password'),loginButton=$('login-button'),status=$('admin-status'),list=$('review-list'),refresh=$('refresh'),logout=$('logout'),statusFilter=$('status-filter'),endingFilter=$('ending-filter'),prev=$('prev'),next=$('next'),pageNumber=$('page-number');
  let token=null,epoch=0,page=0,busy=false,pendingPage=null;const size=25;
  function setStatus(text,error=false){status.textContent=text;status.className='status'+(error?' error':'');status.hidden=!text}
- async function isAdmin(access){return api('/rest/v1/rpc/shindo_ending_reviews_is_admin_v863',{method:'POST',body:{},token:access})}
+ async function readRetry(path,options){try{return await api(path,{...options,timeout:60000})}catch(err){if(err.name!=='AbortError'&&!(err instanceof TypeError)&&![502,503,504].includes(err.status))throw err;return api(path,{...options,timeout:60000})}}
+ async function isAdmin(access){return readRetry('/rest/v1/rpc/shindo_ending_reviews_is_admin_v863',{method:'POST',body:{},token:access})}
  function reset(message='',error=false){epoch++;token=null;page=0;busy=false;pendingPage=null;loginPanel.hidden=false;adminPanel.hidden=true;list.replaceChildren();setStatus(message,error);password.value='';loginButton.disabled=false}
  function render(rows){
   list.replaceChildren();if(!rows.length){list.append(el('p','empty',page?'이 페이지에 후기가 없습니다.':'아직 접수된 후기가 없습니다.'));return}
@@ -156,19 +157,19 @@ function initAdmin(){
    label.append(select);actions.append(label,save,note);card.append(actions);list.append(card);
   }
  }
- async function load(target=page){
+ async function load(target=page,verified=false){
   if(!token)return;if(busy){pendingPage=target;return}const access=token,version=epoch;busy=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;list.replaceChildren();setStatus('후기를 불러오는 중…');
   try{
-   if(await isAdmin(access)!==true){reset('관리자 권한을 확인할 수 없습니다.',true);return}
+   if(!verified&&await isAdmin(access)!==true){reset('관리자 권한을 확인할 수 없습니다.',true);return}
    const params={select:'id,created_at,ending_id,content,spoiler,status,reviewed_at',order:'created_at.desc,id.desc',limit:String(size+1),offset:String(target*size)};
    if(statusFilter.value)params.status='eq.'+statusFilter.value;if(endingFilter.value)params.ending_id=endingFilter.value==='__endings'?'neq.'+GAME.id:'eq.'+endingFilter.value;
-   const q=new URLSearchParams(params),rows=await api('/rest/v1/'+TABLE+'?'+q,{token:access});if(version!==epoch)return;
+   const q=new URLSearchParams(params),rows=await readRetry('/rest/v1/'+TABLE+'?'+q,{token:access});if(version!==epoch)return;
    if(!Array.isArray(rows))throw Error('Invalid response');const shown=rows.slice(0,size);page=target;render(shown);setStatus(shown.length?(page*size+1)+'~'+(page*size+shown.length)+'번째 후기':'');
    pageNumber.textContent=(page+1)+' 페이지';prev.disabled=page===0;next.disabled=rows.length<=size;
-  }catch(err){if(version!==epoch)return;if(err.status===401||err.status===403){reset('로그인 세션 또는 관리자 권한이 만료됐습니다.',true);return}setStatus('후기를 불러오지 못했습니다. SQL 설정과 연결을 확인해주세요.',true)}
+  }catch(err){if(version!==epoch)return;if(err.status===401||err.status===403){reset('로그인 세션 또는 관리자 권한이 만료됐습니다.',true);return}setStatus(err.name==='AbortError'?'서버 응답 시간이 초과되었습니다. 새로고침해주세요.':err.status?'후기 조회 실패 (HTTP '+err.status+(err.code?' / '+err.code:'')+').':err instanceof TypeError?'서버 연결 또는 화면 처리 오류가 발생했습니다.':'후기 처리 중 오류가 발생했습니다.',true)}
   finally{if(version===epoch){busy=false;refresh.disabled=false;if(pendingPage!==null){const queued=pendingPage;pendingPage=null;void load(queued)}}}
  }
- loginForm.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;loginButton.disabled=true;setStatus('로그인 중…');const version=++epoch;let access;try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:password.value}});access=r?.access_token;password.value='';if(!access||await isAdmin(access)!==true)throw Error('not admin');if(version!==epoch)return;token=access;loginPanel.hidden=true;adminPanel.hidden=false;busy=false;await load(0)}catch(_){if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});reset('로그인 또는 관리자 권한 확인에 실패했습니다.',true)}}); 
+ loginForm.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;loginButton.disabled=true;setStatus('로그인 중…');const version=++epoch;let access;try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:password.value},timeout:60000});access=r?.access_token;password.value='';if(!access||await isAdmin(access)!==true)throw Error('not admin');if(version!==epoch)return;token=access;loginPanel.hidden=true;adminPanel.hidden=false;busy=false;await load(0,true)}catch(_){if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});reset('로그인 또는 관리자 권한 확인에 실패했습니다.',true)}}); 
  refresh.addEventListener('click',()=>load(0));statusFilter.addEventListener('change',()=>load(0));endingFilter.addEventListener('change',()=>load(0));prev.addEventListener('click',()=>{if(page>0)load(page-1)});next.addEventListener('click',()=>load(page+1));logout.addEventListener('click',()=>{const access=token;reset('로그아웃되었습니다.');if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});email.focus()});
  for(const entry of [GAME,...ENDINGS])endingFilter.append(new Option(entry.name,entry.id));
 }
