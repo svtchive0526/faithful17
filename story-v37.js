@@ -5290,9 +5290,21 @@ function v726GameDay(scene=scenes[index]){
  const day=Number(localStorage.getItem('shindo_current_story_day_v109'))||1;
  return Math.min(13,Math.max(1,Math.floor(day)));
 }
+// V881: calendar-only rollover for the final general-route escape. Keep
+// the playable/save/checkpoint day capped at 13: the following midnight
+// is a continuation of the final night, not another playable day.
+function v881CalendarDay(scene=scenes[index]){
+ const day=v726GameDay(scene);
+ if(localStorage.getItem('shindo_v701_delayed_escape')!=='1'||v441PoliceContact())return day;
+ const general=scene?.v585Seq,escape=scene?.v587Seq;
+ if(general>=158&&general<=281||escape>=282&&escape<=697||escape>=832&&escape<=903)return 14;
+ // The low-evidence general route also reuses a Day 12 pre-midnight scene.
+ if(escape>=823&&escape<=831)return 13;
+ return day;
+}
 function v726Weekday(day){return V726_WEEKDAYS[(day-1)%7];}
 const v726DayLabel=document.createElement('span');v726DayLabel.id='shindo-v726-day';v726DayLabel.hidden=true;overlay.append(v726DayLabel);
-function v726SyncDay(){const day=v726GameDay(),label=day+'일차 '+v726Weekday(day);if(v726DayLabel.textContent!==label)v726DayLabel.textContent=label;if(v726DayLabel.hidden!==v723LogButton.hidden)v726DayLabel.hidden=v723LogButton.hidden;}
+function v726SyncDay(){const day=v881CalendarDay(),label=day+'일차 '+v726Weekday(day);if(v726DayLabel.textContent!==label)v726DayLabel.textContent=label;if(v726DayLabel.hidden!==v723LogButton.hidden)v726DayLabel.hidden=v723LogButton.hidden;}
 
 const v723LogStyle=document.createElement('style');v723LogStyle.textContent=`
 #shindo-v723-log{position:absolute;top:max(13px,env(safe-area-inset-top));left:max(13px,env(safe-area-inset-left));z-index:70;width:40px;height:40px;display:grid;place-items:center;padding:0;background:rgba(0,0,0,.45);border:1px solid rgba(200,200,200,.45);border-radius:6px;color:#ddd;cursor:pointer;touch-action:manipulation}
@@ -17543,8 +17555,7 @@ function v554BeforeAdvance(scene){if(scene?.v554Seq===898){v471FadeJump(V583_PIC
 function v554PlaySfx(cue){const cfg={alarm:['lock-beeping.mp3',4,7.5],grant:['access-granted.wav',1,0],keys:['single-keypad-beep.mp3',3,0]}[cue];if(!cfg)return;const a=new Audio('story-audio/'+cfg[0]);let remaining=cfg[1];v471SfxPlayers.add(a);const clean=()=>v471SfxPlayers.delete(a);const play=()=>{if(!v471SfxPlayers.has(a))return;try{a.currentTime=cfg[2]}catch(_){}a.play().catch(clean);};a.addEventListener('ended',()=>{if(--remaining>0)play();else clean();});a.addEventListener('error',clean,{once:true});if(a.readyState>=1)play();else a.addEventListener('loadedmetadata',play,{once:true});}
 // V725: inline iOS keypad, using the V724 approved markup and controller.
 // V748: shared door header for iframe and inline keypad; note viewing does not reset the keypad.
-function v748DoorHeader(layer){
- const day=v726GameDay();
+function v748DoorHeader(layer,day=v881CalendarDay()){
  const header=document.createElement('div');header.className='v748-door-header';
  const label=document.createElement('span');label.textContent=day+'일차 '+v726Weekday(day);
  const button=document.createElement('button');button.type='button';button.textContent='쪽지 보기';
@@ -17616,9 +17627,10 @@ function init(s){if(ready)return;failedAttempts=Math.min(3,Math.max(0,Number(s.f
 
 function v554ShowDoor(){v554Hide();if(v554Frame)return;const state=v554State();if(state.failures>=3){v471Move(V554_AT(v554Dead('준휘')?594:578));return;}if(state.opened){v471Move(V554_AT(617));return;}if(state.hintPending){v471Move(V554_AT(568));return;}
  if(!state.startedAt)v554Set({startedAt:Date.now(),failures:0,hintShown:false});
- const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());if(V721_IOS){v554Frame=layer;overlay.append(layer);v725MountDoor(layer,{...v554State(),gameDay:v726GameDay()},v725ExploreDoorMessage);v748DoorHeader(layer);return;}
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);v748DoorHeader(layer);
- frame.addEventListener('load',()=>{if(v554Frame===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v554State(),gameDay:v726GameDay()}},'*');});}
+ const gameDay=v881CalendarDay();
+ const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());if(V721_IOS){v554Frame=layer;overlay.append(layer);v725MountDoor(layer,{...v554State(),gameDay},v725ExploreDoorMessage);v748DoorHeader(layer,gameDay);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=881';frame.allow='autoplay';layer.append(frame);v554Frame=layer;overlay.append(layer);v748DoorHeader(layer,gameDay);
+ frame.addEventListener('load',()=>{if(v554Frame===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v554State(),gameDay}},'*');});}
 function v725ExploreDoorMessage(event){if(!v554Frame||scenes[index]?.v554Seq!==567||event.source!==v725DoorSource(v554Frame))return;const msg=event.data;if(msg?.type!=='shindo-v554-door')return;const state=v554State();
  if(msg.action==='wrong'){const failures=Math.min(3,(Number(state.failures)||0)+1);v554Set({failures});if(failures===3){setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().failures===3){v554RemoveDoor();v471Move(V554_AT(v554Dead('준휘')?594:578));}},280);}else if(failures===2&&!state.hintShown){v554Set({hintShown:true,hintPending:true});setTimeout(()=>{if(scenes[index]?.v554Seq===567&&v554State().hintPending){v554RemoveDoor();v471Move(V554_AT(568));}},280);}return;}
  if(msg.action==='hint'&&!state.hintShown){v554Set({hintShown:true});v554RemoveDoor();v471Move(V554_AT(568));return;}
@@ -18716,9 +18728,10 @@ function v585ShowDoor(){
  if(st.opened||st.failures>=3){v585DoorPending(st);return;}
  if(!st.startedAt)v585DoorSet({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
- if(V721_IOS){v585DoorLayer=layer;overlay.append(layer);v725MountDoor(layer,{...v585DoorState(),gameDay:v726GameDay()},v725GeneralDoorMessage);v748DoorHeader(layer);return;}
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);v748DoorHeader(layer);
- frame.addEventListener('load',()=>{if(v585DoorLayer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v585DoorState(),gameDay:v726GameDay()}},'*');});
+ const gameDay=v881CalendarDay();
+ if(V721_IOS){v585DoorLayer=layer;overlay.append(layer);v725MountDoor(layer,{...v585DoorState(),gameDay},v725GeneralDoorMessage);v748DoorHeader(layer,gameDay);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=881';frame.allow='autoplay';layer.append(frame);v585DoorLayer=layer;overlay.append(layer);v748DoorHeader(layer,gameDay);
+ frame.addEventListener('load',()=>{if(v585DoorLayer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v585DoorState(),gameDay}},'*');});
 }
 function v585DoorHint(){
  v585RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{
@@ -22310,9 +22323,10 @@ function v662Door(){
  if(v662Layer)return;
  if(!st.startedAt)v662Set({startedAt:Date.now(),failures:0,hintShown:false});
  const layer=document.createElement('div');layer.className='v454-lock-layer v554-door-layer';layer.addEventListener('click',e=>e.stopPropagation());
- if(V721_IOS){v662Layer=layer;overlay.append(layer);v725MountDoor(layer,{...v662State(),gameDay:v726GameDay()},v725PoliceDoorMessage);v748DoorHeader(layer);return;}
- const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=726';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);v748DoorHeader(layer);
- frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v662State(),gameDay:v726GameDay()}},'*');});
+ const gameDay=v881CalendarDay();
+ if(V721_IOS){v662Layer=layer;overlay.append(layer);v725MountDoor(layer,{...v662State(),gameDay},v725PoliceDoorMessage);v748DoorHeader(layer,gameDay);return;}
+ const frame=document.createElement('iframe');frame.className='v454-lock-frame';frame.title='교주실 도어락';frame.src='shindo-leader-doorlock.html?v=881';frame.allow='autoplay';layer.append(frame);v662Layer=layer;overlay.append(layer);v748DoorHeader(layer,gameDay);
+ frame.addEventListener('load',()=>{if(v662Layer===layer)frame.contentWindow.postMessage({type:'shindo-v554-init',state:{...v662State(),gameDay}},'*');});
 }
 function v662Hint(){v662RemoveDoor();v316ShowChoices('비밀번호를…',['푸는 중이다.','모르겠다. 힌트가 필요하다.'],i=>{if(i===0){v662Door();return;}v316ShowChoices('…핸드폰 자판. 알파벳을 숫자로 바꿔 누르면 되겠지.',['도어락으로 돌아가기'],()=>v662Door());});}
 function v725PoliceDoorMessage(e){
