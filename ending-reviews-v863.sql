@@ -33,8 +33,13 @@ create policy ending_reviews_v863_submit on public.shindo_ending_reviews_v863
  for insert to anon,authenticated with check(status='admin_only');
 
 drop policy if exists ending_reviews_v863_read on public.shindo_ending_reviews_v863;
-create policy ending_reviews_v863_read on public.shindo_ending_reviews_v863
- for select to anon,authenticated using(status='public' or public.shindo_ending_reviews_is_admin_v863());
+drop policy if exists ending_reviews_v863_public_read on public.shindo_ending_reviews_v863;
+drop policy if exists ending_reviews_v863_admin_read on public.shindo_ending_reviews_v863;
+-- Keep the anonymous path free of the admin-only security-definer function.
+create policy ending_reviews_v863_public_read on public.shindo_ending_reviews_v863
+ for select to anon,authenticated using(status='public');
+create policy ending_reviews_v863_admin_read on public.shindo_ending_reviews_v863
+ for select to authenticated using(public.shindo_ending_reviews_is_admin_v863());
 
 drop policy if exists ending_reviews_v863_admin_update on public.shindo_ending_reviews_v863;
 create policy ending_reviews_v863_admin_update on public.shindo_ending_reviews_v863
