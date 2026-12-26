@@ -7430,6 +7430,7 @@ function v866ReplayIllustration(id,scene){
  if(key)return 'story-illustrations/'+key+'.png';
  return '';
 }
+window.SHINDO_replayEndingV866=(id,title)=>v866ReplayEnding(id,title,null,null);
 function v866ReplayEnding(id,title,card,end){
  if(!v739Unlocked(id)||document.querySelector('.v866-replay'))return;
  const rows=v866ReplaySceneRows(id);
