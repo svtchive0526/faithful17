@@ -35,7 +35,7 @@ begin
    from (values (1),(5),(10),(15),(20),(22)) v(threshold)
  ),
  calendar as (
-   select (updated_at at time zone 'Asia/Seoul')::date day,count(*) n
+   select (updated_at at time zone 'Asia/Seoul')::date backup_date,count(*) n
    from base
    group by 1
  )
@@ -50,7 +50,7 @@ begin
    'ending_unlocks',coalesce((select jsonb_agg(jsonb_build_object('ending',ending,'n',n) order by n desc,ending) from ending_group),'[]'::jsonb),
    'distribution',coalesce((select jsonb_agg(jsonb_build_object('unlocked',unlocked,'n',n) order by unlocked) from distribution),'[]'::jsonb),
    'milestones',coalesce((select jsonb_agg(jsonb_build_object('threshold',threshold,'n',n) order by threshold) from milestones),'[]'::jsonb),
-   'calendar',coalesce((select jsonb_agg(jsonb_build_object('day',day,'n',n) order by day) from calendar),'[]'::jsonb)
+   'calendar',coalesce((select jsonb_agg(jsonb_build_object('day',backup_date,'n',n) order by backup_date) from calendar),'[]'::jsonb)
  ) into result;
 
  return result;
