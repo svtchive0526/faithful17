@@ -6562,7 +6562,7 @@ let junhuiRevealed=localStorage.getItem('shindo_junhui_known_v167')==='1';
 let seungkwanRevealed=localStorage.getItem('shindo_seungkwan_known_v177')==='1';
 let seungkwanTruthBranch=Number(localStorage.getItem('shindo_seungkwan_truth_branch_v177')||0);
 let prayerBranch=Number(localStorage.getItem("shindo_prayer_branch_v99")||0),hansolRevealed=localStorage.getItem("shindo_hansol_known_v99")==="1",seokminRevealed=localStorage.getItem("shindo_seokmin_known_v99")==="1",chanRevealed=localStorage.getItem("shindo_chan_known_v99")==="1";
-let index=0,locked=false, timer=null, audio=null,ambient=null;let selectedBranch=Number(localStorage.getItem("shindo_confession_branch")||0),endingTimers=[],endingBell=null,endingBellTimer=null;let storySfx=null,storySfxTimer=null;
+let index=0,locked=false, timer=null, audio=null,ambient=null;let v868ActualReplay=null;let selectedBranch=Number(localStorage.getItem("shindo_confession_branch")||0),endingTimers=[],endingBell=null,endingBellTimer=null;let storySfx=null,storySfxTimer=null;
 let sanctuaryTickTimer=null,sanctuaryTickAudio=null,confessionDoorAudio=null,confessionTickStartTimer=null;
 let confMorningBranch=Number(localStorage.getItem('shindo_confession_morning_branch_v163')||0);
 let eveningBranch=Number(localStorage.getItem('shindo_evening_branch_day2_v173')||0);
@@ -7276,7 +7276,7 @@ function startConfessionQuestionTransition(){
    confessionQuestionTimers.push(setTimeout(()=>{locked=false},130));
  },780));
 }
-function save(){if(v4973Restoring)return;try{
+function save(){if(v4973Restoring||v868ActualReplay)return;try{
  localStorage.setItem(KEY,String(index));localStorage.setItem('shindo_story_started_v37','1');localStorage.setItem('shindo_sleep_gate_v48','0');
  if(scenes[index]?.v270Wiban){
   localStorage.setItem('shindo_wiban_active_v280','1');
@@ -7430,7 +7430,6 @@ function v866ReplayIllustration(id,scene){
  if(key)return 'story-illustrations/'+key+'.png';
  return '';
 }
-window.SHINDO_replayEndingV866=(id,title)=>v866ReplayEnding(id,title,null,null);
 function v866ReplayEnding(id,title,card,end){
  if(!v739Unlocked(id)||document.querySelector('.v866-replay'))return;
  const rows=v866ReplaySceneRows(id);
@@ -7507,6 +7506,147 @@ function v866ReplayEnding(id,title,card,end){
  close.onclick=cleanup;next.onclick=show;document.addEventListener('keydown',onKey);show();close.focus();
 }
 
+
+/* V868: replay the authored ending scenes through the live VN renderer.
+   The replay uses the real story overlay, portraits, backgrounds and scene audio,
+   while a temporary storage shadow prevents saves, transcript rows and unlocks. */
+function v868ReplayStorage(storage){
+ const proto=Object.getPrototypeOf(storage),methods=['getItem','setItem','removeItem','clear','key'],descriptors={};
+ const original={getItem:proto.getItem.bind(storage),key:proto.key.bind(storage)};
+ const shadow={};
+ for(let i=0;i<storage.length;i++){const key=original.key(i);if(key!==null)shadow[key]=original.getItem(key);}
+ for(const method of methods)descriptors[method]=Object.getOwnPropertyDescriptor(storage,method)||null;
+ try{
+  Object.defineProperties(storage,{
+   getItem:{configurable:true,value:key=>Object.prototype.hasOwnProperty.call(shadow,String(key))?shadow[String(key)]:null},
+   setItem:{configurable:true,value:(key,value)=>{shadow[String(key)]=String(value)}},
+   removeItem:{configurable:true,value:key=>{delete shadow[String(key)]}},
+   clear:{configurable:true,value:()=>{for(const key of Object.keys(shadow))delete shadow[key]}},
+   key:{configurable:true,value:index=>Object.keys(shadow)[Number(index)]??null}
+  });
+ }catch(error){console.warn('[SHINDO V868] storage shadow unavailable',error);return ()=>{};}
+ return ()=>{for(const method of methods){const descriptor=descriptors[method];try{if(descriptor)Object.defineProperty(storage,method,descriptor);else delete storage[method]}catch(_){}}};
+}
+function v868ReplayStopRuntime(){
+ try{v631StopSkip()}catch(_){}
+ try{stopVnTyping(false)}catch(_){}
+ try{if(timer!==null)clearTimeout(timer);timer=null}catch(_){}
+ try{v454StopTimer()}catch(_){}
+ try{v471StopSfx()}catch(_){}
+ try{v585Reset()}catch(_){}
+ try{v207StopEscapeMusic()}catch(_){}
+ try{v270StopMusic()}catch(_){}
+ try{v524StopMusic(false)}catch(_){}
+ try{v334StopTongkwaeBgm()}catch(_){}
+ try{v336StopGyeolsokBgm()}catch(_){}
+ try{v344StopAftermathBgm()}catch(_){}
+ try{v354StopHyungjeSfx()}catch(_){}
+ try{v411StopMingyuBgm()}catch(_){}
+ try{v322StopTimerIng()}catch(_){}
+ try{v320StopTimerDone()}catch(_){}
+ try{v316StopTick()}catch(_){}
+ try{v573CancelDay11Transition()}catch(_){}
+ try{v554RemoveDoor()}catch(_){}
+ try{v653Cleanup()}catch(_){}
+ const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
+ const phone=document.getElementById('shindo-phone-drawer');if(phone)phone.classList.remove('is-open');
+}
+function v868ReplayClose(){
+ const r=v868ActualReplay;if(!r)return;
+ r.active=false;
+ document.removeEventListener('click',r.capture,true);
+ document.removeEventListener('keydown',r.key,true);
+ window.removeEventListener('pagehide',r.pagehide);
+ v868ReplayStopRuntime();
+ r.shell?.remove();r.finish?.remove();
+ if(r.end){r.end.style.visibility=r.endVisibility;r.end.removeAttribute('aria-hidden');}
+ try{r.restoreLocal?.();r.restoreSession?.()}catch(error){console.warn('[SHINDO V868] replay state restore failed',error);}
+ const oldClasses=r.overlayClasses;
+ v868ActualReplay={restoring:true};
+ index=r.index;locked=r.locked;
+ if(oldClasses)overlay.className=oldClasses;
+ overlay.classList.add('active');
+ try{render()}catch(error){console.error('[SHINDO V868] original scene restore failed',error);}
+ v868ActualReplay=null;
+}
+function v868ReplayFinish(){
+ const r=v868ActualReplay;if(!r||r.finished)return;
+ r.finished=true;
+ const finish=document.createElement('div');finish.className='v868-actual-replay-finish';
+ finish.style.cssText='position:fixed;inset:0;z-index:2147483645;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;font-family:inherit;pointer-events:auto';
+ const src=v740EndingArt(r.id);
+ if(src){const img=document.createElement('img');img.alt=r.title+' 엔딩 일러스트';img.src=src;img.style.cssText='display:block;width:min(100%,620px);max-height:55vh;object-fit:contain;border-radius:5px';finish.append(img);}
+ const h=document.createElement('h2');h.textContent=r.title;h.style.cssText='margin:0;color:#e00000;font-size:clamp(42px,10vw,88px);letter-spacing:-.06em';finish.append(h);
+ const p=document.createElement('p');p.textContent=V742_ENDING_DESCRIPTIONS[r.id]||'';p.style.cssText='white-space:pre-line;line-height:1.6;color:#ddd;margin:0;max-width:620px';finish.append(p);
+ const close=document.createElement('button');close.type='button';close.textContent='도감으로 돌아가기';close.style.cssText='border:1px solid #888;border-radius:999px;background:#292929;color:#fff;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer';close.onclick=e=>{e.stopPropagation();v868ReplayClose()};finish.append(close);
+ r.finish=finish;r.shell.append(finish);close.focus({preventScroll:true});
+}
+function v868ReplayUpdateBar(){
+ const r=v868ActualReplay;if(!r?.status)return;
+ const visible=Math.max(0,r.rows.filter(row=>row.scene&&row.index!==undefined).length);
+ const current=Math.min(visible,Math.max(0,r.rows.slice(0,r.at+1).filter(row=>row.scene&&row.index!==undefined).length));
+ r.status.textContent=r.section?(r.section+' · '+current+' / '+visible):('엔딩 다시보기 · '+current+' / '+visible);
+}
+function v868ReplayShow(){
+ const r=v868ActualReplay;if(!r||!r.active||r.finished)return;
+ let row;
+ while(++r.at<r.rows.length){
+  row=r.rows[r.at];
+  if(row.section){r.section=row.text;v868ReplayUpdateBar();continue;}
+  if(row.scene)break;
+ }
+ if(!row||!row.scene){v868ReplayFinish();return;}
+ r.currentScene=row.scene;
+ index=row.index;locked=false;
+ try{render()}catch(error){console.error('[SHINDO V868] replay render failed',error);v868ReplayFinish();return;}
+ // Replay advances only on the player's click, including image/art scenes.
+ if(timer!==null){clearTimeout(timer);timer=null}
+ areaSkipButton.hidden=true;
+ v868ReplayUpdateBar();
+}
+function v868ReplayAdvance(){
+ const r=v868ActualReplay;if(!r||!r.active||r.finished)return;
+ if(vnTypingTimer!==null){stopVnTyping(true);return;}
+ if(timer!==null){clearTimeout(timer);timer=null}
+ v868ReplayShow();
+}
+function v868ReplayEnding(id,title,card,end){
+ if(!v739Unlocked(id)||v868ActualReplay)return;
+ const rows=v866ReplaySceneRows(id);
+ if(!rows.some(row=>row.scene))return;
+ const restoreLocal=v868ReplayStorage(localStorage),restoreSession=v868ReplayStorage(sessionStorage);
+ const r={id,title,card,end,rows,at:-1,index,locked,overlayClasses:overlay.className,restoreLocal,restoreSession,active:true,finished:false,section:''};
+ v868ActualReplay=r;
+ if(end){
+  const modal=end.querySelector('.v742-detail');if(modal?.open)modal.close();
+  r.endVisibility=end.style.visibility;end.style.visibility='hidden';end.setAttribute('aria-hidden','true');
+ }
+ v868ReplayStopRuntime();
+ overlay.classList.add('active','v868-actual-replay');
+ storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');
+ const shell=document.createElement('div');shell.className='v868-actual-replay-shell';shell.setAttribute('role','status');shell.setAttribute('aria-live','polite');shell.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none;font-family:inherit;color:#fff';
+ const bar=document.createElement('div');bar.style.cssText='position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,680px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid #ffffff44;border-radius:999px;background:#111c;backdrop-filter:blur(8px);box-sizing:border-box;font-size:13px;line-height:1.2';
+ const status=document.createElement('span');status.textContent='엔딩 다시보기';status.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+ const close=document.createElement('button');close.type='button';close.className='v868-actual-replay-close';close.textContent='종료';close.style.cssText='pointer-events:auto;border:1px solid #aaa;border-radius:999px;background:#292929;color:#fff;padding:6px 12px;font:inherit;cursor:pointer';
+ close.onclick=e=>{e.stopPropagation();v868ReplayClose()};
+ bar.append(status,close);shell.append(bar);document.body.append(shell);r.shell=shell;r.status=status;
+ const capture=e=>{
+  const active=v868ActualReplay;if(!active?.active)return;
+  if(e.target.closest?.('.v868-actual-replay-close'))return;
+  e.preventDefault();e.stopImmediatePropagation();v868ReplayAdvance();
+ };
+ const key=e=>{
+  const active=v868ActualReplay;if(!active?.active)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v868ReplayClose();return}
+  if((e.key==='Enter'||e.key===' ')&&!document.activeElement?.closest?.('.v868-actual-replay-close')){e.preventDefault();e.stopImmediatePropagation();v868ReplayAdvance();}
+ };
+ r.capture=capture;r.key=key;r.pagehide=()=>{if(v868ActualReplay)v868ReplayClose()};
+ document.addEventListener('click',capture,true);document.addEventListener('keydown',key,true);window.addEventListener('pagehide',r.pagehide,{once:true});
+ v868ReplayShow();
+}
+window.SHINDO_replayEndingV868=v868ReplayEnding;
+window.SHINDO_replayEndingV866=(id,title)=>v868ReplayEnding(id,title,null,null);
+
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
  const modal=document.createElement('dialog');modal.className='v742-detail';modal.setAttribute('aria-label',title+' 엔딩 상세');
@@ -7514,7 +7654,7 @@ function v742EndingDetail(id,title,card,end){
  add('div','v742-kicker','[신도] 엔딩 도감');add('h2','v742-title',title);
  const src=v740EndingArt(id);if(src){const img=add('img','v742-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
  add('p','v742-desc',V742_ENDING_DESCRIPTIONS[id]||'');
- add('div','v742-stat-label','전체 엔딩 도달 횟수 중 이 엔딩의 비율');const stat=add('div','v742-stat','--.--%');const replay=add('button','v742-replay-button','원본 대사·연출 다시 보기');replay.type='button';replay.onclick=e=>{e.stopPropagation();v866ReplayEnding(id,title,card,end);};
+ add('div','v742-stat-label','전체 엔딩 도달 횟수 중 이 엔딩의 비율');const stat=add('div','v742-stat','--.--%');const replay=add('button','v742-replay-button','엔딩 다시보기');replay.type='button';replay.onclick=e=>{e.stopPropagation();v868ReplayEnding(id,title,card,end);};
  if(!v585Testing())window.SHINDO_endingStatsV823?.percentage(id).then(value=>{if(modal.isConnected&&value!==null)stat.textContent=value;}).catch(()=>{});
  const close=add('button','v742-close','닫기');close.type='button';close.onclick=e=>{e.stopPropagation();modal.close();};
  modal.addEventListener('click',e=>e.stopPropagation());modal.addEventListener('close',()=>{modal.remove();if(card.isConnected)card.focus();});
@@ -19875,7 +20015,7 @@ function v4972Snapshot(type,place,day,entry,step){
 // V497-4: record only the rendered text and committed choices, not scene arrays.
 function v4974Write(type,speaker,parts,dayOverride){
  try{
-  if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!parts.some(p=>p.text))return;
+  if(v585Testing()||v4973Restoring||v868ActualReplay||!overlay.classList.contains('active')||!parts.some(p=>p.text))return;
   const cursor=v4972Cursor();
   if(type==='line'&&!v4975dCurrentOccurrence)throw new Error('대화 출력 식별값을 저장할 수 없습니다.');
   const entry={type,index,day:v855EscapeDay()||Number(dayOverride)||cursor?.day||v4972Day(),place:cursor?.place||'장소 미확인',speaker,parts,...(type==='line'?{occurrence:v4975dCurrentOccurrence}:{})};
