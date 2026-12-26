@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>신도(神道) · 엔딩 다시보기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<link rel="stylesheet" href="shindo-settings-v620.css?v=873">
+<style>
+:root{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;color:#eee;background:#000;font-synthesis:none}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#000}
+button{font:inherit;cursor:pointer}
+#v873-start{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#000;color:#eee;text-align:center;padding:24px}
+#v873-start button{color:#fff;background:#292929;border:1px solid #888;border-radius:8px;min-height:48px;padding:12px 28px;font-weight:650}
+</style>
+</head>
+<body>
+<div id="v873-start" role="status">엔딩을 불러오는 중…</div>
+<script>
+(()=>{
+ 'use strict';
+ if(parent===window)return;
+ const channel='shindo-replay-v873', layer=document.getElementById('v873-start');
+ const send=(type,extra={})=>parent.postMessage({channel,type,...extra},location.origin);
+ window.SHINDO_replayFrameMessageV873=send;
+ function memoryStorage(initial){
+  const map=new Map(Object.entries(initial).filter(([k,v])=>typeof v==='string'));
+  return Object.freeze({
+   get length(){return map.size;},
+   key(i){return [...map.keys()][Number(i)>>>0]??null;},
+   getItem(k){return map.get(String(k))??null;},
+   setItem(k,v){map.set(String(k),String(v));},
+   removeItem(k){map.delete(String(k));},
+   clear(){map.clear();}
+  });
+ }
+ function script(src){
+  return new Promise((resolve,reject)=>{
+   const el=document.createElement('script');el.src=src;el.onload=resolve;el.onerror=()=>reject(new Error('Load failed: '+src));document.head.append(el);
+  });
+ }
+ let booted=false;
+ window.addEventListener('message',async e=>{
+  if(booted||e.source!==parent||e.origin!==location.origin||e.data?.channel!==channel||e.data?.type!=='start')return;
+  booted=true;
+  try{
+   const {id,title,state}=e.data;
+   const local=memoryStorage(state&&typeof state==='object'?state:{}),session=memoryStorage({});
+   Object.defineProperty(window,'localStorage',{configurable:false,value:local,writable:false});
+   Object.defineProperty(window,'sessionStorage',{configurable:false,value:session,writable:false});
+   Object.defineProperty(window,'indexedDB',{configurable:false,value:undefined,writable:false});
+   if(window.localStorage!==local||window.sessionStorage!==session||window.indexedDB!==undefined)throw new Error('Replay storage isolation failed');
+   Object.defineProperty(window,'__SHINDO_REPLAY_FRAME_V873',{value:true});
+   // Deliberately do not load index.html, the cloud backup, analytics, or
+   // ending-statistics clients. Audio and original game renderer only.
+   await script('audio-guard-v728.js?v=873');
+   await script('shindo-settings-v620.js?v=873');
+   await script('story-v37.js?v=873');
+   await script('inventory-v109.js?v=815');
+   if(typeof window.SHINDO_startReplayFrameV873!=='function')throw new Error('Replay engine unavailable');
+   const start=document.createElement('button');start.type='button';start.textContent='재생 시작';
+   layer.replaceChildren(start);
+   start.onclick=()=>{
+    // The explicit in-frame gesture enables original audio on mobile Safari.
+    layer.remove();
+    try{if(!window.SHINDO_startReplayFrameV873(id,title))send('error');}
+    catch(err){console.error('[SHINDO V873]',err);send('error');}
+   };
+   send('loaded');
+  }catch(err){console.error('[SHINDO V873]',err);layer.textContent='엔딩을 불러오지 못했습니다.';send('error');}
+ });
+ send('ready');
+})();
+</script>
+</body>
+</html>
