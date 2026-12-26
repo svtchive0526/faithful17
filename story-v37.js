@@ -7349,6 +7349,163 @@ const V742_ENDING_DESCRIPTIONS={"salvation": "가장 완벽한 해피엔딩이�
 function v856EndingCollection(){
  return V739_COLLECTION.map(items=>items.map(([id,name])=>v739Unlocked(id)?{id,name,art:v740EndingArt(id),description:V742_ENDING_DESCRIPTIONS[id]||''}:null));
 }
+
+// V866: read-only ending replay from the original scene records.
+// The replay never changes index, saves, unlocks, affinity, or statistics.
+function v866ReplayRanges(id){
+ const ranges=[],endAt=(start,p)=>{
+  if(!Number.isInteger(start))return null;
+  for(let i=start;i<scenes.length;i++)if(p(scenes[i],i))return i+1;
+  return scenes.length;
+ },add=(start,end,label)=>{
+  if(Number.isInteger(start)&&Number.isInteger(end)&&end>start)ranges.push({start,end,label});
+ };
+ if(id==='jilsi')add(V298_JILSI_START,endAt(V298_JILSI_START,s=>s.endingRoute==='jilsi-chan'),'질시 엔딩 원본');
+ else if(id==='gyeolsok')add(V335_PM_GYEOLSOK_DAYTITLE_START,endAt(V335_PM_GYEOLSOK_DAYTITLE_START,s=>s.endingRoute==='gyeolsok'),'결속 엔딩 원본');
+ else if(id==='hyungje')add(V344_PM_HYUNGJE_DAYTITLE_START,endAt(V344_PM_HYUNGJE_DAYTITLE_START,s=>s.endingRoute==='hyungje'),'형제 엔딩 원본');
+ else if(id==='tongkwae')add(V326_PM_S03_START,endAt(V326_PM_S03_START,s=>s.endingRoute==='doksil-wonwoo-accusation-v326'),'통쾌 엔딩 원본');
+ else if(id==='dogodai')add(V178_OFFSET,endAt(V178_OFFSET,s=>s.kind==='v178-ending'),'독고다이 엔딩 원본');
+ else if(id==='gyeollyeol')add(V205_ESCAPE_START,endAt(V205_ESCAPE_START,s=>s.kind==='v205-bad-ending'),'결렬 엔딩 원본');
+ else if(id==='wiban')add(V270_WIBAN_START,V270_WIBAN_START+49,'위반 엔딩 원본');
+ else if(id==='sunjik')add(V486_DAY8_DIALOGUE_START,V486_SUNJIK_END+1,'순직 엔딩 원본');
+ else if(id==='mollak')add(V503_START,endAt(V503_START,s=>s.v503Seq===172),'몰락 엔딩 원본');
+ else if(id==='revenge')addFilter(s=>s.v524Seq!==undefined,'복수 엔딩 원본');
+ else if(id==='rapture')addFilter(s=>s.v528Seq!==undefined,'휴거 엔딩 원본');
+ else if(id==='fanatic')add(V653_START,endAt(V653_START,s=>s.v653Seq===27),'광신도 엔딩 원본');
+ else if(id==='gaekgi')add(V687_START,endAt(V687_START,s=>s.v687Ending),'객기 엔딩 원본');
+ else if(id==='haego'){
+  const start=V797_HAEGO_START?.[13]??V797_HAEGO_START?.[12];
+  add(start,endAt(start,s=>s.kind==='v797-haego-end'),'해고 엔딩 원본');
+ }else if(id==='shortfall')add(V637_START,endAt(V637_START,s=>s.v587Seq===903),'미달 엔딩 원본');
+ else if(id==='gunshot'||id==='opan')add(V587_START,V587_START+(Array.isArray(V587_ROWS)?V587_ROWS.length:0),'탈출 실패 엔딩 원본');
+ else if(id==='salvation'||id==='flight'){
+  add(V587_START,V600_START,'탈출 원본');
+  addFilter(s=>s.v693Seq!==undefined||s.v694Escape,'에필로그 원본');
+ }else if(id==='judgment'||id==='escape'){
+  add(V684_START,V684_START+(Array.isArray(V684_ROWS)?V684_ROWS.length:0),'경찰 탈출 원본');
+  addFilter(s=>s.v693Seq!==undefined||s.v694Escape,'에필로그 원본');
+ }else if(id==='doksil'){
+  add(EVENING_DAY2_START,endAt(EVENING_DAY2_START,s=>s.endingRoute==='doksil-day2-info'),'2일차 독실 분기');
+  add(V291_DAY3_PM_START,endAt(V291_DAY3_PM_START,s=>s.endingRoute==='doksil-day3-info'),'3일차 독실 분기');
+  add(V316_PM_START,endAt(V316_PM_START,s=>s.endingRoute==='doksil-day4to6-history'),'4~6일차 독실 분기');
+  for(const start of [V519_START,V520_START,V522_START,V553_START,V576_START]){
+   const end=endAt(start,s=>s.endingRoute==='doksil-day8-leader-question');
+   if(end>start)add(start,end,'8~11일차 독실 분기');
+  }
+ }
+ function addFilter(predicate,label){
+  const indexes=scenes.map((s,i)=>predicate(s,i)?i:-1).filter(i=>i>=0);
+  if(indexes.length)add(indexes[0],indexes[indexes.length-1]+1,label);
+ }
+ return ranges;
+}
+function v866ReplaySceneRows(id){
+ const rows=[];
+ for(const range of v866ReplayRanges(id)){
+  rows.push({section:true,text:range.label});
+  for(let i=range.start;i<range.end;i++){
+   const scene=scenes[i];
+   if(!scene||scene.kind==='ending'||scene.kind==='v797-haego-end'||scene.kind==='v653-control'&&scene.v653Seq===27)continue;
+   const visual=scene.text||scene.illustration||scene.portrait||scene.duo||scene.backdrop||/title|art|transition|center|control/.test(scene.kind||'');
+   if(visual)rows.push({scene,index:i});
+  }
+ }
+ return rows;
+}
+function v866ReplayBackdrop(scene){
+ if(!scene)return '';
+ if(scene.backdrop)return scene.backdrop.replace(/^story-backgrounds\//,'');
+ const map={square:'bg-central-square.jpg',living:'bg-living-quarters-exterior.png',outside:'bg-confession-outside.png',inside:'bg-confession-inside.png',bongbong:'bg-bongbong-room.jpg',village:'bg-village-front.png',bed:'bg-bongbong-room.jpg',junhuiEnding:'bg-junhui-ending.png'};
+ return map[scene.eveningLocation]||'';
+}
+function v866ReplayIllustration(id,scene){
+ if(!scene)return '';
+ const key=scene.illustration||'';
+ if(key==='ending-seokmin')return v740EndingArt('sunjik');
+ if(key==='ending-jeonghan-v504')return v740EndingArt('mollak');
+ if(key==='ending-gyeolsok-seungcheol')return v740EndingArt('gyeolsok');
+ if(key==='ending-hyungje-minghao')return v740EndingArt('hyungje');
+ if(key==='ending-chan-jilsi')return v740EndingArt('jilsi');
+ if(key&&/^https?:|^data:|^story-/.test(key))return key;
+ if(key)return 'story-illustrations/'+key+'.png';
+ return '';
+}
+function v866ReplayEnding(id,title,card,end){
+ if(!v739Unlocked(id)||document.querySelector('.v866-replay'))return;
+ const rows=v866ReplaySceneRows(id);
+ const layer=document.createElement('div');layer.className='v866-replay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title+' 원본 엔딩 다시 보기');
+ const style=document.createElement('style');style.textContent=[
+  '.v866-replay{position:fixed;inset:0;z-index:2147483000;background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);box-sizing:border-box;font-family:inherit}',
+  '.v866-replay-stage{position:relative;width:min(100%,760px);height:min(100%,900px);min-height:420px;overflow:hidden;border:1px solid #3b3b3b;background:#111;box-shadow:0 20px 80px #000;display:flex;flex-direction:column;justify-content:flex-end}',
+  '.v866-replay-bg{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.72);transition:opacity .45s ease,background-image .1s linear}',
+  '.v866-replay-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08) 25%,rgba(0,0,0,.82) 78%,rgba(0,0,0,.96));pointer-events:none}',
+  '.v866-replay-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:2;opacity:0;transition:opacity .45s ease;pointer-events:none}',
+  '.v866-replay-art.is-visible{opacity:1}',
+  '.v866-replay-portrait{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:3;max-width:72%;max-height:62%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 12px rgba(0,0,0,.55));opacity:0;transition:opacity .35s ease}',
+  '.v866-replay-portrait.is-visible{opacity:1}',
+  '.v866-replay-copy{position:relative;z-index:4;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;min-height:142px;box-sizing:border-box}',
+  '.v866-replay-section{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:#000;font-size:clamp(22px,5vw,38px);font-weight:700;text-align:center;letter-spacing:-.04em}',
+  '.v866-replay-speaker{font-size:14px;color:#d9d9d9;font-weight:700;min-height:20px}',
+  '.v866-replay-text{font-size:clamp(16px,2.6vw,23px);line-height:1.65;white-space:pre-line;word-break:keep-all;text-shadow:0 2px 6px #000;min-height:42px}',
+  '.v866-replay-meta{font-size:11px;color:#aaa;display:flex;justify-content:space-between;gap:8px}',
+  '.v866-replay-actions{position:absolute;right:12px;top:12px;z-index:8;display:flex;gap:7px}',
+  '.v866-replay-actions button{border:1px solid #777;border-radius:999px;background:rgba(20,20,20,.8);color:#fff;padding:8px 13px;font:inherit;cursor:pointer}',
+  '.v866-replay-next{position:absolute;right:18px;bottom:18px;z-index:8;border:1px solid #bbb;border-radius:999px;background:#fff;color:#111;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer}',
+  '.v866-replay-final{position:absolute;inset:0;z-index:6;background:#050505;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:22px;text-align:center}',
+  '.v866-replay-final img{width:100%;height:min(62%,560px);object-fit:contain;border-radius:4px}',
+  '.v866-replay-final h2{margin:0;color:#e00000;font-size:clamp(44px,10vw,88px);letter-spacing:-.06em}',
+  '.v866-replay-final p{white-space:pre-line;color:#ddd;line-height:1.6;margin:0;max-width:600px}',
+  '@media(max-width:600px){.v866-replay{padding:0}.v866-replay-stage{width:100%;height:100%;border:0}.v866-replay-copy{padding:16px 14px 18px}.v866-replay-portrait{bottom:24%;max-width:80%;max-height:58%}.v866-replay-next{right:14px;bottom:14px}}'
+ ].join('');
+ layer.append(style);
+ const stage=document.createElement('div');stage.className='v866-replay-stage';
+ const bg=document.createElement('div');bg.className='v866-replay-bg';
+ const shade=document.createElement('div');shade.className='v866-replay-shade';
+ const art=document.createElement('img');art.className='v866-replay-art';
+ const portrait=document.createElement('img');portrait.className='v866-replay-portrait';
+ const copy=document.createElement('div');copy.className='v866-replay-copy';
+ const speaker=document.createElement('div');speaker.className='v866-replay-speaker';
+ const text=document.createElement('div');text.className='v866-replay-text';
+ const meta=document.createElement('div');meta.className='v866-replay-meta';
+ const actions=document.createElement('div');actions.className='v866-replay-actions';
+ const close=document.createElement('button');close.type='button';close.textContent='닫기';
+ const next=document.createElement('button');next.type='button';next.className='v866-replay-next';next.textContent='다음';
+ actions.append(close);copy.append(speaker,text,meta);stage.append(bg,shade,art,portrait,copy,actions,next);layer.append(stage);document.body.append(layer);
+ let at=-1,finished=false;
+ const cleanup=()=>{layer.remove();document.removeEventListener('keydown',onKey);if(card?.isConnected)card.focus({preventScroll:true});};
+ const finish=()=>{
+  if(finished)return;finished=true;art.classList.remove('is-visible');portrait.classList.remove('is-visible');copy.style.display='none';next.textContent='도감으로 돌아가기';
+  const final=document.createElement('div');final.className='v866-replay-final';
+  const src=v740EndingArt(id);if(src){const img=document.createElement('img');img.alt=title+' 엔딩 일러스트';img.src=src;final.append(img);}
+  const h=document.createElement('h2');h.textContent=title;final.append(h);
+  const p=document.createElement('p');p.textContent=V742_ENDING_DESCRIPTIONS[id]||'';final.append(p);stage.append(final);
+ };
+ const show=()=>{
+  if(finished)return;
+  at++;
+  if(at>=rows.length){finish();return;}
+  const row=rows[at];
+  if(row.section){
+   const section=document.createElement('div');section.className='v866-replay-section';section.textContent=row.text;stage.append(section);
+   setTimeout(()=>{section.remove();show()},650);return;
+  }
+  const scene=row.scene||{};
+  bg.style.backgroundImage=v866ReplayBackdrop(scene)?'url("story-backgrounds/'+v866ReplayBackdrop(scene)+'")':'none';
+  art.classList.remove('is-visible');art.removeAttribute('src');
+  const artSrc=v866ReplayIllustration(id,scene);if(artSrc){art.src=artSrc;art.classList.add('is-visible');}
+  portrait.classList.remove('is-visible');portrait.removeAttribute('src');
+  const key=scene.portrait||(Array.isArray(scene.duo)?scene.duo[0]:'');
+  if(key)Promise.resolve(resolveOfficialPortrait(key)).then(paths=>{if(rows[at]===row&&Array.isArray(paths)&&paths[0]){portrait.src=paths[0];portrait.classList.add('is-visible')}}).catch(()=>{});
+  speaker.textContent=scene.speaker||'';
+  text.textContent=scene.text||'';
+  text.style.textAlign=scene.kind==='v344-center-text'?'center':'';
+  meta.textContent=(scene.storyDay?scene.storyDay+'일차 · ':'')+(at+1)+' / '+rows.length;
+  next.textContent='다음';
+ };
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();cleanup()}else if(e.key==='Enter'||e.key===' '){if(document.activeElement!==close){e.preventDefault();show()}}};
+ close.onclick=cleanup;next.onclick=show;document.addEventListener('keydown',onKey);show();close.focus();
+}
+
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
  const modal=document.createElement('dialog');modal.className='v742-detail';modal.setAttribute('aria-label',title+' 엔딩 상세');
@@ -7356,7 +7513,7 @@ function v742EndingDetail(id,title,card,end){
  add('div','v742-kicker','[신도] 엔딩 도감');add('h2','v742-title',title);
  const src=v740EndingArt(id);if(src){const img=add('img','v742-art');img.alt=title+' 엔딩 일러스트';img.onerror=()=>img.remove();img.src=src;}
  add('p','v742-desc',V742_ENDING_DESCRIPTIONS[id]||'');
- add('div','v742-stat-label','전체 엔딩 도달 횟수 중 이 엔딩의 비율');const stat=add('div','v742-stat','--.--%');
+ add('div','v742-stat-label','전체 엔딩 도달 횟수 중 이 엔딩의 비율');const stat=add('div','v742-stat','--.--%');const replay=add('button','v742-replay-button','원본 대사·연출 다시 보기');replay.type='button';replay.onclick=e=>{e.stopPropagation();v866ReplayEnding(id,title,card,end);};
  if(!v585Testing())window.SHINDO_endingStatsV823?.percentage(id).then(value=>{if(modal.isConnected&&value!==null)stat.textContent=value;}).catch(()=>{});
  const close=add('button','v742-close','닫기');close.type='button';close.onclick=e=>{e.stopPropagation();modal.close();};
  modal.addEventListener('click',e=>e.stopPropagation());modal.addEventListener('close',()=>{modal.remove();if(card.isConnected)card.focus();});
@@ -7446,7 +7603,7 @@ const v739CollectionStyle=document.createElement('style');
 v739CollectionStyle.textContent=`
 #shindo-vn .v739-ending-card.is-unlocked{cursor:pointer}
 #shindo-vn .v739-ending-card:focus-visible{outline:2px solid #aaa;outline-offset:-3px}
-#shindo-vn .v742-detail{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid #444;border-radius:10px;background:#191919;color:#eee;padding:24px;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;margin:auto;}
+.v742-replay-button{width:100%;margin-top:4px;padding:12px 14px;border:1px solid #777;border-radius:10px;background:#292929;color:#fff;font:inherit;font-weight:700;cursor:pointer}.v742-replay-button:hover{background:#3a3a3a}#shindo-vn .v742-detail{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:85dvh;overflow:auto;border:1px solid #444;border-radius:10px;background:#191919;color:#eee;padding:24px;text-align:center;font-family:Pretendard,sans-serif;letter-spacing:-.04em;margin:auto;}
 #shindo-vn .v742-detail::backdrop{background:rgba(0,0,0,.8)}
 #shindo-vn .v742-kicker,#shindo-vn .v742-stat-label{font-size:13px;line-height:1.5;color:#aaa}
 #shindo-vn .v742-title{font-size:30px;line-height:1.3;color:#D50000;margin:8px 0 0}
