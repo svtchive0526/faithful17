@@ -102,3 +102,9 @@
  #sh-settings-overlay .v856-foot{padding-top:9px;padding-bottom:9px}
  #sh-settings-overlay .v856-detail-sheet{padding:16px}
 }
+
+/* V879: unify the two ending-detail actions without changing gallery controls. */
+#sh-settings-overlay .v856-detail-sheet .v856-stat{margin-bottom:32px!important}
+#sh-settings-overlay .v856-detail-sheet button.v856-dark-button{display:block;width:100%;min-height:44px;padding:11px 15px!important;background:#292929!important;border:1px solid #454545!important;border-radius:6px!important;color:#eee!important;font:inherit!important;font-weight:500!important;line-height:1.4!important;letter-spacing:inherit!important;text-align:center;box-shadow:none!important;box-sizing:border-box}
+#sh-settings-overlay .v856-detail-sheet button.v856-replay-button{margin:0 0 16px!important}
+#sh-settings-overlay .v856-detail-sheet button.v856-dark-button:not(.v856-replay-button){margin:0!important}
