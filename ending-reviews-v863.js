@@ -104,6 +104,8 @@ function initPublic(){
   finally{busy=false;submit.disabled=false;submit.textContent='후기 접수하기'}
  });
  renderCards();loadPublic();
+ window.addEventListener('focus',()=>void loadPublic());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)void loadPublic()});
  const initial=new URLSearchParams(location.search).get('ending');if(byId[initial])select(initial);
 }
 function initAdmin(){
@@ -119,7 +121,7 @@ function initAdmin(){
    head.append(title,meta);card.append(head,el('p','admin-text',String(row.content||'')));
    const actions=el('div','admin-actions'),label=el('label','', '상태'),select=document.createElement('select'),save=el('button','secondary','상태 저장'),note=el('span','save-status');
    for(const [value,name] of [['admin_only','관리자공개'],['public','전체공개'],['hidden','보류']]){const option=new Option(name,value);option.selected=value===row.status;select.append(option)}
-   save.type='button';save.addEventListener('click',async()=>{save.disabled=true;note.textContent='저장 중…';try{await api('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:{status:select.value,reviewed_at:new Date().toISOString()},token,prefer:'return=minimal'});note.textContent='저장 완료';await load(page)}catch(_){note.textContent='저장 실패'}finally{save.disabled=false}});
+   save.type='button';save.addEventListener('click',async()=>{save.disabled=true;note.textContent='저장 중…';try{const updated=await api('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:{status:select.value,reviewed_at:new Date().toISOString()},token,prefer:'return=representation'});if(!Array.isArray(updated)||updated[0]?.status!==select.value)throw Error('Status update was not confirmed');note.textContent='저장 완료';await load(page)}catch(_){note.textContent='저장 실패'}finally{save.disabled=false}});
    label.append(select);actions.append(label,save,note);card.append(actions);list.append(card);
   }
  }
