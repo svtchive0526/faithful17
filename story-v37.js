@@ -25,10 +25,17 @@
  function writeRecord(record){
   return db().then(database=>new Promise((resolve,reject)=>{
    const tx=database.transaction([STORE,LOG],'readwrite');let req,failure;
-   tx.oncomplete=()=>resolve({...record,id:req.result});
+   let existing;
+   tx.oncomplete=()=>resolve(existing||{...record,id:req.result});
    tx.onabort=()=>reject(failure||tx.error||new Error('Save aborted'));
-   const last=tx.objectStore(LOG).openCursor(null,'prev');
-   last.onsuccess=()=>{try{record={...record,transcriptId:last.result?.primaryKey||0};req=tx.objectStore(STORE).add(record)}catch(error){failure=error;tx.abort()}};
+   const insert=()=>{const last=tx.objectStore(LOG).openCursor(null,'prev');
+    last.onsuccess=()=>{try{record={...record,transcriptId:last.result?.primaryKey||0};req=tx.objectStore(STORE).add(record)}catch(error){failure=error;tx.abort()}};};
+   // Keep only the first phase entry in the surviving timeline, including page reloads.
+   if(record.v883SuccessPhase){
+    const cursor=tx.objectStore(STORE).openCursor(null,'prev');
+    cursor.onsuccess=()=>{const c=cursor.result;if(!c){insert();return;}
+     if(c.value.day===record.day&&c.value.v883SuccessPhase===record.v883SuccessPhase){existing=c.value;return;}c.continue();};
+   }else insert();
   }));
  }
  function add(record){
@@ -42,9 +49,9 @@
   });
   tail=run.catch(()=>{});return run;
  }
- async function list(){if(testing())return [];await tail;const database=await db();return new Promise((resolve,reject)=>{
+ async function list(includeSuccessPhases=false){if(testing())return [];await tail;const database=await db();return new Promise((resolve,reject)=>{
   const tx=database.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();
-  tx.oncomplete=()=>resolve(req.result.sort((a,b)=>b.id-a.id));tx.onabort=()=>reject(tx.error||new Error('Read aborted'));
+  tx.oncomplete=()=>resolve(req.result.filter(r=>includeSuccessPhases===true||!r.v883SuccessPhase).sort((a,b)=>b.id-a.id));tx.onabort=()=>reject(tx.error||new Error('Read aborted'));
  });}
  // V497-3: serialize destructive archive operations with saves.
  function prune(id,apply,rollback){
@@ -3027,6 +3034,7 @@ function v450FadeDay4Dawn({attend}){
 function v450BeginDay4PrayerFade(){v471Move(V578_AT(219));}
 // V406: Existing Day-4 morning menu, now shown after the offering story.
 function v312StopBeforeOffering(){
+ v883CapturePhase(4,'morning');
  // Day 4 morning begins only after the Day 4 dawn prayer outcome is recorded.
  localStorage.setItem('shindo_current_story_day_v109','4');
  localStorage.setItem(V219_MODE_KEY,'1');
@@ -9831,7 +9839,7 @@ function v277CaptureDay3Snapshot(){
  try{localStorage.setItem(V277_DAY3_SNAPSHOT,JSON.stringify({index,state}))}catch(err){console.warn('3일차 시작 상태 저장 실패',err)}
 }
 // Normal ending restart: retain authenticated mail/browser state.
-function restartFromDay1(){localStorage.removeItem('shindo_v703_day11_fanatic_target');localStorage.removeItem(V662_KEY);v653Cleanup();v632EscapeStop();v631StopSkip();if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
+function restartFromDay1(){v883Captured.clear();localStorage.removeItem('shindo_v703_day11_fanatic_target');localStorage.removeItem(V662_KEY);v653Cleanup();v632EscapeStop();v631StopSkip();if(v585Testing()){v585ExitTest();return;}v585Reset();localStorage.removeItem(V585_DOOR_RESULT);v573CancelDay11Transition();v576DoorScene=null;stopGongyangBell();v558LeaderStop();v559TapeReset();v564FootReset();if(v576AfternoonActive()||v554AfternoonActive())localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V554_KEY);localStorage.removeItem(V583_RECORDING_KEY);localStorage.removeItem(V572_LEADER_DAYS_KEY);v524Clear();localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem('shindo_day5_living_hint_seen_v476');
  localStorage.removeItem(V474_SUB_ITEMS_KEY);
  localStorage.removeItem(V779_PENDING);localStorage.removeItem('shindo_phone_tutorial_items_v623');
  localStorage.removeItem(V473_FLOOR_NO_KEY_SEEN);v473CancelBgmOutro();
@@ -10284,6 +10292,7 @@ function v219StartLocation(room, selectedDay){
  index=v651RepeatDestination(room,currentMorningDay,dest);locked=false;save();render();
 }
 function v219ShowDay3MorningMenu(){
+ v883CapturePhase(3,'morning');
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
  const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>v514RoomAvailable(room,v421MorningDay()));
@@ -10357,7 +10366,7 @@ function getMorningAffinityDay(){
  return v421MorningDay();
 }
 function showDay2Choice(type){locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';let el=overlay.querySelector('.shindo-choices');if(!el){el=document.createElement('div');el.className='shindo-choices';overlay.appendChild(el)}
- const prayer=type==='prayer';const options=prayer?['새벽기도에 참석한다','새벽기도에 참석하지 않는다']:['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>v514RoomAvailable(room,2));
+ const prayer=type==='prayer';if(!prayer&&scenes[index]?.kind==='day2-morning-choice')v883CapturePhase(2,'morning');const options=prayer?['새벽기도에 참석한다','새벽기도에 참석하지 않는다']:['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>v514RoomAvailable(room,2));
  el.classList.toggle('shindo-morning-grid',!prayer);
  el.innerHTML='<h2>'+(prayer?'새벽기도에 참석할까?':'오전 활동이다. 어디로 가볼까?')+'</h2>'+(prayer?options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join(''):'<div class="shindo-morning-options">'+options.map((t,i)=>'<button data-choice="'+(i+1)+'">'+t+'</button>').join('')+'</div>');el.style.display='flex';
  el.querySelectorAll('[data-choice]').forEach(b=>b.onclick=e=>{e.stopPropagation();
@@ -10724,6 +10733,7 @@ function showV178Holding(type){
  if(type==='deny'){
   const day6=v480Day6Active(),day5=v453Day5Active(),day4=v407Day4Active(),day3=v293Active();
   const activityDay=day6?v510ReuseDay():day5?5:day4?4:day3?3:2;
+  if(v883AfternoonMenuAnchor(scenes[index]))v883CapturePhase(activityDay,'afternoon');
   // V458: never remove a whole location merely because it was visited.
   // [그냥 자자] is offered every afternoon, regardless of visit/item history.
   const allOptions=activityDay===2?
@@ -11180,6 +11190,7 @@ function v411ShowMorningContinuation(){
  localStorage.setItem(V219_MODE_KEY,'1');
  locked=true;box.style.display='none';portrait.hidden=true;areaSkipButton.hidden=true;
  const el=overlay.querySelector('.shindo-choices');if(!el)return;
+ v883CapturePhase(d,'morning');
  const choices=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>v514RoomAvailable(room,d));
  el.classList.add('shindo-morning-grid');
  el.innerHTML='<h2>'+d+'일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+choices.map((name,i)=>'<button data-v411-location="'+i+'">'+name+'</button>').join('')+'</div>';
@@ -13701,6 +13712,7 @@ function v452HoldDay5PrayerHall(){
  },2000);
 }
 function v452ShowDay5Morning(){
+ v883CapturePhase(5,'morning');
  if(!v452Day5RainFading)v452StopDay5Rain();
  v452StopDay5Bell();
  localStorage.setItem('shindo_current_story_day_v109','5');
@@ -13964,6 +13976,7 @@ function v478ShowDay6PrayerHold(){
  },3000);
 }
 function v478ShowDay6Morning(){
+ v883CapturePhase(6,'morning');
  localStorage.setItem('shindo_current_story_day_v109','6');
  localStorage.setItem(V219_MODE_KEY,'1');
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
@@ -14191,6 +14204,7 @@ function v484ShowPrayerHold(){
  },3000);
 }
 function v484ShowMorning(){
+ v883CapturePhase(7,'morning');
  localStorage.setItem('shindo_current_story_day_v109','7');
  localStorage.setItem(V219_MODE_KEY,'1');
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;
@@ -15242,7 +15256,7 @@ function v514RoomAvailable(room,day){
 }
 function v514CanExorcism(choice,day){return day===8&&!v514Unavailable('석민')&&v441PoliceContact()&&localStorage.getItem('shindo_v509_jeonghan_choice')===String(choice);}
 
-function v513ShowMorning(){const day=v513Day();localStorage.setItem(V219_MODE_KEY,'1');locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
+function v513ShowMorning(){const day=v513Day();if([201].includes(scenes[index]?.v513Seq)||scenes[index]?.v514Seq===223||scenes[index]?.v522Seq===29||scenes[index]?.v550Seq===461||scenes[index]?.v571Seq===37||scenes[index]?.v582Seq===47)v883CapturePhase(day,'morning');localStorage.setItem(V219_MODE_KEY,'1');locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
  const places=['기도관','예술당','생활관','본당','고해소','공양실'].filter(room=>v514RoomAvailable(room,day));
  let menu=overlay.querySelector('.shindo-choices');if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
  menu.classList.remove('shindo-prayer-grid','shindo-art-grid');menu.classList.add('shindo-morning-grid');menu.innerHTML='<h2>'+day+'일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((room,i)=>'<button type="button" data-v513-room="'+i+'">'+room+'</button>').join('')+'</div>';menu.style.display='flex';
@@ -20287,6 +20301,53 @@ function v815EntryAt(at){
  if(!v815EntryMap){v815EntryMap=new Map();for(const entry of v4972Entries())if(!v815EntryMap.has(entry[0]))v815EntryMap.set(entry[0],entry);}
  return v815EntryMap.get(at);
 }
+// V883: real, pre-choice snapshots, hidden from ordinary archive readers.
+// Do not invent a checkpoint for a skipped or already-passed phase.
+const V883_PHASES=Object.freeze([['intro','도입'],['morning','오전활동'],['confession','고해소'],['afternoon','오후활동']]);
+const v883Captured=new Set();
+let v883ScenePhaseMap=null;
+function v883CapturePhase(day,phase){
+ if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!Number.isInteger(day)||day<1||day>13||!['morning','confession','afternoon'].includes(phase))return;
+ if(v4973BeforeRender?.index!==index||v883Captured.has(day+':'+phase))return;
+ const key=day+':'+phase;
+ try{
+  const record=v4972Snapshot('auto',V883_PHASES.find(x=>x[0]===phase)[1],day,index,1);
+  record.v883SuccessPhase=phase;record.v843RetryOnly=true;v4973Validate(record);
+  v883Captured.add(key);
+  window.SHINDO_saveArchiveV497.add(record).catch(error=>{v883Captured.delete(key);v4975cAutoFailure(error);});
+ }catch(error){v4975cAutoFailure(error);}
+}
+function v883CaptureScenePhase(scene){
+ if(!v883ScenePhaseMap){
+  v883ScenePhaseMap=new Map([
+   [v282FindCheckpointScene('day1_confession'),[1,'confession']],
+   [EVENING_DAY2_START,[2,'confession']],[V291_DAY3_PM_START,[3,'confession']],
+   [V316_PM_START,[0,'confession']],
+   [V507_AT(178),[7,'confession']],[V510_AT(28),[7,'confession']],
+   [V519_AT(331),[8,'confession']],[V520_AT(389),[8,'confession']],
+   [V522_AT(30),[9,'confession']],[V553_AT(518),[10,'confession']],
+   [V576_AT(59),[11,'confession']],[V576_AT(114),[12,'confession']],[V700_AT(1335),[13,'confession']],
+   [V509_AT(258),[7,'afternoon']],[V522_AT(65),[9,'afternoon']],
+   [V585_AT(149),[12,'afternoon']]
+  ].filter(([at])=>Number.isInteger(at)&&at>=0&&scenes[at]));
+ }
+ const phase=v883ScenePhaseMap.get(index);
+ if(phase){const day=phase[0]||Number(localStorage.getItem(V316_PM_DAY_KEY));if(phase[0]||[4,5,6].includes(day))v883CapturePhase(day,phase[1]);}
+}
+// Only authored afternoon selection anchors qualify, not a later return from
+// a sub-menu. Some days/routes have no separate afternoon choice.
+function v883AfternoonMenuAnchor(scene){
+ return (scene?.kind==='v178-hold'&&scene.v178Hold==='deny')||
+  ['v293-night-choice','v407-day4-activity-choice','v452-day5-afternoon-checkpoint','v480-day6-afternoon-choice'].includes(scene?.kind)||
+  scene?.v510Seq===109||scene?.v519Seq===388||scene?.v520Seq===451||
+  [55,56].includes(scene?.v524Seq)||scene?.v554Seq===561||scene?.v576Seq===113;
+}
+function v883PhaseRecord(records,day,phase){
+ const candidates=records.filter(r=>r.day===day&&r.type==='auto'&&(phase==='intro'?
+  !r.v843RetryOnly&&(day===13?r.index===V698_AT(1272):v751DayOpening(r.index)===day||(day===5&&r.index===V452_DAY5_INTRO_START)||(day===6&&r.index===V478_DAY6_INTRO_START)):
+  r.v883SuccessPhase===phase));
+ return candidates.sort((a,b)=>Number(b.id)-Number(a.id)).find(r=>{try{v4973Validate(r);return true;}catch(_){return false;}});
+}
 function v4972EntryHook(scene){
  if(v585Testing())return;
  try{
@@ -20302,6 +20363,7 @@ function v4972EntryHook(scene){
      (scene.eveningBranch&&eveningBranch&&scene.eveningBranch!==eveningBranch)||
      (scene.v316Confession&&scene.v316Days&&!scene.v316Days.includes(Number(localStorage.getItem(V316_PM_DAY_KEY))||4))||
      (scene.v291Branch&&localStorage.getItem(V291_DAY3_PM_BRANCH_KEY)!==String(scene.v291Branch)))return;
+  v883CaptureScenePhase(scene);
   const prior=v4972Cursor();
   const opening=v751DayOpening(index);
   const match=opening?[index,'도입',opening]:scene.v797Entry?[index,scene.v797Entry,scene.storyDay]:scene.v750Entry?[index,scene.v750Entry,scene.storyDay]:v815EntryAt(index);
@@ -20389,7 +20451,7 @@ window.SHINDO_v4973Restore=async(id,retryContext=null)=>{v632EscapeStop();v631St
  v4973Restoring=true;
  let prior,priorResume,priorCursor;
  try{
-  const records=await window.SHINDO_saveArchiveV497.list();
+  const records=await window.SHINDO_saveArchiveV497.list(id!=null);
   const target=id==null?records[0]:records.find(r=>r.id===id);
   const source=v4973Validate(target);
   await window.SHINDO_saveArchiveV497.prune(target.id,record=>{
@@ -20637,7 +20699,7 @@ function v798SaveDay(record){
  return Number.isInteger(day)&&day>=1?day+'일차/'+v726Weekday(day):'일차 미확인';
 }
 function v798SaveLocation(record){
- return (record.place||'장소 미확인')+(record.step&&!(record.type==='auto'&&record.place==='도입')?' · '+record.step+'번째 대사':'');
+ return (record.place||'장소 미확인')+(record.step&&!record.v883SuccessPhase&&!(record.type==='auto'&&record.place==='도입')?' · '+record.step+'번째 대사':'');
 }
 function v798SaveStamp(record){
  const date=new Date(record.createdAt);
@@ -20647,7 +20709,7 @@ function v798SaveRows(records,type){
  // One column. Keep every record (including more than one manual save per day).
  return records.filter(r=>r.type===type&&!r.v843RetryOnly).sort((a,b)=>Number(a.day)-Number(b.day)||Number(b.createdAt)-Number(a.createdAt));
 }
-async function v778ChooseSave(group){
+async function v778ChooseSave(group,successPhases=false){
  if(overlay.querySelector('.v778-save-picker')||v4973Restoring)return;
  const create=(tag,cls='',text='')=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text)el.textContent=text;return el;};
  const button=(cls,text)=>{const b=create('button',cls,text);b.type='button';return b;};
@@ -20655,16 +20717,17 @@ async function v778ChooseSave(group){
  const sheet=create('section','v798-save-sheet'),header=create('header','v798-save-header'),heading=create('h3','','시점 선택하여 다시 하기');
  heading.id='v798-save-heading';
  const close=button('v798-save-close','닫기');header.append(heading,close);sheet.append(header);
- const tabs=create('div','v798-save-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','저장 종류');
+ const tabs=create('div','v798-save-tabs'+(successPhases?' v883-phase-tabs':''));tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','저장 종류');
  const list=create('div','v778-save-list','저장 목록을 불러오는 중…');list.id='v798-save-list';list.setAttribute('role','tabpanel');
- const tabButtons={};
- for(const [type,label] of [['auto','자동저장'],['manual','직접저장']]){
-  const tab=button('v798-save-tab',label);tab.id='v798-tab-'+type;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',list.id);tab.setAttribute('aria-selected',String(type==='auto'));tab.tabIndex=type==='auto'?0:-1;tab.disabled=true;tabButtons[type]=tab;tabs.append(tab);
+ const tabButtons={},initialTab=successPhases?'phase':'auto';
+ const tabTypes=successPhases?[['phase','일차별 시점'],['auto','자동저장'],['manual','직접저장']]:[['auto','자동저장'],['manual','직접저장']];
+ for(const [type,label] of tabTypes){
+  const tab=button('v798-save-tab',label);tab.id='v798-tab-'+type;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',list.id);tab.setAttribute('aria-selected',String(type===initialTab));tab.tabIndex=type===initialTab?0:-1;tab.disabled=true;tabButtons[type]=tab;tabs.append(tab);
  }
- list.setAttribute('aria-labelledby',tabButtons.auto.id);
+ list.setAttribute('aria-labelledby',tabButtons[initialTab].id);
  sheet.append(tabs,list);panel.append(sheet);
  const end=group?.closest('.shindo-ending'),oldInert=end?.inert,priorFocus=document.activeElement;
- let modal=null,busy=false,records=[],activeTab='auto';
+ let modal=null,busy=false,records=[],activeTab=initialTab;
  const dismiss=()=>{if(busy)return;if(modal){modal.cancel();return;}panel.remove();if(end)end.inert=oldInert;if(priorFocus?.isConnected)priorFocus.focus({preventScroll:true});};
  close.onclick=dismiss;
  const openConfirm=(record,trigger)=>{
@@ -20673,7 +20736,7 @@ async function v778ChooseSave(group){
   card.setAttribute('role','alertdialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','v798-confirm-title');card.setAttribute('aria-describedby','v798-confirm-note');
   const title=create('h3','',v798SaveDay(record)+'로 이동하시겠습니까?');title.id='v798-confirm-title';
   const destination=create('p','v798-confirm-destination',v798SaveLocation(record));
-  const note=create('p','v798-confirm-note','이 시점 이후의 저장 기록은 삭제됩니다.');note.id='v798-confirm-note';
+  const note=create('p','v798-confirm-note',successPhases?'이 시점 이후의 저장 기록은 삭제되며, 해금한 엔딩은 유지됩니다.':'이 시점 이후의 저장 기록은 삭제됩니다.');note.id='v798-confirm-note';
   const actions=create('div','v798-confirm-actions'),cancel=button('v798-confirm-cancel','취소'),accept=button('v798-confirm-accept','이동');
   actions.append(cancel,accept);card.append(title,destination,note,actions);layer.append(card);panel.append(layer);sheet.inert=true;
   const dismissConfirm=()=>{if(busy)return;layer.remove();modal=null;sheet.inert=false;if(trigger.isConnected)trigger.focus({preventScroll:true});};
@@ -20690,6 +20753,14 @@ async function v778ChooseSave(group){
   activeTab=type;
   for(const [name,tab] of Object.entries(tabButtons)){tab.setAttribute('aria-selected',String(name===type));tab.tabIndex=name===type?0:-1;}
   list.setAttribute('aria-labelledby',tabButtons[type].id);list.replaceChildren();list.scrollTop=0;
+  if(type==='phase'){
+   list.append(create('p','v883-phase-note','실제로 저장된 시점만 선택할 수 있습니다. 이전 버전에서 지나간 활동 또는 없는 활동은 비활성화됩니다.'));
+   for(let day=1;day<=13;day++){
+    const row=create('article','v883-phase-row'),heading=create('strong','v798-save-day',day+'일차 / '+v726Weekday(day)),grid=create('div','v883-phase-grid');
+    for(const [phase,label] of V883_PHASES){const record=v883PhaseRecord(records,day,phase),b=button('v883-phase-move',label);b.disabled=!record;b.setAttribute('aria-label',day+'일차 '+label+(record?' 이동':' 저장 기록 없음'));if(record)b.onclick=()=>openConfirm(record,b);grid.append(b);}
+    row.append(heading,grid);list.append(row);
+   }return;
+  }
   const rows=v798SaveRows(records,type);
   if(!rows.length){list.append(create('p','v798-save-empty','저장 기록 없음'));return;}
   for(const r of rows){
@@ -20714,7 +20785,7 @@ async function v778ChooseSave(group){
   e.stopPropagation();
   if(e.key==='Escape'){e.preventDefault();dismiss();return;}
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&Object.values(tabButtons).includes(e.target)&&!modal&&!busy){
-   e.preventDefault();const next=activeTab==='auto'?'manual':'auto';renderList(next);tabButtons[next].focus();return;
+   e.preventDefault();const names=tabTypes.map(x=>x[0]),at=names.indexOf(activeTab),next=names[(at+(e.key==='ArrowLeft'?-1:1)+names.length)%names.length];renderList(next);tabButtons[next].focus();return;
   }
   if(e.key!=='Tab')return;
   const scope=modal?modal.card:sheet,focusable=[...scope.querySelectorAll('button:not([disabled])')].filter(b=>b.tabIndex!==-1);
@@ -20725,9 +20796,9 @@ async function v778ChooseSave(group){
  if(end)end.inert=true;
  overlay.append(panel);close.focus({preventScroll:true});
  try{
-  records=await window.SHINDO_saveArchiveV497.list();if(!panel.isConnected)return;
+  records=await window.SHINDO_saveArchiveV497.list(successPhases);if(!panel.isConnected)return;
   for(const tab of Object.values(tabButtons))tab.disabled=false;
-  renderList('auto');
+  renderList(initialTab);
  }catch(err){if(panel.isConnected){list.replaceChildren(create('p','v798-save-empty',err.message||'저장 목록을 불러오지 못했습니다.'));}}
 }
 // V882: successful endings use the existing save archive without rewinding the
@@ -20751,7 +20822,7 @@ function v882AttachSuccessEndingButtons(end,original){
  const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='탈출 시도 일차부터 다시 하기';
  group.append(pick,retry);
  let busy=false;
- pick.onclick=e=>{e.stopPropagation();if(!busy&&!v4973Restoring)v778ChooseSave(group);};
+ pick.onclick=e=>{e.stopPropagation();if(!busy&&!v4973Restoring)v778ChooseSave(group,true);};
  retry.onclick=async e=>{
   e.stopPropagation();if(busy||v4973Restoring||overlay.querySelector('.v778-save-picker'))return;
   busy=true;for(const b of [original,pick,retry])b.disabled=true;
@@ -20805,6 +20876,12 @@ const v4973EndingStyle=document.createElement('style');v4973EndingStyle.textCont
 #shindo-vn .v778-save-picker button:disabled{opacity:.45;cursor:default}
 #shindo-vn .v778-save-picker .v798-save-close{min-width:62px}
 #shindo-vn .v798-save-tabs{display:grid;grid-template-columns:1fr 1fr;flex:none;gap:4px;border-radius:999px;padding:4px;background:#191919}
+#shindo-vn .v798-save-tabs.v883-phase-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+#shindo-vn .v798-save-tabs.v883-phase-tabs button{padding-inline:4px;font-size:13px}
+#shindo-vn .v883-phase-row{display:flex;flex-direction:column;gap:9px;flex:none;padding:12px;border:1px solid #383838;border-radius:9px;background:#191919}
+#shindo-vn .v883-phase-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#shindo-vn .v883-phase-grid button{border-radius:8px;padding:8px 4px;white-space:normal}
+#shindo-vn .v883-phase-note{margin:0;padding:4px 4px 7px;color:#aaa;font-size:12px;line-height:1.5}
 #shindo-vn .v798-save-tabs .v798-save-tab{border-color:transparent;background:transparent;color:#aaa}
 #shindo-vn .v798-save-tabs .v798-save-tab[aria-selected="true"]{background:#363636;border-color:#555;color:#fff}
 #shindo-vn .v778-save-list{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#555 transparent}
@@ -22811,6 +22888,7 @@ function v698Control(scene){
  if(scene.v700ConfessionEnd){v471FadeJump(v652Entry(true));return;}
 }
 function v698Morning(){
+ v883CapturePhase(13,'morning');
  const places=Object.keys(V699_ROOMS);
  v554Hide();locked=true;areaSkipButton.hidden=true;
  let menu=overlay.querySelector('.shindo-choices');if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu);}
@@ -24189,7 +24267,7 @@ function v803AdvanceEmpty(scene){
 
 // V855: normalize the day for every reader of the existing archive.
 const v855RawSaveList=window.SHINDO_saveArchiveV497.list;
-window.SHINDO_saveArchiveV497.list=async()=> (await v855RawSaveList()).map(v855SaveRecord);
+window.SHINDO_saveArchiveV497.list=async(includeSuccessPhases=false)=> (await v855RawSaveList(includeSuccessPhases)).map(v855SaveRecord);
 window.SHINDO_readEndingCollectionV856=v856EndingCollection;
 v589CompleteTestRestore();
 v585InstallFeedback();
