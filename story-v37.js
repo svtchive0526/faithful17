@@ -7360,6 +7360,86 @@ const V874_GUNSHOT_REPLAY_ROUTES=Object.freeze([
  Object.freeze({key:'gate',label:'정문을 넘는다.',first:599,last:634,escapeHide:'stairs',stairsExit:'office',finalExit:'gate'})
 ]);
 function v874GunshotRoute(key){return V874_GUNSHOT_REPLAY_ROUTES.find(r=>r.key===key)||null;}
+// V875: faithful success-ending paths, including original conditional epilogues.
+// The selected conditions exist only in the replay frame, not in live saves.
+const V875_SUCCESS_IDS=new Set(['salvation','flight','judgment','escape']);
+const V875_POLICE=['정한','순영','석민','승관'];
+const V875_PRIESTS=['명호','준휘','한솔'];
+function v875IsSuccess(id){return V875_SUCCESS_IDS.has(id);}
+function v875SuccessSpec(id,route){
+ if(!v875IsSuccess(id))return null;
+ const opt=route&&typeof route==='object'?route:{};
+ const police=id==='judgment'||id==='escape';
+ const people=id==='judgment'?[...V875_POLICE]:id==='escape'?(Array.isArray(opt.people)?V875_POLICE.filter(n=>opt.people.includes(n)):['정한','석민','승관']):[];
+ if(id==='escape'&&(people.length<1||people.length>3))return null;
+ const pattern=id==='flight'?(opt.pattern||'partial-low'):'full-high';
+ const values={'partial-low':[8,80],'partial-high':[8,100],'full-low':[10,80],'full-high':[10,100]};
+ if(id==='flight'&&!['partial-low','partial-high','full-low'].includes(pattern))return null;
+ const [count,aff]=values[pattern];
+ const deadPriests=id==='flight'&&Array.isArray(opt.deadPriests)?V875_PRIESTS.filter(n=>opt.deadPriests.includes(n)):[];
+ return {id,police,people,pattern,count,aff,deadPriests,reunion:opt.reunion!==false};
+}
+function v875SuccessPlan(spec){
+ if(!spec)return [];
+ const {id,police,people,reunion,count,aff,deadPriests}=spec,order=[];
+ const push=(at,field,n)=>{
+  if(!Number.isInteger(at)||!scenes[at]||(field&&scenes[at][field]!==n)||order.includes(at))throw Error('V875 invalid replay scene '+n);
+  order.push(at);
+ };
+ const span=(at,first,last,field,allowed=()=>true)=>{for(let n=first;n<=last;n++)if(allowed(n))push(at(n),field,n);};
+ try{
+  if(!police){
+   span(V600_AT,635,694,'v587Seq');
+   const title=id==='salvation'?695:696,epilogue=id==='salvation'?'구원':'탈출';
+   push(V600_AT(title),'v587Seq',title);
+   push(V600_EPILOGUE[epilogue],'v587Pending','epilogue-'+epilogue);
+   if(id==='salvation'){
+    span(V603_AT,697,744,'v587Seq');
+    if(reunion)span(V603_AT,745,795,'v587Seq');
+    span(V603_AT,796,822,'v587Seq');
+   }else{
+    const allowed=n=>v643Allowed(n,count,aff,name=>deadPriests.includes(name));
+    span(V643_AT,904,953,'v587Seq',allowed);
+    if(reunion)span(V603_AT,745,795,'v587Seq');
+    span(V643_AT,954,1019,'v587Seq',allowed);
+   }
+  }else{
+   if(people.includes('순영'))for(const n of v686Order(people))push(V686_AT(n),'v652Seq',n);
+   for(const row of V684_ROWS)if(v684Allowed(row,people)&&(!people.includes('순영')||row.v652Seq>988))push(V684_AT(row.v652Seq),'v652Seq',row.v652Seq);
+   const judgment=id==='judgment',titleSeq=judgment?1028:1029,epSeq=judgment?1030:1031;
+   if(scenes[order[order.length-1]]?.v652Seq!==titleSeq)throw Error('V875 incorrect police title');
+   push(V684_AT(epSeq),'v652Seq',epSeq);
+   const at=judgment?V693_AT:V694_AT,art=judgment?1181:1240;
+   let next=at(judgment?1122:1184);
+   for(let i=0;i<200;i++){
+    const row=scenes[next];if(!row?.v693Seq||!!row.v694Escape===judgment)throw Error('V875 incorrect police epilogue');
+    push(next,'v693Seq',row.v693Seq);
+    if(row.v693Seq===art)break;
+    next=v693Next(row,people,reunion);
+   }
+   if(scenes[order[order.length-1]]?.v693Seq!==art)throw Error('V875 incomplete police epilogue');
+   span(at,art+1,art+2,'v693Seq');
+  }
+  return order;
+ }catch(error){console.error('[SHINDO V875]',error);return [];}
+}
+function v875ApplySuccessState(spec){
+ const {police,people,count,aff,deadPriests,reunion}=spec;
+ const statuses={};
+ for(const name of [...deadPriests,...(police?V875_POLICE.filter(n=>!people.includes(n)):[])])statuses[name]='사망';
+ if(reunion)statuses['민규']='실종';
+ localStorage.setItem('shindo_character_status_v299',JSON.stringify(statuses));
+ localStorage.setItem('shindo_affinity_v107',JSON.stringify({'조슈아':aff}));
+ localStorage.setItem('shindo_evidence_items_v105',JSON.stringify(V582_ENDING_ITEMS.slice(0,count)));
+ localStorage.setItem('shindo_current_story_day_v109',police?'12':'13');
+ localStorage.setItem('shindo_seungkwan_truth_branch_v177',police?'1':'2');
+ localStorage.setItem('shindo_joshua_known_v160','1');
+ seungkwanTruthBranch=police?1:2;joshuaRevealed=true;
+ for(const name of V637_NAMES)window.SHINDO_markCharacterMet?.(name);
+ if(police){
+  localStorage.setItem('shindo_police_coop_v178','1');seungkwanRevealed=true;v183UnlockPoliceTeam();
+ }else v585DoorSet({opened:true,failures:0,searchVisited:V587_SEARCH.map(x=>x[1]),escapeHide:'stairs',stairsExit:'office',finalExit:'exit'});
+}
 function v866ReplayRanges(id,route='room'){
  const ranges=[],endAt=(start,p)=>{
   if(!Number.isInteger(start))return null;
@@ -7394,12 +7474,13 @@ function v866ReplayRanges(id,route='room'){
    if(scenes[start]?.v587Seq===branch.first&&scenes[end-1]?.v587Seq===branch.last&&scenes[end-1]?.kind==='v587-control')add(start,end,branch.label);
   }
  }else if(id==='opan')add(V587_START,endAt(V587_START,s=>s.v587Seq===903),'탈출 실패 엔딩 원본');
- else if(id==='salvation'||id==='flight'){
-  const escapeEnd=V600_AT(696);add(V587_START,Number.isInteger(escapeEnd)?escapeEnd+1:V600_START,'탈출 원본');
-  addFilter(s=>s.v693Seq!==undefined||s.v694Escape,'에필로그 원본');
- }else if(id==='judgment'||id==='escape'){
-  add(V684_START,V684_START+(Array.isArray(V684_ROWS)?V684_ROWS.length:0),'경찰 탈출 원본');
-  addFilter(s=>s.v693Seq!==undefined||s.v694Escape,'에필로그 원본');
+ else if(v875IsSuccess(id)){
+  // Keep native traversal order, even across non-contiguous inserted scenes.
+  for(const at of v875SuccessPlan(v875SuccessSpec(id,route))){
+   const last=ranges[ranges.length-1];
+   if(last&&last.end===at)last.end=at+1;
+   else add(at,at+1,'엔딩 원본');
+  }
  }else if(id==='doksil'){
   add(EVENING_DAY2_START,endAt(EVENING_DAY2_START,s=>s.endingRoute==='doksil-day2-info'),'2일차 독실 분기');
   add(V291_DAY3_PM_START,endAt(V291_DAY3_PM_START,s=>s.endingRoute==='doksil-day3-info'),'3일차 독실 분기');
@@ -7554,7 +7635,7 @@ function v868ReplayEnding(id,title,card,end){
    // Only story state + audio/typing settings. Never send the player account,
    // backup secret, analytics identifiers, or any archive / transcript.
    const snapshot={};
-   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'?{}:v4973RawState())){
+   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'||v875IsSuccess(id)?{}:v4973RawState())){
     if(key.startsWith('shindo_')&&!/history|checkpoint|transcript|backup|account|stats|record|analytics|reset|save/i.test(key))snapshot[key]=value;
    }
    snapshot[V739_COLLECTION_PREFIX+id]='1';
@@ -7577,7 +7658,7 @@ function v868ReplayEnding(id,title,card,end){
  v873ReplayDialog=dialog;
  releaseAudio=window.SHINDO_pauseAudioForReplayV873?.();
  window.addEventListener('message',receive);
- frame.src='ending-replay-v874.html?v=874';
+ frame.src='ending-replay-v875.html?v=875';
  watch=setTimeout(()=>{status.textContent='엔딩을 불러오지 못했습니다.';close.textContent='도감으로 돌아가기';},20000);
  return true;
 }
@@ -7603,6 +7684,8 @@ function v873FrameStart(id,title,route='room'){
  if(!window.__SHINDO_REPLAY_FRAME_V873||v868ActualReplay||!v739Unlocked(id))return false;
  const branch=id==='gunshot'?v874GunshotRoute(route):null;
  if(id==='gunshot'&&!branch)return false;
+ const success=v875SuccessSpec(id,route);
+ if(v875IsSuccess(id)&&!success)return false;
  const ranges=v866ReplayRanges(id,route);
  const indexes=[...new Set(ranges.flatMap(({start,end})=>Array.from({length:end-start},(_,n)=>start+n)))];
  if(!indexes.length)return false;
@@ -7613,6 +7696,8 @@ function v873FrameStart(id,title,route='room'){
   localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
   localStorage.setItem('shindo_police_coop_v178','2');
   seungkwanTruthBranch=1;seungkwanRevealed=true;v183UnlockPoliceTeam();prepareV178BellFromGesture();
+ }else if(success){
+  v875ApplySuccessState(success);
  }else if(branch){
   // Canonical general-route Day 13 state in the disposable frame only.
   // Do not inherit incomplete door/choice/death state from current play.
@@ -7626,16 +7711,16 @@ function v873FrameStart(id,title,route='room'){
  // Reuse the real game overlay and original engine advance, including its
  // typewriter, timed scene transitions, native BGM and SFX.
  index=indexes[0];locked=false;currentPortrait='';
- if(branch)v587Unlock();
+ if(branch||success&&!success.police)v587Unlock();
  storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
  document.documentElement.classList.add('v873-replay-only');
  const style=document.createElement('style');style.textContent='.v873-replay-only #shindo-phone-drawer,.v873-replay-only #shindo-phone-dim,.v873-replay-only #shindo-ingame-settings,.v873-replay-only .shindo-restart,.v873-replay-only .v4973-restart-group,.v873-replay-error .shindo-ending{display:none!important}';document.head.append(style);
  document.addEventListener('click',e=>{
-  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot')){e.preventDefault();e.stopImmediatePropagation();}
+  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot'||v875IsSuccess(r.id))){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v873FrameMessage('close');}
-  else if(r.finished){e.preventDefault();e.stopImmediatePropagation();}
+  else if(r.finished||v875IsSuccess(r.id)&&r.matchedEnding&&overlay.querySelector('.shindo-ending')&&['Enter',' ','Spacebar'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  try{render();return true}catch(error){console.error('[SHINDO V873] replay render failed',error);v873FrameFail();return false;}
 }
