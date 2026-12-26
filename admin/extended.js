@@ -1,6 +1,6 @@
 /* Additional analytics: aggregated, administrator-only, no client telemetry. */
 'use strict';
-let ext=null, extSeq=0, neverPage=0;
+let ext=null, backup=null, extSeq=0, neverPage=0;
 const itemNames={...evidence,...ordinary};
 const endList=Object.keys(endings);
 const cleanRows=x=>Array.isArray(x)?x:[];
@@ -89,38 +89,71 @@ function bugs(){
  for(const [kind,id] of [['environment','bugEnv'],['category','bugCategory'],['day','bugDay'],['scene','bugScene'],['version','bugVersion'],['police','bugPolice'],['status','bugStatus']])ranked(id,asMap(groups(kind)),den,{},kind==='scene'?25:Infinity);
  magnitude('bugCalendar',groups('calendar').sort((a,b)=>a.label.localeCompare(b.label)),x=>x.label);
 }
+function backupStats(){
+ if(!backup)return;
+ const total=n(backup.account_total),complete=n(backup.complete_total);
+ const avg=n(backup.avg_endings),median=n(backup.median_endings);
+ $('backupMetrics').replaceChildren(
+  metric('백업 계정',fmt(total),'명'),
+  metric('평균 해금 엔딩',avg.toFixed(2),'개'),
+  metric('중앙 해금 엔딩',median.toFixed(1),'개'),
+  metric('22개 완주',fmt(complete),'명')
+ );
+ $('backupNote').textContent=total
+  ? '완주율 '+ratio(complete,total)+' · 최근 7일 갱신 '+fmt(backup.recent_7_total)+'명 · 최근 30일 갱신 '+fmt(backup.recent_30_total)+'명'
+  : '아직 등록된 플레이어 백업이 없습니다.';
+ const unlocks=Object.fromEntries(cleanRows(backup.ending_unlocks).map(r=>[r.ending,n(r.n)]));
+ rows('backupEndings',endings,unlocks,total,true);
+ const dist=cleanRows(backup.distribution).sort((a,b)=>n(a.unlocked)-n(b.unlocked));
+ table('backupDistribution',['해금 엔딩 수','플레이어 수','비율'],dist.map(r=>[n(r.unlocked)+'개',fmt(r.n),ratio(n(r.n),total)]));
+ const milestones=cleanRows(backup.milestones);
+ table('backupMilestones',['기준','플레이어 수','비율'],milestones.map(r=>[n(r.threshold)+'개 이상',fmt(r.n),ratio(n(r.n),total)]));
+ magnitude('backupCalendar',cleanRows(backup.calendar),r=>r.day);
+}
 function showExtended(tab){
- if(!ext)return;
+ if(tab==='backup'){
+  if(!backup)return;
+  backupStats();
+ }else{
+  if(!ext)return;
  if(tab==='ending'){endingAvg();dist()}
  if(tab==='items'){endingItem();pairs()}
  if(tab==='choices')never();
  if(tab==='characters')characters();
  if(tab==='time')timeline();
  if(tab==='bugs')bugs();
+ }
  $(tab).querySelectorAll('[data-ext-body]').forEach(x=>x.hidden=false);
  $(tab).querySelectorAll('[data-ext-state]').forEach(x=>x.hidden=true);
 }
 function clearExtended(){
- extSeq++;ext=null;neverPage=0;
+ extSeq++;ext=null;backup=null;neverPage=0;
  document.querySelectorAll('[data-ext-body]').forEach(x=>x.hidden=true);
  document.querySelectorAll('[data-ext-state]').forEach(x=>{x.hidden=false;x.textContent='확장 통계를 불러오는 중…'});
  document.querySelectorAll('[data-ext-result]').forEach(x=>x.replaceChildren());
 }
 async function refreshExtended(tab){
  const seq=++extSeq,auth=token,epoch=sessionEpoch,host=$(tab);
+ if(tab==='backup')backup=null;else ext=null;
  const state=host.querySelectorAll('[data-ext-state]');
  if(!host.querySelector('[data-ext-body]'))return;
  state.forEach(x=>{x.hidden=false;x.textContent='확장 통계를 불러오는 중…'});
  try{
-  const result=await post('/rest/v1/rpc/get_shindo_admin_extended_stats_v860',{p_section:tab},auth);
+  const result=tab==='backup'
+   ? await post('/rest/v1/rpc/get_shindo_admin_backup_stats_v862',{},auth)
+   : await post('/rest/v1/rpc/get_shindo_admin_extended_stats_v860',{p_section:tab},auth);
   if(seq!==extSeq||epoch!==sessionEpoch||token!==auth||tab!==activeTab())return;
+  if(tab==='backup'){
+   if(!result||!Array.isArray(result.ending_unlocks)||!Array.isArray(result.distribution)||!Array.isArray(result.milestones))throw Error('Unexpected backup statistics response');
+   backup=result;showExtended(tab);return;
+  }
   if(!result||!Array.isArray(result.ending_items)||!Array.isArray(result.days))throw Error('Unexpected statistics response');
   ext=result;showExtended(tab);
   if(!stats.rollup?.backfill_done&&['choices','characters','time'].includes(tab)){$('status').textContent+=' · 초기 집계 중(부분 통계)'}
  }catch(err){
   if(seq!==extSeq||epoch!==sessionEpoch)return;
   if(err.status===401||err.status===403){signOut('로그인 세션이 만료됐거나 관리자 권한이 없습니다.');return}
-  state.forEach(x=>{x.hidden=false;x.textContent='확장 통계: '+errorLabel(err)+' · 기존 표시 결과는 이전 조회 기준입니다.'});
+  state.forEach(x=>{x.hidden=false;x.textContent='확장 통계: '+(tab==='backup'&&err.status===404?'V862 SQL 설치 필요':errorLabel(err))+' · 기존 표시 결과는 이전 조회 기준입니다.'});
  }
 }
 for(const id of endList)$('endingItemSelect').append(new Option(endings[id],id));
