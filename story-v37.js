@@ -7440,6 +7440,58 @@ function v875ApplySuccessState(spec){
   localStorage.setItem('shindo_police_coop_v178','1');seungkwanRevealed=true;v183UnlockPoliceTeam();
  }else v585DoorSet({opened:true,failures:0,searchVisited:V587_SEARCH.map(x=>x[1]),escapeHide:'stairs',stairsExit:'office',finalExit:'exit'});
 }
+// V876: isolated police Day 7 endings, retaining the original scene controls.
+const V876_SUNJIK_REPLAY_ROUTES=Object.freeze([
+ Object.freeze({key:'lie',label:'7일차 기도관 방문 · 거짓말로 둘러댄다.'}),
+ Object.freeze({key:'missed',label:'7일차 기도관 미방문'})
+]);
+function v876IsDay7Ending(id){return id==='mollak'||id==='sunjik';}
+function v876Day7ReplaySpec(id,route){
+ if(id==='mollak')return {id,day:7};
+ if(id!=='sunjik')return null;
+ const key=route==='room'||route===undefined?'lie':route;
+ return V876_SUNJIK_REPLAY_ROUTES.some(r=>r.key===key)?{id,key,day:key==='missed'?8:7}:null;
+}
+function v876Day7ReplayPlan(spec){
+ if(!spec)return [];
+ const order=[];
+ const push=(at,field,n)=>{
+  if(!Number.isInteger(at)||scenes[at]?.[field]!==n||order.includes(at))throw Error('V876 invalid replay scene '+n);
+  order.push(at);
+ };
+ try{
+  if(spec.id==='sunjik'){
+   const first=spec.key==='lie'?44:91;
+   for(let n=first;n<=109;n++)push(V486_PRAYER_START+n-44,'v486Seq',n);
+   if(scenes[order[order.length-1]]?.kind!=='v486-sunjik-ending')throw Error('V876 wrong Sunjik ending');
+  }else{
+   // Scene 169 is a native skip-control entry: the renderer jumps directly
+   // to 171, omitting both retired lines 169/170. Do not replay 170.
+   for(let n=110;n<=169;n++)push(V503_AT(n),'v503Seq',n);
+   push(V503_AT(171),'v503Seq',171);
+   for(let n=1;n<=5;n++)push(V505_FALL_START+n-1,'v505FallLine',n);
+   push(V503_AT(172),'v503Seq',172);
+   if(scenes[order[order.length-1]]?.kind!=='v503-ending')throw Error('V876 wrong Mollak ending');
+  }
+  return order;
+ }catch(error){console.error('[SHINDO V876]',error);return [];}
+}
+function v876ApplyDay7ReplayState(spec){
+ // This state is only created inside the disposable replay frame.
+ // The original Mollak branch requires a living Jeonghan and Seokmin,
+ // and Jeonghan affinity <50; never inherit the current player's state.
+ localStorage.setItem('shindo_current_story_day_v109',String(spec.day));
+ localStorage.setItem('shindo_character_status_v299','{}');
+ localStorage.setItem('shindo_affinity_locks_v222','{}');
+ localStorage.setItem('shindo_affinity_v107',JSON.stringify({'정한':40,'석민':80,'순영':80,'승관':80}));
+ localStorage.removeItem('shindo_v514_seokmin_failed');
+ localStorage.removeItem('shindo_v509_missed_prayer');
+ localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
+ localStorage.setItem('shindo_police_coop_v178','1');
+ seungkwanTruthBranch=1;seungkwanRevealed=true;
+ for(const name of V637_NAMES)window.SHINDO_markCharacterMet?.(name);
+ v183UnlockPoliceTeam();
+}
 function v866ReplayRanges(id,route='room'){
  const ranges=[],endAt=(start,p)=>{
   if(!Number.isInteger(start))return null;
@@ -7455,8 +7507,13 @@ function v866ReplayRanges(id,route='room'){
  else if(id==='dogodai')add(V178_OFFSET+V178_TARGETS.refuse,endAt(V178_OFFSET+V178_TARGETS.refuse,s=>s.kind==='v178-ending'),'독고다이 엔딩 원본');
  else if(id==='gyeollyeol')add(V205_ESCAPE_START,endAt(V205_ESCAPE_START,s=>s.kind==='v205-bad-ending'),'결렬 엔딩 원본');
  else if(id==='wiban')add(V270_WIBAN_START,V270_WIBAN_START+49,'위반 엔딩 원본');
- else if(id==='sunjik')add(V486_DAY8_DIALOGUE_START,V486_SUNJIK_END+1,'순직 엔딩 원본');
- else if(id==='mollak'){const before=endAt(V503_START,s=>s.v503Seq===171);add(V503_START,before,'몰락 엔딩 원본');add(V505_FALL_START,V505_FALL_START+5,'몰락 일러스트 연출');const titleAt=V503_AT(172);add(titleAt,titleAt+1,'몰락 엔딩 타이틀');}
+ else if(v876IsDay7Ending(id)){
+  for(const at of v876Day7ReplayPlan(v876Day7ReplaySpec(id,route))){
+   const last=ranges[ranges.length-1];
+   if(last&&last.end===at)last.end=at+1;
+   else add(at,at+1,'엔딩 원본');
+  }
+ }
  else if(id==='revenge')addFilter(s=>s.v524Seq!==undefined,'복수 엔딩 원본');
  else if(id==='rapture')addFilter(s=>s.v528Seq!==undefined,'휴거 엔딩 원본');
  else if(id==='fanatic')add(V653_START,endAt(V653_START,s=>s.v653Seq===27),'광신도 엔딩 원본');
@@ -7635,14 +7692,14 @@ function v868ReplayEnding(id,title,card,end){
    // Only story state + audio/typing settings. Never send the player account,
    // backup secret, analytics identifiers, or any archive / transcript.
    const snapshot={};
-   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'||v875IsSuccess(id)?{}:v4973RawState())){
+   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'||v875IsSuccess(id)||v876IsDay7Ending(id)?{}:v4973RawState())){
     if(key.startsWith('shindo_')&&!/history|checkpoint|transcript|backup|account|stats|record|analytics|reset|save/i.test(key))snapshot[key]=value;
    }
    snapshot[V739_COLLECTION_PREFIX+id]='1';
    const settings=window.SHINDO_settings?.get?.();if(settings)snapshot.shindo_game_settings_v620=JSON.stringify(settings);
    frame.contentWindow.postMessage({channel:'shindo-replay-v873',type:'start',id,title,state:snapshot},location.origin);
   }else if(msg.type==='loaded'){
-   clearTimeout(watch);status.textContent=title+' 엔딩 · '+(id==='gunshot'?'분기를 선택해주세요':'재생 시작을 눌러주세요');
+   clearTimeout(watch);status.textContent=title+' 엔딩 · '+(id==='gunshot'||id==='sunjik'?'분기를 선택해주세요':'재생 시작을 눌러주세요');
   }else if(msg.type==='close'){dialog.close();
   }else if(msg.type==='progress'){
    clearTimeout(watch);status.textContent=title+' 엔딩 · '+msg.position+' / '+msg.total;
@@ -7658,7 +7715,7 @@ function v868ReplayEnding(id,title,card,end){
  v873ReplayDialog=dialog;
  releaseAudio=window.SHINDO_pauseAudioForReplayV873?.();
  window.addEventListener('message',receive);
- frame.src='ending-replay-v875.html?v=875';
+ frame.src='ending-replay-v876.html?v=876';
  watch=setTimeout(()=>{status.textContent='엔딩을 불러오지 못했습니다.';close.textContent='도감으로 돌아가기';},20000);
  return true;
 }
@@ -7686,6 +7743,8 @@ function v873FrameStart(id,title,route='room'){
  if(id==='gunshot'&&!branch)return false;
  const success=v875SuccessSpec(id,route);
  if(v875IsSuccess(id)&&!success)return false;
+ const day7=v876Day7ReplaySpec(id,route);
+ if(v876IsDay7Ending(id)&&!day7)return false;
  const ranges=v866ReplayRanges(id,route);
  const indexes=[...new Set(ranges.flatMap(({start,end})=>Array.from({length:end-start},(_,n)=>start+n)))];
  if(!indexes.length)return false;
@@ -7696,6 +7755,8 @@ function v873FrameStart(id,title,route='room'){
   localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
   localStorage.setItem('shindo_police_coop_v178','2');
   seungkwanTruthBranch=1;seungkwanRevealed=true;v183UnlockPoliceTeam();prepareV178BellFromGesture();
+ }else if(day7){
+  v876ApplyDay7ReplayState(day7);
  }else if(success){
   v875ApplySuccessState(success);
  }else if(branch){
@@ -7716,11 +7777,11 @@ function v873FrameStart(id,title,route='room'){
  document.documentElement.classList.add('v873-replay-only');
  const style=document.createElement('style');style.textContent='.v873-replay-only #shindo-phone-drawer,.v873-replay-only #shindo-phone-dim,.v873-replay-only #shindo-ingame-settings,.v873-replay-only .shindo-restart,.v873-replay-only .v4973-restart-group,.v873-replay-error .shindo-ending{display:none!important}';document.head.append(style);
  document.addEventListener('click',e=>{
-  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot'||v875IsSuccess(r.id))){e.preventDefault();e.stopImmediatePropagation();}
+  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot'||v875IsSuccess(r.id)||v876IsDay7Ending(r.id))){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v873FrameMessage('close');}
-  else if(r.finished||v875IsSuccess(r.id)&&r.matchedEnding&&overlay.querySelector('.shindo-ending')&&['Enter',' ','Spacebar'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}
+  else if(r.finished||(v875IsSuccess(r.id)||v876IsDay7Ending(r.id))&&r.matchedEnding&&overlay.querySelector('.shindo-ending')&&['Enter',' ','Spacebar'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  try{render();return true}catch(error){console.error('[SHINDO V873] replay render failed',error);v873FrameFail();return false;}
 }
@@ -7728,6 +7789,7 @@ window.SHINDO_replayEndingV868=v868ReplayEnding;
 window.SHINDO_replayEndingV866=(id,title)=>v868ReplayEnding(id,title,null,null);
 window.SHINDO_startReplayFrameV873=v873FrameStart;
 window.SHINDO_gunshotReplayRoutesV874=()=>V874_GUNSHOT_REPLAY_ROUTES.map(({key,label})=>({key,label}));
+window.SHINDO_sunjikReplayRoutesV876=()=>V876_SUNJIK_REPLAY_ROUTES.map(({key,label})=>({key,label}));
 
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
@@ -14338,9 +14400,13 @@ function v486ShowChoice(){
  if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu)}
  menu.classList.remove('shindo-prayer-grid','shindo-morning-grid','shindo-art-grid');
  menu.innerHTML='<h2>어떻게 할까?</h2><button type="button" data-v486="lie">일단 거짓말로 둘러댄다.</button><button type="button" data-v486="truth">당장 정신차리라고 말한다.</button>';
+ // A Sunjik replay can only take the authored lie branch. In ordinary
+ // gameplay both choices remain available, exactly as before.
+ if(v868ActualReplay?.frame&&v868ActualReplay.id==='sunjik')menu.querySelector('[data-v486="truth"]')?.remove();
  menu.style.display='flex';
  for(const button of menu.querySelectorAll('[data-v486]'))button.onclick=e=>{
   e.stopPropagation();const option=button.dataset.v486;
+  if(v868ActualReplay?.frame&&v868ActualReplay.id==='sunjik'&&option!=='lie')return;
   window.SHINDO_addPlayRecord?.('선택','7일차 기도관: '+button.textContent,7);
   v4974Choice('7일차 기도관: '+button.textContent,7);
   menu.style.display='none';locked=false;index=option==='lie'?V486_LIE_START:V503_START;save();render();
