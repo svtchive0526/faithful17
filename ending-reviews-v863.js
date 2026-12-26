@@ -77,7 +77,15 @@ function initPublic(){
   for(const row of rows){
    const item=el('article','review-item'),meta=el('div','review-meta'),date=el('span','',formatDate(row.created_at));
    meta.append(date);if(row.spoiler)meta.append(el('span','spoiler','스포일러 포함'));
-   item.append(meta,el('div','review-text',String(row.content||'')));list.append(item);
+   const reviewText=el('div','review-text',String(row.content||''));
+   if(row.spoiler){
+    reviewText.classList.add('is-spoiler');reviewText.setAttribute('aria-hidden','true');
+    const reveal=el('button','spoiler-reveal','스포일러 보기');reveal.type='button';
+    reveal.setAttribute('aria-label','스포일러 포함 후기 본문 보기');
+    reveal.addEventListener('click',()=>{reviewText.classList.remove('is-spoiler');reviewText.removeAttribute('aria-hidden');reveal.remove();});
+    item.append(meta,reviewText,reveal);
+   }else item.append(meta,reviewText);
+   list.append(item);
   }
  }
  function select(id){
