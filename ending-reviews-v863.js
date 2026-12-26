@@ -12,7 +12,7 @@ const ENDINGS=[
  ['dogodai','독고다이',''],
  ['gyeollyeol','결렬','story-backgrounds/bg-junhui-ending.png'],
  ['gaekgi','객기','story-illustrations/soonyoung-ending-v687.png'],
- ['doksil','독실',''],
+ ['doksil','독실','story-illustrations/ending-doksil-v864.png'],
  ['tongkwae','통쾌','story-illustrations/ending-tongkwae.png'],
  ['wiban','위반','story-illustrations/ending-wiban-art.png'],
  ['hyungje','형제','story-illustrations/ending-hyungje-minghao.png'],
