@@ -67,6 +67,7 @@
  }
  function record(ending,items){
   if(!official()||!ids.has(ending))return;
+  window.SHINDO_playerBackupV861?.schedule();
   try{
    let r=read(RESULT);
    if(!valid(r)){
