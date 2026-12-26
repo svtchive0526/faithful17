@@ -7353,7 +7353,14 @@ function v856EndingCollection(){
 
 // V866: read-only ending replay from the original scene records.
 // The replay never changes index, saves, unlocks, affinity, or statistics.
-function v866ReplayRanges(id){
+// V874: each fatal escape choice has its own authored, contiguous replay.
+const V874_GUNSHOT_REPLAY_ROUTES=Object.freeze([
+ Object.freeze({key:'room',label:'옆방에 숨는다.',first:471,last:491,escapeHide:'room'}),
+ Object.freeze({key:'window',label:'유리창을 깨고 나간다.',first:513,last:529,escapeHide:'stairs',stairsExit:'window'}),
+ Object.freeze({key:'gate',label:'정문을 넘는다.',first:599,last:634,escapeHide:'stairs',stairsExit:'office',finalExit:'gate'})
+]);
+function v874GunshotRoute(key){return V874_GUNSHOT_REPLAY_ROUTES.find(r=>r.key===key)||null;}
+function v866ReplayRanges(id,route='room'){
  const ranges=[],endAt=(start,p)=>{
   if(!Number.isInteger(start))return null;
   for(let i=start;i<scenes.length;i++)if(p(scenes[i],i))return i+1;
@@ -7378,7 +7385,15 @@ function v866ReplayRanges(id){
   const start=V797_HAEGO_START?.[13]??V797_HAEGO_START?.[12];
   add(start,endAt(start,s=>s.kind==='v797-haego-end'),'해고 엔딩 원본');
  }else if(id==='shortfall')add(V637_START,endAt(V637_START,s=>s.v587Seq===903),'미달 엔딩 원본');
- else if(id==='gunshot'||id==='opan')add(V587_START,endAt(V587_START,s=>s.v587Seq===903),'탈출 실패 엔딩 원본');
+ else if(id==='gunshot'){
+  const branch=v874GunshotRoute(route);
+  if(branch){
+   const at=branch.key==='room'?V592_AT:branch.key==='window'?V595_AT:V598_AT;
+   const start=at(branch.first),end=at(branch.last)+1;
+   // Fail closed if a future edit shifts the original CSV anchors.
+   if(scenes[start]?.v587Seq===branch.first&&scenes[end-1]?.v587Seq===branch.last&&scenes[end-1]?.kind==='v587-control')add(start,end,branch.label);
+  }
+ }else if(id==='opan')add(V587_START,endAt(V587_START,s=>s.v587Seq===903),'탈출 실패 엔딩 원본');
  else if(id==='salvation'||id==='flight'){
   const escapeEnd=V600_AT(696);add(V587_START,Number.isInteger(escapeEnd)?escapeEnd+1:V600_START,'탈출 원본');
   addFilter(s=>s.v693Seq!==undefined||s.v694Escape,'에필로그 원본');
@@ -7539,14 +7554,14 @@ function v868ReplayEnding(id,title,card,end){
    // Only story state + audio/typing settings. Never send the player account,
    // backup secret, analytics identifiers, or any archive / transcript.
    const snapshot={};
-   for(const [key,value] of Object.entries(id==='dogodai'?{}:v4973RawState())){
+   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'?{}:v4973RawState())){
     if(key.startsWith('shindo_')&&!/history|checkpoint|transcript|backup|account|stats|record|analytics|reset|save/i.test(key))snapshot[key]=value;
    }
    snapshot[V739_COLLECTION_PREFIX+id]='1';
    const settings=window.SHINDO_settings?.get?.();if(settings)snapshot.shindo_game_settings_v620=JSON.stringify(settings);
    frame.contentWindow.postMessage({channel:'shindo-replay-v873',type:'start',id,title,state:snapshot},location.origin);
   }else if(msg.type==='loaded'){
-   clearTimeout(watch);status.textContent=title+' 엔딩 · 재생 시작을 눌러주세요';
+   clearTimeout(watch);status.textContent=title+' 엔딩 · '+(id==='gunshot'?'분기를 선택해주세요':'재생 시작을 눌러주세요');
   }else if(msg.type==='close'){dialog.close();
   }else if(msg.type==='progress'){
    clearTimeout(watch);status.textContent=title+' 엔딩 · '+msg.position+' / '+msg.total;
@@ -7562,7 +7577,7 @@ function v868ReplayEnding(id,title,card,end){
  v873ReplayDialog=dialog;
  releaseAudio=window.SHINDO_pauseAudioForReplayV873?.();
  window.addEventListener('message',receive);
- frame.src='ending-replay-v873.html?v=873';
+ frame.src='ending-replay-v874.html?v=874';
  watch=setTimeout(()=>{status.textContent='엔딩을 불러오지 못했습니다.';close.textContent='도감으로 돌아가기';},20000);
  return true;
 }
@@ -7584,9 +7599,11 @@ function v873FrameRenderGuard(){
  if(pos!==r.position){r.position=pos;v873FrameMessage('progress',{position:pos+1,total:r.indexes.length});}
  return false;
 }
-function v873FrameStart(id,title){
+function v873FrameStart(id,title,route='room'){
  if(!window.__SHINDO_REPLAY_FRAME_V873||v868ActualReplay||!v739Unlocked(id))return false;
- const ranges=v866ReplayRanges(id);
+ const branch=id==='gunshot'?v874GunshotRoute(route):null;
+ if(id==='gunshot'&&!branch)return false;
+ const ranges=v866ReplayRanges(id,route);
  const indexes=[...new Set(ranges.flatMap(({start,end})=>Array.from({length:end-start},(_,n)=>start+n)))];
  if(!indexes.length)return false;
  const r={frame:true,id,title,indexes,positions:new Map(indexes.map((at,n)=>[at,n])),position:-1,finished:false};
@@ -7596,15 +7613,25 @@ function v873FrameStart(id,title){
   localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
   localStorage.setItem('shindo_police_coop_v178','2');
   seungkwanTruthBranch=1;seungkwanRevealed=true;v183UnlockPoliceTeam();prepareV178BellFromGesture();
+ }else if(branch){
+  // Canonical general-route Day 13 state in the disposable frame only.
+  // Do not inherit incomplete door/choice/death state from current play.
+  localStorage.setItem('shindo_current_story_day_v109','13');
+  localStorage.setItem('shindo_seungkwan_truth_branch_v177','2');
+  localStorage.setItem('shindo_joshua_known_v160','1');
+  seungkwanTruthBranch=2;joshuaRevealed=true;
+  for(const name of ['승철','지훈','조슈아'])window.SHINDO_markCharacterMet?.(name);
+  v585DoorSet({opened:true,failures:0,searchVisited:V587_SEARCH.map(x=>x[1]),escapeHide:branch.escapeHide,stairsExit:branch.stairsExit,finalExit:branch.finalExit});
  }
  // Reuse the real game overlay and original engine advance, including its
  // typewriter, timed scene transitions, native BGM and SFX.
  index=indexes[0];locked=false;currentPortrait='';
+ if(branch)v587Unlock();
  storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
  document.documentElement.classList.add('v873-replay-only');
  const style=document.createElement('style');style.textContent='.v873-replay-only #shindo-phone-drawer,.v873-replay-only #shindo-phone-dim,.v873-replay-only #shindo-ingame-settings,.v873-replay-only .shindo-restart,.v873-replay-only .v4973-restart-group,.v873-replay-error .shindo-ending{display:none!important}';document.head.append(style);
  document.addEventListener('click',e=>{
-  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&r.id==='dogodai'){e.preventDefault();e.stopImmediatePropagation();}
+  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot')){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v873FrameMessage('close');}
@@ -7615,6 +7642,7 @@ function v873FrameStart(id,title){
 window.SHINDO_replayEndingV868=v868ReplayEnding;
 window.SHINDO_replayEndingV866=(id,title)=>v868ReplayEnding(id,title,null,null);
 window.SHINDO_startReplayFrameV873=v873FrameStart;
+window.SHINDO_gunshotReplayRoutesV874=()=>V874_GUNSHOT_REPLAY_ROUTES.map(({key,label})=>({key,label}));
 
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
