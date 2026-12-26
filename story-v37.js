@@ -19927,7 +19927,7 @@ function v603TrueEnding(scene){
   v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V603_AT(822));});return;
  }
  v739MarkEnding(end,scene.v693Seq===1183?'judgment':scene.v693Seq===1242?'escape':'salvation');v739ShowCollection(end);
- const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent='플레이 다시 하기';b.onclick=async e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(v4973Restoring)return;v4973Restoring=true;b.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;restartFromDay1();}catch(err){v4973Restoring=false;b.disabled=false;alert(err.message||'초기화에 실패했습니다.');}};end.append(b);overlay.append(end);
+ const b=document.createElement('button');b.type='button';b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent='플레이 다시 하기';b.onclick=async e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}if(v4973Restoring)return;v4973Restoring=true;b.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;restartFromDay1();}catch(err){v4973Restoring=false;b.disabled=false;alert(err.message||'초기화에 실패했습니다.');}};end.append(b);overlay.append(end);v882AttachSuccessEndingButtons(end,b);
  for(const v of [...v587Voices])if(v.file==='LifeInMotion.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}
 }
 function v592ShowEnding(scene){
@@ -20730,6 +20730,41 @@ async function v778ChooseSave(group){
   renderList('auto');
  }catch(err){if(panel.isConnected){list.replaceChildren(create('p','v798-save-empty',err.message||'저장 목록을 불러오지 못했습니다.'));}}
 }
+// V882: successful endings use the existing save archive without rewinding the
+// ending collection. For a quick retry, use the authored *pre-escape* day opening;
+// the general-route midnight checkpoint can already be past the escape decision.
+function v882SuccessRetryRecord(records,day){
+ if(day!==12&&day!==13)return undefined;
+ const opening=day===12?V582_AT(11):V698_AT(1272);
+ return records.filter(r=>r.type==='auto'&&r.day===day&&r.index===opening&&r.entry===opening)
+  .sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)).find(r=>{try{v4973Validate(r);return true;}catch(_){return false;}});
+}
+function v882AttachSuccessEndingButtons(end,original){
+ if(window.__SHINDO_REPLAY_FRAME_V873)return;
+ if(v585Testing()){original.textContent='테스트 종료';return;}
+ if(!['salvation','flight','judgment','escape'].includes(end.dataset.v739EndingId))return;
+ const day=localStorage.getItem('shindo_v701_delayed_escape')==='1'?13:12;
+ const context=v843EndingContext(end);
+ const group=document.createElement('div');group.className='v4973-restart-group';
+ original.textContent='처음부터 다시 하기';original.replaceWith(group);group.append(original);
+ const pick=document.createElement('button');pick.type='button';pick.className='shindo-restart v4973-retry';pick.textContent='시점 선택하여 다시 하기';
+ const retry=document.createElement('button');retry.type='button';retry.className='shindo-restart v4973-retry';retry.textContent='탈출 시도 일차부터 다시 하기';
+ group.append(pick,retry);
+ let busy=false;
+ pick.onclick=e=>{e.stopPropagation();if(!busy&&!v4973Restoring)v778ChooseSave(group);};
+ retry.onclick=async e=>{
+  e.stopPropagation();if(busy||v4973Restoring||overlay.querySelector('.v778-save-picker'))return;
+  busy=true;for(const b of [original,pick,retry])b.disabled=true;
+  try{
+   const records=await window.SHINDO_saveArchiveV497.list();
+   const record=v882SuccessRetryRecord(records,day);
+   if(!record)throw new Error(day+'일차 도입의 유효한 자동저장이 없습니다. 기존 저장 기록은 유지됩니다. 시점 선택하여 다시 하기를 이용해 주세요.');
+   if(!window.confirm(day+'일차 도입부터 다시 진행하시겠습니까?\n이 시점 이후의 저장 기록은 삭제되며, 해금한 엔딩은 유지됩니다.'))return;
+   await window.SHINDO_v4973Restore(record.id,{...context,kind:'탈출 시도 일차부터'});
+  }catch(err){alert(err.message||'복원에 실패했습니다.');}
+  finally{if(!v4973Restoring){busy=false;for(const b of [original,pick,retry])b.disabled=false;}}
+ };
+}
 function v4973AttachEndingButtons(){
  for(const original of overlay.querySelectorAll('.shindo-ending .shindo-restart:not(.v4973-retry)')){
   if(original.dataset.v4973Bound)continue;original.dataset.v4973Bound='1';
@@ -21152,7 +21187,7 @@ function v643Control(scene){const n=scene.v587Seq;v554Hide();v631StopSkip();
  if(n===1010){v471Move(V643_AT(1011));return;}
  if(n===1018||n===1019){if(overlay.querySelector('.v643-finale'))return;overlay.classList.add('confession-blackout');const end=document.createElement('div');end.className='shindo-ending v205-ending v603-finale v643-finale';end.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;color:#fff;text-align:center;z-index:100';overlay.append(end);
  if(n===1018){end.innerHTML='<div class="shindo-ending-copy"><h1 class="v178-dogodai-title" style="font-size:clamp(48px,10vw,110px);color:#c00000">신도<span style="font-size:.65em">新道</span></h1><p>전 교주 조슈아와 새로운 신도들은..<br>아직 잡히지 않았다.</p></div>';end.firstElementChild.style.animation='none';v573ScheduleDay11(scene,3000,()=>{end.remove();v471Move(V643_AT(1019));});return;}
- v739MarkEnding(end,'flight');v739ShowCollection(end);const b=document.createElement('button');b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent=v585Testing()?'테스트 종료':'플레이 다시 하기';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}window.SHINDO_requestFullResetV498?.('replay-v731');};end.append(b);
+ v739MarkEnding(end,'flight');v739ShowCollection(end);const b=document.createElement('button');b.className='shindo-restart';b.dataset.v4973Bound='1';b.textContent=v585Testing()?'테스트 종료':'플레이 다시 하기';b.onclick=e=>{e.stopPropagation();if(v585Testing()){v585ExitTest();return;}window.SHINDO_requestFullResetV498?.('replay-v731');};end.append(b);v882AttachSuccessEndingButtons(end,b);
  for(const v of [...v587Voices])if(v.file==='sonican-ethereal.mp3'){v587BgmVolume(0,3,v);setTimeout(()=>v587StopVoice(v),3050);}return;}
 }
 function v643StartTest(count,aff,missing,dead){if(v585Testing()||v4973Restoring)return;if(count===10&&aff>=90){alert('구원 엔딩 조건입니다.');return;}
