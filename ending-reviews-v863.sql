@@ -4,7 +4,7 @@ begin;
 create table if not exists public.shindo_ending_reviews_v863 (
  id uuid primary key default gen_random_uuid(),
  created_at timestamptz not null default now(),
- ending_id text not null check(ending_id=any(array['salvation','flight','judgment','escape','gyeolsok','dogodai','gyeollyeol','gaekgi','doksil','tongkwae','wiban','hyungje','sunjik','revenge','rapture','jilsi','fanatic','mollak','shortfall','gunshot','opan','haego'])),
+ ending_id text not null check(ending_id=any(array['salvation','flight','judgment','escape','gyeolsok','dogodai','gyeollyeol','gaekgi','doksil','tongkwae','wiban','hyungje','sunjik','revenge','rapture','jilsi','fanatic','mollak','shortfall','gunshot','opan','haego','game'])),
  content text not null check(char_length(content) between 1 and 2000 and content ~ '[^[:space:]]'),
  spoiler boolean not null default false,
  status text not null default 'admin_only' check(status in ('admin_only','public','hidden')),
