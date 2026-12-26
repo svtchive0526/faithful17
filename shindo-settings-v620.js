@@ -94,7 +94,7 @@ function v856OpenDetail(ending,card){
  if(ending.art){const img=v856Node('img','v856-detail-art');img.alt=ending.name+' 엔딩 일러스트';img.decoding='async';img.onerror=()=>img.remove();sheet.append(img);img.src=ending.art;}
  sheet.append(v856Node('p','v856-desc',ending.description),v856Node('div','v856-stat-label','전체 엔딩 도달 횟수 중 이 엔딩의 비율'));
  const stat=v856Node('div','v856-stat','--.--%');sheet.append(stat);
- const replay=v856Button('v856-dark-button v856-replay-button','엔딩 다시보기',()=>{window.SHINDO_closeSettingsV868?.();const fn=window.SHINDO_replayEndingV868;if(typeof fn==='function')fn(ending.id,ending.name);else alert('엔딩 다시 보기 기능을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해주세요.');});sheet.append(replay);const dismiss=v856Button('v856-dark-button','닫기',()=>v856DismissDetail());sheet.append(dismiss);
+ const replay=v856Button('v856-dark-button v856-replay-button','엔딩 다시보기',()=>{const fn=window.SHINDO_replayEndingV868;if(typeof fn==='function')fn(ending.id,ending.name);else alert('엔딩 다시 보기 기능을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도해주세요.');});sheet.append(replay);const dismiss=v856Button('v856-dark-button','닫기',()=>v856DismissDetail());sheet.append(dismiss);
  detail.append(sheet);detail.addEventListener('click',e=>{if(e.target===detail)v856DismissDetail();});layer.append(detail);v856Detail=detail;dismiss.focus({preventScroll:true});
  // Public statistics read only. Ignore late results after the detail closes.
  Promise.resolve().then(()=>window.SHINDO_endingStatsV823?.percentage(ending.id)).then(value=>{if(v856Detail===detail&&detail.isConnected&&typeof value==='string'&&/^(?:100\.00|(?:[0-9]|[1-9][0-9])\.[0-9]{2})%$/.test(value))stat.textContent=value;}).catch(()=>{});
