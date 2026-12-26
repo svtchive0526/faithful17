@@ -51,7 +51,7 @@
  }
  async function list(includeSuccessPhases=false){if(testing())return [];await tail;const database=await db();return new Promise((resolve,reject)=>{
   const tx=database.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();
-  tx.oncomplete=()=>resolve(req.result.filter(r=>includeSuccessPhases===true||!r.v883SuccessPhase).sort((a,b)=>b.id-a.id));tx.onabort=()=>reject(tx.error||new Error('Read aborted'));
+  tx.oncomplete=()=>resolve(req.result.filter(r=>includeSuccessPhases===true||!r.v883SuccessPhase||r.v888Location===true).sort((a,b)=>b.id-a.id));tx.onabort=()=>reject(tx.error||new Error('Read aborted'));
  });}
  // V497-3: serialize destructive archive operations with saves.
  function prune(id,apply,rollback){
@@ -16238,7 +16238,11 @@ function v525Control(scene){
  const n=scene.v525Seq;
  const hide=()=>{locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';};
  if(scene.v525OfferingBridge){hide();void v570BellPreload();v513EnterOffering(10);return;}
- if(n===132||n===138){hide();timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(V525_AT(n+1));},690);return;}
+ if(n===132||n===138){hide();const proceed=()=>{if(scenes[index]===scene)timer=setTimeout(()=>{if(scenes[index]===scene)v471Move(V525_AT(n+1));},690);};
+  // V888: after the Day 10 card, before the first dialogue.
+  if(n===132&&!v585Testing()&&!v868ActualReplay&&window.SHINDO_saveLocationTutorialV888?.(proceed))return;
+  proceed();return;
+ }
  if(n===137){v316ShowChoices('새벽기도에 참여할까?',['참여한다.','참여하지 않는다.'],i=>{const choice=i?'불참':'참석';window.SHINDO_applyAffinityEvent?.('prayer',choice,10);window.SHINDO_addPlayRecord?.('선택','10일차 새벽기도: '+choice,10);v471Move(V525_AT(i?143:138));});return;}
 }
 
@@ -19956,6 +19960,10 @@ const v587Style=document.createElement('style');v587Style.textContent=`#shindo-s
 
 let v4972EntryCache;
 function v4972Entries(){return v4972EntryCache??=( [
+   // V888: additional authored place entries, including police escape and Day 13.
+   ...scenes.flatMap((row,at)=>{const place=v888PolicePlace(row);return place?[[at,place,0]]:[];}),
+   [V698_AT(1277),'생활관 개인실 · 새벽기도 선택',13],[V698_AT(1278),'기도관 · 새벽기도',13],[V698_AT(1288),'공양제',13],
+   ...Object.entries(V699_ROOMS).map(([place,n])=>[V698_AT(n),place,13]),[V698_AT(1318),'생활관 개인실',13],[V700_AT(1335),'고해소 외부',13],
    // V733: pre-decision checkpoints for all general-route GUNSAL branches,
    // plus both police mail variants before the timer is mounted.
    [V587_AT(470),'본당 · 탈출 분기점',13],[V594_AT(512),'본당 · 탈출 분기점',13],[V597_AT(598),'본당 외부 · 탈출 분기점',13],
@@ -19972,7 +19980,7 @@ function v4972Entries(){return v4972EntryCache??=( [
    ...[[283,'본당 내부'],[285,'마을길'],[299,'본당 내부'],[301,'마을길'],[321,'교주실'],[449,'본당 사무실'],[452,'본당 내부']].map(([n,p])=>[V587_AT(n),p,13]),
    ...[[150,'생활관 개인실',12],[158,'도입',13],[165,'생활관 복도',13],[167,'생활관 내부',13],[169,'생활관 외부',13],[172,'마을길',13],[173,'본당 외부',13],[216,'생활관 외부',13],[219,'공양실 외부',13],[274,'마을길',13],[275,'본당 외부',13],[276,'본당 내부',13],[281,'교주실 문 앞',13]].map(([n,p,d])=>[V585_AT(n),p,d]),
    ...[[48,'기도관 내부'],[69,'예술당 내부'],[81,'생활관 내부'],[85,'생활관 개인실'],[91,'은재의 방'],[95,'은재의 방'],[98,'생활관 복도'],[102,'생활관 세탁실'],[106,'생활관 세탁실'],[109,'생활관 세탁실'],[113,'본당 내부'],[118,'본당 도서실'],[123,'본당 사무실'],[131,'본당 사무실'],[135,'고해소 외부'],[139,'공양실 외부']].map(([n,p])=>[V584_AT(n),p,12]),
-   [V582_AT(2),'생활관 개인실',11],[V582_AT(11),'도입',12],[V582_AT(12),'생활관 개인실',12],[V582_AT(19),'기도관 · 새벽기도',12],[V582_AT(26),'생활관 개인실 · 새벽기도',12],[V582_AT(36),'공양제',12],
+   [V582_AT(2),'생활관 개인실',11],[V582_AT(11),'도입',12],[V582_AT(12),'생활관 개인실',12],[V582_AT(18),'생활관 개인실 · 새벽기도 선택',12],[V582_AT(19),'기도관 · 새벽기도',12],[V582_AT(26),'생활관 개인실 · 새벽기도',12],[V582_AT(36),'공양제',12],
    [V580_AT(233),'중앙광장',4,true],
   [V578_AT(205),'기도관 · 새벽기도',3,true],[V578_AT(212),'생활관 개인실 · 새벽기도',3,true],
   [V578_AT(219),'기도관 · 새벽기도',4,true],[V578_AT(226),'생활관 개인실 · 새벽기도',4,true],
@@ -19980,11 +19988,12 @@ function v4972Entries(){return v4972EntryCache??=( [
   [V538_MISSING_START,'생활관 세탁실',0,true], [V538_AT(336),'생활관 개인실',0], [V538_AT(342),'공양제',0], [V538_AT(347),'마을길',0],
   ...[[147,'고해소 외부'],[156,'생활관 개인실'],[164,'생활관 개인실'],[169,'기도관 · 새벽기도'],[175,'공양제'],[190,'생활관 개인실'],[225,'생활관 개인실'],[251,'생활관 복도'],[254,'생활관 내부'],[255,'중앙광장'],[256,'쓰레기장'],[264,'마을길']].map(([n,p])=>[V528_AT(n),p,0]),
   [V525_AT(132),'도입',10],
-  [V525_AT(138),'기도관 · 새벽기도',10],
+  [V525_AT(137),'생활관 개인실 · 새벽기도 선택',10],
+  [V525_AT(138),'기도관 · 새벽기도',10],[V525_AT(143),'생활관 개인실 · 새벽기도',10],
   [V550_AT(378),'은재의 방',10],
   [V554_AT(561),'생활관 · 오후활동',10],[V554_AT(562),'본당',10],[V554_AT(566),'교주실 문 앞',10],[V554_AT(617),'교주실',10],
   [V554_AT(902),'생활관 개인실',10],[V554_AT(914),'도입',11],
-  [V571_AT(1),'생활관 개인실',11],[V571_AT(8),'기도관 · 새벽기도',11],[V571_AT(18),'공양제',11],
+  [V571_AT(1),'생활관 개인실',11],[V571_AT(7),'생활관 개인실 · 새벽기도 선택',11],[V571_AT(8),'기도관 · 새벽기도',11],[V571_AT(14),'생활관 개인실 · 새벽기도',11],[V571_AT(18),'공양제',11],
    [V574_AT(38),'공양제',9,true],[V574_AT(49),'공양제',10,true],
   ...[[59,'고해소 외부'],[65,'고해소'],[101,'생활관 외부'],[106,'생활관 외부'],[113,'생활관 · 오후활동'],[114,'고해소 외부'],[122,'고해소'],[158,'생활관 외부'],[178,'생활관 외부']].map(([n,p])=>[V576_AT(n),p,n<114?11:12]),
   ...[[518,'고해소 외부'],[523,'고해소'],[552,'고해소 외부'],[553,'생활관 외부'],[559,'생활관 외부']].map(([n,p])=>[V553_AT(n),p,10]),
@@ -20160,8 +20169,8 @@ function v4972Entries(){return v4972EntryCache??=( [
   [scenes.findIndex((x,i)=>i>=V411_MINGYU_BGM_START_INDEX&&i<V411_MINGYU_S02_START&&x.backdrop==='bg-central-square.jpg'),'공양제',0],
   ...Object.entries(V218_GONGYANG_START_BY_DAY).filter(([day])=>Number(day)===3).map(([day,at])=>[at,'공양제',Number(day)])
  ].filter(([at])=>Number.isInteger(at)&&at>=0&&at<scenes.length));}
-// V751: archive automatic saves only at authored day openings. Keep the
-// place cursor independent so manual save labels and steps remain unchanged.
+// V751: identify authored day openings; V888 also archives safe place entries on Days 10–13.
+// The place cursor remains independent of whether a save write succeeds.
 let v815OpeningMap=null;
 function v751DayOpening(at){
  if(!v815OpeningMap){const openings=[[0,1],[DAY2_START,2],[V215_DAY3_COMMON_START,3],[V312_DAY4_ROUTE_START,4],[V767_DAWN[5],5],[V767_DAWN[6],6],[V484_DAY7_INTRO_START,7],[V513_AT(1),8],[V522_AT(1),9],[V525_AT(132),10],[V571_AT(1),11],[V582_AT(11),12],[V698_AT(1272),13],[V585_AT(158),13],[V637_AT(833),13]];
@@ -20413,16 +20422,39 @@ function v815EntryAt(at){
 // Do not invent a checkpoint for a skipped or already-passed phase.
 const V883_PHASES=Object.freeze([['intro','도입'],['morning','오전활동'],['confession','고해소'],['afternoon','오후활동']]);
 const v883Captured=new Set();
+// V888: explicit police-route place entries, including delayed Day 13.
+function v888PolicePlace(row){
+ const n=row?.v652Seq;if(!n)return '';
+ if([18,76,129,182,235,283,325,369,419,461,504,545,588,626,664,714,730].includes(n))return '생활관 복도';
+ if([23,81,134,187,240,288,330,374,424,466,509,550,593,631,669,711].includes(n))return '은재의 방';
+ if(n===708)return '기도관';
+ if(n===720||n===742)return '본당 내부';
+ if(n===726||n===748)return '교주실 문 앞';
+ if(n===975||n===1058||n===1065)return '마을길';
+ if(n===977)return '공양실 외부';
+ if(n===985||n===1063||n===1068)return '쓰레기장';
+ if(n===989)return '숲 속';
+ if(n===1008)return '산 속 도로';
+ if(n===1014)return '차량 내부';
+ return '';
+}
+function v888PlaceAllowed(scene,day,place){
+ if(!Number.isInteger(day)||day<10||day>13||!place||place==='도입')return false;
+ if(scene?.kind==='ending'||scene?.endingRoute||scene?.v643Seq||scene?.recall||scene?.v454Explore||scene?.kind==='v316-target-select'||scene?.kind==='v453-day5-explore-pending'||scene?.v662Door||scene?.v672Mail==='play'||scene?.v554Seq>=567&&scene?.v554Seq<=577)return false;
+ return !localStorage.getItem(V454_DEADLINE_KEY)&&!localStorage.getItem('shindo_v316_selection_deadline');
+}
 let v883ScenePhaseMap=null;
 function v883CapturePhase(day,phase){
- if(v585Testing()||v4973Restoring||!overlay.classList.contains('active')||!Number.isInteger(day)||day<1||day>13||!['morning','confession','afternoon'].includes(phase))return;
+ if(v585Testing()||v868ActualReplay||v4973Restoring||!overlay.classList.contains('active')||!Number.isInteger(day)||day<1||day>13||!['morning','confession','afternoon'].includes(phase))return;
  if(v4973BeforeRender?.index!==index||v883Captured.has(day+':'+phase))return;
  const key=day+':'+phase;
  try{
   const record=v4972Snapshot('auto',V883_PHASES.find(x=>x[0]===phase)[1],day,index,1);
-  record.v883SuccessPhase=phase;record.v843RetryOnly=true;v4973Validate(record);
+  record.v883SuccessPhase=phase;
+  // A real late morning menu is also visible in the ordinary archive.
+  record.v888Location=day>=10&&phase==='morning';record.v843RetryOnly=!record.v888Location;v4973Validate(record);
   v883Captured.add(key);
-  window.SHINDO_saveArchiveV497.add(record).catch(error=>{v883Captured.delete(key);v4975cAutoFailure(error);});
+  window.SHINDO_saveArchiveV497.add(record).then(()=>{if(record.v888Location)document.dispatchEvent(new Event('shindo-v4972-save-change'));}).catch(error=>{v883Captured.delete(key);v4975cAutoFailure(error);});
  }catch(error){v4975cAutoFailure(error);}
 }
 function v883CaptureScenePhase(scene){
@@ -20457,7 +20489,7 @@ function v883PhaseRecord(records,day,phase){
  return candidates.sort((a,b)=>Number(b.id)-Number(a.id)).find(r=>{try{v4973Validate(r);return true;}catch(_){return false;}});
 }
 function v4972EntryHook(scene){
- if(v585Testing())return;
+ if(v585Testing()||v868ActualReplay)return;
  try{
   if(!scene||!overlay.classList.contains('active')||v4973Restoring)return;
   // V497-5e: render() skips unselected branch lines; do not register them as visits.
@@ -20476,7 +20508,7 @@ function v4972EntryHook(scene){
   const opening=v751DayOpening(index);
   const match=opening?[index,'도입',opening]:scene.v797Entry?[index,scene.v797Entry,scene.storyDay]:scene.v750Entry?[index,scene.v750Entry,scene.storyDay]:v815EntryAt(index);
   const escapeDay=v855EscapeDay(scene);
-  const day=opening||escapeDay|| (match&&scene.v554Seq===566?v649LeaderDay():match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day()));
+  const day=opening||escapeDay||v649LeaderSceneDay(scene)|| (match&&([729,751].includes(scene.v660Seq)||scene.v672Mail==='intro'||scene.v672Mail==='play')?v726GameDay():v524AfternoonActive()?v524Day():v519Day8Activity()?8:v510Day7Activity()?7:(match?.[2]||v4972Day()));
   // The fallback branch starts cover direct entry paths; a subactivity in
   // the same room is not a new physical visit. Main-hall rooms are distinct.
   const sameRoom=match?.[3]&&prior?.place===match[1]&&prior?.day===day;
@@ -20488,9 +20520,11 @@ function v4972EntryHook(scene){
    // V843: retain the genuine pre-disclosure checkpoint for Sunjik/Mollak.
    // It is internal, not an extra day-opening save shown in the archive.
    const branchCheckpoint=!opening&&v727IsBranchPoint(scene)&&day===2&&seungkwanTruthBranch===0&&!Number(localStorage.getItem('shindo_seungkwan_truth_branch_v177')||0)&&localStorage.getItem('shindo_police_coop_v178')!=='1';
-   if(!opening&&!branchCheckpoint)return;
-   const record=v4972Snapshot('auto',opening?'도입':'승관과의 만남 · 분기점',opening||2,index,1);
+   const latePlace=!opening&&!branchCheckpoint&&v888PlaceAllowed(scene,day,match[1]);
+   if(!opening&&!branchCheckpoint&&!latePlace)return;
+   const record=v4972Snapshot('auto',opening?'도입':branchCheckpoint?'승관과의 만남 · 분기점':match[1],opening||(branchCheckpoint?2:day),index,1);
    if(branchCheckpoint)record.v843RetryOnly=true;
+   if(latePlace){record.v888Location=true;v4973Validate(record);}
    window.SHINDO_saveArchiveV497.add(record).then(()=>document.dispatchEvent(new Event('shindo-v4972-save-change'))).catch(v4975cAutoFailure);
   }else if(prior&&(prior.index!==index||(escapeDay&&prior.day!==escapeDay))){
    const step=prior.index===index?prior.step:Number.isInteger(prior.step)&&prior.step>0?prior.step+1:null;
@@ -20807,7 +20841,7 @@ function v798SaveDay(record){
  return Number.isInteger(day)&&day>=1?day+'일차/'+v726Weekday(day):'일차 미확인';
 }
 function v798SaveLocation(record){
- return (record.place||'장소 미확인')+(record.step&&!record.v883SuccessPhase&&!(record.type==='auto'&&record.place==='도입')?' · '+record.step+'번째 대사':'');
+ return (record.place||'장소 미확인')+(record.step&&!record.v883SuccessPhase&&record.type!=='auto'?' · '+record.step+'번째 대사':'');
 }
 function v798SaveStamp(record){
  const date=new Date(record.createdAt);
@@ -24130,8 +24164,8 @@ function v797ShowArt(scene){
  if(v797ArtLayer?.isConnected)return;
  v631StopSkip();stopVnTyping(false);v554Hide();locked=true;
  const layer=document.createElement('div');layer.className='v797-haego-art';
- layer.style.cssText='position:absolute;inset:0;z-index:10079;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s ease';
- const img=document.createElement('img');img.alt='해고 엔딩 일러스트';img.style.cssText='display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1;transition:opacity .65s ease';
+ layer.style.cssText='position:absolute;inset:0;z-index:10079;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;opacity:0;transition:opacity .5s ease';
+ const img=document.createElement('img');img.alt='해고 엔딩 일러스트';img.style.cssText='display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;opacity:1;transition:opacity .65s ease';
  layer.append(img);overlay.append(layer);v797ArtLayer=layer;
  let started=false;
  const active=()=>v797ArtLayer===layer&&layer.isConnected&&scenes[index]===scene&&overlay.classList.contains('active');
