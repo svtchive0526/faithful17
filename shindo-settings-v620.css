@@ -76,7 +76,8 @@
 #sh-settings-overlay .v856-locked svg{width:23px;height:23px}
 #sh-settings-overlay .v856-empty{padding:25px 8px;text-align:center;color:#aaa;margin:0}
 #sh-settings-overlay .v856-foot{margin-top:auto;border-top:1px solid #383838;padding:16px 23px 20px;flex:none}
-#sh-settings-overlay .v856-dark-button{display:block;width:100%;min-height:44px;padding:11px 15px;background:#292929;border:1px solid #454545;border-radius:6px;color:#eee;font:inherit;font-weight:650;text-align:center}\n#sh-settings-overlay .v856-replay-button{margin-bottom:10px}
+#sh-settings-overlay .v856-dark-button{display:block;width:100%;min-height:44px;padding:11px 15px;background:#292929;border:1px solid #454545;border-radius:6px;color:#eee;font:inherit;font-weight:650;text-align:center}
+#sh-settings-overlay .v856-replay-button{margin-bottom:16px}
 #sh-settings-overlay .v856-detail{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:18px;background:#000c;overflow:auto;overscroll-behavior:contain}
 #sh-settings-overlay .v856-detail-sheet{width:min(440px,100%);max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overflow:auto;background:#191919;color:#eee;border:1px solid #444;border-radius:11px;padding:24px;text-align:center}
 #sh-settings-overlay .v856-kicker,#sh-settings-overlay .v856-stat-label{font-size:13px;line-height:1.5;color:#aaa}
