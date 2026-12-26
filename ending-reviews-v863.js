@@ -1,0 +1,131 @@
+(()=>{
+'use strict';
+const BASE='https://buygequemzjfqwstkjox.supabase.co';
+const KEY='sb_publishable_-IAzA4aP5p0dBBotjw3Dfw_uCdgp4I7';
+const TABLE='shindo_ending_reviews_v863';
+const ENDINGS=[
+ ['salvation','구원','story-illustrations/ending-good-limbo-psycho.png'],
+ ['flight','도주','story-illustrations/ending-joshua-v643.png'],
+ ['judgment','심판','story-illustrations/ending-good-judgment-v854.webp'],
+ ['escape','탈출','story-illustrations/ending-good-judgment.png'],
+ ['gyeolsok','결속','story-illustrations/ending-gyeolsok-seungcheol.png'],
+ ['dogodai','독고다이',''],
+ ['gyeollyeol','결렬','story-backgrounds/bg-junhui-ending.png'],
+ ['gaekgi','객기','story-illustrations/soonyoung-ending-v687.png'],
+ ['doksil','독실',''],
+ ['tongkwae','통쾌','story-illustrations/ending-tongkwae.png'],
+ ['wiban','위반','story-illustrations/ending-wiban-art.png'],
+ ['hyungje','형제','story-illustrations/ending-hyungje-minghao.png'],
+ ['sunjik','순직','story-illustrations/ending-seokmin.png'],
+ ['revenge','복수','story-illustrations/ending-seungkwan-v524.png'],
+ ['rapture','휴거','story-illustrations/ending-hansol-v528.png'],
+ ['jilsi','질시','story-illustrations/ending-chan-jilsi.png'],
+ ['fanatic','광신도','story-illustrations/ending-fanatic-v653.png'],
+ ['mollak','몰락','story-illustrations/ending-jeonghan-v504.png'],
+ ['shortfall','미달','story-illustrations/ending-bad-v637.png'],
+ ['gunshot','총살',''],
+ ['opan','오판',''],
+ ['haego','해고','story-illustrations/ending-haego-v797.webp']
+].map(([id,name,art])=>({id,name,art}));
+const byId=Object.fromEntries(ENDINGS.map(x=>[x.id,x]));
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x}
+function formatDate(value){const date=new Date(value);return Number.isFinite(date.getTime())?date.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'시각 미확인'}
+async function api(path,{method='GET',body,token,prefer}={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ try{
+  const headers={apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})};
+  const res=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+  if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}
+  const raw=await res.text();return raw?JSON.parse(raw):null;
+ }finally{clearTimeout(timer)}
+}
+function appendArt(host,entry,mode='card'){
+ host.replaceChildren();
+ if(!entry.art){host.append(el('div','text-art',entry.name));return}
+ const img=document.createElement('img');img.alt=entry.name+' 엔딩 일러스트';img.loading='lazy';img.decoding='async';
+ img.onerror=()=>{host.replaceChildren(el('div','text-art',entry.name))};
+ img.src=entry.art;host.append(img);
+}
+function initPublic(){
+ const grid=$('ending-grid'),selected=$('selected-preview'),selectedArt=$('selected-art'),selectedName=$('selected-name'),form=$('review-form'),content=$('review-content'),spoiler=$('review-spoiler'),submit=$('submit-review'),formStatus=$('form-status'),list=$('public-review-list'),listTitle=$('public-review-title');
+ let selectedId=null,busy=false,publicRows=[];
+ function renderCards(){
+  for(const entry of ENDINGS){
+   const card=el('button','ending-card');card.type='button';card.dataset.endingId=entry.id;card.setAttribute('aria-pressed','false');
+   const fig=el('figure');appendArt(fig,entry,'card');card.append(fig,el('strong','',entry.name));
+   card.addEventListener('click',()=>select(entry.id));grid.append(card);
+  }
+ }
+ function renderPublic(){
+  const rows=selectedId?publicRows.filter(x=>x.ending_id===selectedId):publicRows;
+  list.replaceChildren();
+  listTitle.textContent=selectedId?byId[selectedId].name+' 전체공개 후기':'전체공개 후기';
+  if(!rows.length){list.append(el('p','empty',selectedId?'아직 공개된 후기가 없습니다.':'아직 공개된 후기가 없습니다.'));return}
+  for(const row of rows){
+   const item=el('article','review-item'),meta=el('div','review-meta'),date=el('span','',formatDate(row.created_at));
+   meta.append(date);if(row.spoiler)meta.append(el('span','spoiler','스포일러 포함'));
+   item.append(meta,el('div','review-text',String(row.content||'')));list.append(item);
+  }
+ }
+ function select(id){
+  selectedId=id;const entry=byId[id];if(!entry)return;
+  grid.querySelectorAll('.ending-card').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.endingId===id)));
+  appendArt(selectedArt,entry,'selected');selectedName.textContent=entry.name;selected.hidden=false;form.hidden=false;formStatus.textContent='';
+  renderPublic();selected.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ async function loadPublic(){
+  try{
+   const q=new URLSearchParams({select:'ending_id,content,spoiler,created_at',status:'eq.public',order:'created_at.desc',limit:'200'});
+   publicRows=await api('/rest/v1/'+TABLE+'?'+q);if(!Array.isArray(publicRows))throw Error('Invalid response');renderPublic();
+  }catch(_){publicRows=[];list.replaceChildren(el('p','empty','공개 후기를 불러오지 못했습니다.'))}
+ }
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;
+  const text=content.value.trim();if(!selectedId){formStatus.textContent='먼저 엔딩을 선택해주세요.';return}
+  if(text.length<1||text.length>2000){formStatus.textContent='후기를 1~2,000자로 입력해주세요.';formStatus.className='status error';content.focus();return}
+  busy=true;submit.disabled=true;submit.textContent='접수 중…';formStatus.className='status';formStatus.textContent='';
+  try{
+   await api('/rest/v1/'+TABLE,{method:'POST',body:{ending_id:selectedId,content:text,spoiler:!!spoiler.checked},prefer:'return=minimal'});
+   content.value='';spoiler.checked=false;formStatus.textContent='후기가 접수됐습니다. 현재는 관리자공개 상태이며, 검토 후 전체공개될 수 있습니다.';
+  }catch(err){formStatus.className='status error';formStatus.textContent=err.name==='AbortError'?'응답을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.':'후기 접수에 실패했습니다. 잠시 후 다시 시도해주세요.'}
+  finally{busy=false;submit.disabled=false;submit.textContent='후기 접수하기'}
+ });
+ renderCards();loadPublic();
+ const initial=new URLSearchParams(location.search).get('ending');if(byId[initial])select(initial);
+}
+function initAdmin(){
+ const loginForm=$('login-form'),loginPanel=$('login-panel'),adminPanel=$('admin-panel'),email=$('email'),password=$('password'),loginButton=$('login-button'),status=$('admin-status'),list=$('review-list'),refresh=$('refresh'),logout=$('logout'),statusFilter=$('status-filter'),endingFilter=$('ending-filter'),prev=$('prev'),next=$('next'),pageNumber=$('page-number');
+ let token=null,epoch=0,page=0,busy=false;const size=25;
+ function setStatus(text,error=false){status.textContent=text;status.className='status'+(error?' error':'');status.hidden=!text}
+ async function isAdmin(access){return api('/rest/v1/rpc/shindo_ending_reviews_is_admin_v863',{method:'POST',body:{},token:access})}
+ function reset(message='',error=false){epoch++;token=null;page=0;busy=false;loginPanel.hidden=false;adminPanel.hidden=true;list.replaceChildren();setStatus(message,error);password.value='';loginButton.disabled=false}
+ function render(rows){
+  list.replaceChildren();if(!rows.length){list.append(el('p','empty',page?'이 페이지에 후기가 없습니다.':'아직 접수된 후기가 없습니다.'));return}
+  for(const row of rows){
+   const entry=byId[row.ending_id]||{name:row.ending_id||'미기록'},card=el('article','admin-card'),head=el('div','admin-card-header'),title=el('h2','',entry.name),meta=el('div','admin-meta',formatDate(row.created_at)+' · '+(row.spoiler?'스포일러 포함':'스포일러 없음'));
+   head.append(title,meta);card.append(head,el('p','admin-text',String(row.content||'')));
+   const actions=el('div','admin-actions'),label=el('label','', '상태'),select=document.createElement('select'),save=el('button','secondary','상태 저장'),note=el('span','save-status');
+   for(const [value,name] of [['admin_only','관리자공개'],['public','전체공개'],['hidden','보류']]){const option=new Option(name,value);option.selected=value===row.status;select.append(option)}
+   save.type='button';save.addEventListener('click',async()=>{save.disabled=true;note.textContent='저장 중…';try{await api('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:{status:select.value,reviewed_at:new Date().toISOString()},token,prefer:'return=minimal'});note.textContent='저장 완료';await load(page)}catch(_){note.textContent='저장 실패'}finally{save.disabled=false}});
+   label.append(select);actions.append(label,save,note);card.append(actions);list.append(card);
+  }
+ }
+ async function load(target=page){
+  if(!token||busy)return;const access=token,version=epoch;busy=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;list.replaceChildren();setStatus('후기를 불러오는 중…');
+  try{
+   if(await isAdmin(access)!==true){reset('관리자 권한을 확인할 수 없습니다.',true);return}
+   const params={select:'id,created_at,ending_id,content,spoiler,status,reviewed_at',order:'created_at.desc,id.desc',limit:String(size+1),offset:String(target*size)};
+   if(statusFilter.value)params.status='eq.'+statusFilter.value;if(endingFilter.value)params.ending_id='eq.'+endingFilter.value;
+   const q=new URLSearchParams(params),rows=await api('/rest/v1/'+TABLE+'?'+q,{token:access});if(version!==epoch)return;
+   if(!Array.isArray(rows))throw Error('Invalid response');const shown=rows.slice(0,size);page=target;render(shown);setStatus(shown.length?(page*size+1)+'~'+(page*size+shown.length)+'번째 후기':'');
+   pageNumber.textContent=(page+1)+' 페이지';prev.disabled=page===0;next.disabled=rows.length<=size;
+  }catch(err){if(version!==epoch)return;if(err.status===401||err.status===403){reset('로그인 세션 또는 관리자 권한이 만료됐습니다.',true);return}setStatus('후기를 불러오지 못했습니다. SQL 설정과 연결을 확인해주세요.',true)}
+  finally{if(version===epoch){busy=false;refresh.disabled=false;}}
+ }
+ loginForm.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;loginButton.disabled=true;setStatus('로그인 중…');const version=++epoch;let access;try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:password.value}});access=r?.access_token;password.value='';if(!access||await isAdmin(access)!==true)throw Error('not admin');if(version!==epoch)return;token=access;loginPanel.hidden=true;adminPanel.hidden=false;busy=false;await load(0)}catch(_){if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});reset('로그인 또는 관리자 권한 확인에 실패했습니다.',true)}}); 
+ refresh.addEventListener('click',()=>load(0));statusFilter.addEventListener('change',()=>load(0));endingFilter.addEventListener('change',()=>load(0));prev.addEventListener('click',()=>{if(page>0)load(page-1)});next.addEventListener('click',()=>load(page+1));logout.addEventListener('click',()=>{const access=token;reset('로그아웃되었습니다.');if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});email.focus()});
+ for(const entry of ENDINGS)endingFilter.append(new Option(entry.name,entry.id));
+}
+if(document.body.dataset.page==='ending-reviews')initPublic();else if(document.body.dataset.page==='ending-reviews-admin')initAdmin();
+})();
