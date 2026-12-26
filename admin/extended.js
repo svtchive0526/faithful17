@@ -89,31 +89,38 @@ function bugs(){
  for(const [kind,id] of [['environment','bugEnv'],['category','bugCategory'],['day','bugDay'],['scene','bugScene'],['version','bugVersion'],['police','bugPolice'],['status','bugStatus']])ranked(id,asMap(groups(kind)),den,{},kind==='scene'?25:Infinity);
  magnitude('bugCalendar',groups('calendar').sort((a,b)=>a.label.localeCompare(b.label)),x=>x.label);
 }
-function showExtended(){
+function showExtended(tab){
  if(!ext)return;
- endingAvg();endingItem();dist();pairs();characters();never();timeline();bugs();
- document.querySelectorAll('[data-ext-body]').forEach(x=>x.hidden=false);
- document.querySelectorAll('[data-ext-state]').forEach(x=>x.hidden=true);
+ if(tab==='ending'){endingAvg();dist()}
+ if(tab==='items'){endingItem();pairs()}
+ if(tab==='choices')never();
+ if(tab==='characters')characters();
+ if(tab==='time')timeline();
+ if(tab==='bugs')bugs();
+ $(tab).querySelectorAll('[data-ext-body]').forEach(x=>x.hidden=false);
+ $(tab).querySelectorAll('[data-ext-state]').forEach(x=>x.hidden=true);
 }
 function clearExtended(){
  extSeq++;ext=null;neverPage=0;
- document.querySelectorAll('[data-ext-body]').forEach(x=>{x.hidden=true;});
- document.querySelectorAll('[data-ext-state]').forEach(x=>{x.hidden=false;x.textContent='확장 통계를 불러오는 중…';});
+ document.querySelectorAll('[data-ext-body]').forEach(x=>x.hidden=true);
+ document.querySelectorAll('[data-ext-state]').forEach(x=>{x.hidden=false;x.textContent='확장 통계를 불러오는 중…'});
  document.querySelectorAll('[data-ext-result]').forEach(x=>x.replaceChildren());
 }
-async function refreshExtended(){
- const seq=++extSeq,auth=token,epoch=sessionEpoch;ext=null;
- document.querySelectorAll('[data-ext-body]').forEach(x=>x.hidden=true);
- document.querySelectorAll('[data-ext-state]').forEach(x=>{x.hidden=false;x.textContent='확장 통계를 불러오는 중…';});
+async function refreshExtended(tab){
+ const seq=++extSeq,auth=token,epoch=sessionEpoch,host=$(tab);
+ const state=host.querySelectorAll('[data-ext-state]');
+ if(!host.querySelector('[data-ext-body]'))return;
+ state.forEach(x=>{x.hidden=false;x.textContent='확장 통계를 불러오는 중…'});
  try{
-  const result=await post('/rest/v1/rpc/get_shindo_admin_extended_stats_v858',{},auth);
-  if(seq!==extSeq||epoch!==sessionEpoch||token!==auth)return;
+  const result=await post('/rest/v1/rpc/get_shindo_admin_extended_stats_v860',{p_section:tab},auth);
+  if(seq!==extSeq||epoch!==sessionEpoch||token!==auth||tab!==activeTab())return;
   if(!result||!Array.isArray(result.ending_items)||!Array.isArray(result.days))throw Error('Unexpected statistics response');
-  ext=result;showExtended();
+  ext=result;showExtended(tab);
+  if(!stats.rollup?.backfill_done&&['choices','characters','time'].includes(tab)){$('status').textContent+=' · 초기 집계 중(부분 통계)'}
  }catch(err){
   if(seq!==extSeq||epoch!==sessionEpoch)return;
-  if(err.status===401||err.status===403){signOut('로그인 세션이 만료됐거나 관리자 권한이 없습니다.');return;}
-  document.querySelectorAll('[data-ext-state]').forEach(x=>{x.hidden=false;x.textContent=err.status===404?'확장 통계 SQL 설치가 필요합니다. 기존 통계는 정상적으로 이용 가능합니다.':'확장 통계 조회에 실패했습니다. 새로고침 후 다시 시도해주세요.';});
+  if(err.status===401||err.status===403){signOut('로그인 세션이 만료됐거나 관리자 권한이 없습니다.');return}
+  state.forEach(x=>{x.hidden=false;x.textContent='확장 통계: '+errorLabel(err)+' · 기존 표시 결과는 이전 조회 기준입니다.'});
  }
 }
 for(const id of endList)$('endingItemSelect').append(new Option(endings[id],id));
