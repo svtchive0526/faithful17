@@ -7514,7 +7514,11 @@ function v866ReplayRanges(id,route='room'){
    else add(at,at+1,'엔딩 원본');
   }
  }
- else if(id==='revenge')addFilter(s=>s.v524Seq!==undefined,'복수 엔딩 원본');
+ else if(id==='revenge'){
+  // V877: omit afternoon narration and activity selection only in replay.
+  add(V524_AT(1),V524_AT(53)+1,'복수 엔딩 원본');
+  add(V524_AT(57),V524_AT(131)+1,'복수 엔딩 원본');
+ }
  else if(id==='rapture')addFilter(s=>s.v528Seq!==undefined,'휴거 엔딩 원본');
  else if(id==='fanatic')add(V653_START,endAt(V653_START,s=>s.v653Seq===27),'광신도 엔딩 원본');
  else if(id==='gaekgi')add(V687_START,endAt(V687_START,s=>s.v687Ending),'객기 엔딩 원본');
@@ -7715,7 +7719,7 @@ function v868ReplayEnding(id,title,card,end){
  v873ReplayDialog=dialog;
  releaseAudio=window.SHINDO_pauseAudioForReplayV873?.();
  window.addEventListener('message',receive);
- frame.src='ending-replay-v876.html?v=876';
+ frame.src='ending-replay-v877.html?v=877';
  watch=setTimeout(()=>{status.textContent='엔딩을 불러오지 못했습니다.';close.textContent='도감으로 돌아가기';},20000);
  return true;
 }
@@ -15934,7 +15938,9 @@ function v524Control(scene){
  if(n===130){v471FadeJump(V524_AT(131),850);return;}
  if(n===131){v524ShowEnding();return;}
 }
-function v524Next(current){const scene=scenes[current];if(scene?.v524Seq===41)return V524_AT(localStorage.getItem('shindo_v524_confession_branch')==='no'?43:42);if(scene?.v524Seq===42)return V524_AT(44);return null;}
+function v524Next(current){const scene=scenes[current];
+ if(v868ActualReplay?.frame&&v868ActualReplay.id==='revenge'&&scene?.v524Seq===53)return V524_AT(57);
+ if(scene?.v524Seq===41)return V524_AT(localStorage.getItem('shindo_v524_confession_branch')==='no'?43:42);if(scene?.v524Seq===42)return V524_AT(44);return null;}
 // Track this music separately from existing route/timer audio, preserving playback position on saves.
 let v524Audio=null,v524MusicFrame=0,v524MusicEnding=false,v524AudioSeeking=false;
 function v524RememberAudio(){
