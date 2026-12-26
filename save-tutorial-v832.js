@@ -1,11 +1,11 @@
 /* V832: one-time save instructions at the first morning title. */
 (()=>{
  'use strict';
- const key='svter_save_tutorial_v832';
- let seen=false,active=null;
- function acknowledged(){try{return seen||localStorage.getItem(key)==='1'}catch(_){return seen}}
- window.SHINDO_saveTutorialV832=function(onConfirm){
-  if(acknowledged())return false;
+ const seen=new Set();let active=null;
+ function acknowledged(key){try{return seen.has(key)||localStorage.getItem(key)==='1'}catch(_){return seen.has(key)}}
+ function openTutorial(onConfirm,late=false){
+  const key=late?'svter_save_location_tutorial_v888':'svter_save_tutorial_v832';
+  if(acknowledged(key))return false;
   if(active)return true;
   const dialog=document.createElement('dialog'),style=document.createElement('style');
   dialog.className='shindo-save-tutorial-v832';
@@ -26,11 +26,12 @@
 @media(max-width:380px){.shindo-save-tutorial-v832{padding:22px 18px}}
 `;
   dialog.innerHTML='<h2 id="shindo-save-tutorial-heading">저장 기능 안내</h2><div id="shindo-save-tutorial-content"><section><h3>자동저장</h3><p>매 일차가 시작되는 시점에 플레이 기록이 자동으로 저장됩니다.</p></section><section><h3>직접저장</h3><p>인벤토리의 [저장기록]에서 [직접저장] 버튼을 눌러 현재 플레이 시점을 저장할 수 있습니다.</p><p class="tutorial-note">일부 미니게임 및 특수 연출 중에는 직접저장이 제한됩니다.</p></section><p class="tutorial-warning">이전 저장기록을 불러올 경우, 해당 시점 이후의 플레이 및 저장기록은 삭제됩니다.</p></div><button type="button">확인</button>';
+  if(late)dialog.innerHTML='<h2 id="shindo-save-tutorial-heading">자동저장 기능 안내</h2><div id="shindo-save-tutorial-content"><section><h3>10일차부터 장소별 자동저장</h3><p>지금부터는 일차가 시작되는 시점뿐 아니라 주요 장소에 진입하는 시점에도 플레이 기록이 자동으로 저장됩니다.</p><p class="tutorial-note">인벤토리의 [저장기록] 또는 엔딩 화면의 [시점 선택하여 다시 하기]에서 저장된 시점으로 돌아갈 수 있습니다. 미니게임과 일부 특수 연출 중에는 저장이 제한됩니다.</p></section><p class="tutorial-warning">이전 저장기록을 불러올 경우, 해당 시점 이후의 플레이 및 저장기록은 삭제됩니다.</p></div><button type="button">확인</button>';
   const button=dialog.querySelector('button');let fallback=null;
   function finish(e){
    e?.stopPropagation();
    if(active!==dialog)return;
-   seen=true;try{localStorage.setItem(key,'1')}catch(_){}
+   seen.add(key);try{localStorage.setItem(key,'1')}catch(_){}
    active=null;
    if(dialog.open&&typeof dialog.close==='function')dialog.close();
    dialog.remove();style.remove();fallback?.remove();
@@ -52,5 +53,7 @@
   }
   button.focus({preventScroll:true});
   return true;
- };
+ }
+ window.SHINDO_saveTutorialV832=onConfirm=>openTutorial(onConfirm);
+ window.SHINDO_saveLocationTutorialV888=onConfirm=>openTutorial(onConfirm,true);
 })();
