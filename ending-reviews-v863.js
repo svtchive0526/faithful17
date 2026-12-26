@@ -37,7 +37,7 @@ async function api(path,{method='GET',body,token,prefer,timeout=20000}={}){
  try{
   const headers={apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(prefer?{Prefer:prefer}:{})};
   const res=await fetch(BASE+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
-  if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;try{e.code=(await res.json())?.code}catch(_){}throw e}
+  if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;try{const data=await res.json();const code=data?.error_code||data?.code;if(typeof code==='string'&&/^[a-zA-Z0-9_]{1,60}$/.test(code))e.code=code}catch(_){}throw e}
   const raw=await res.text();return raw?JSON.parse(raw):null;
  }finally{clearTimeout(timer)}
 }
@@ -169,7 +169,27 @@ function initAdmin(){
   }catch(err){if(version!==epoch)return;if(err.status===401||err.status===403){reset('로그인 세션 또는 관리자 권한이 만료됐습니다.',true);return}setStatus(err.name==='AbortError'?'서버 응답 시간이 초과되었습니다. 새로고침해주세요.':err.status?'후기 조회 실패 (HTTP '+err.status+(err.code?' / '+err.code:'')+').':err instanceof TypeError?'서버 연결 또는 화면 처리 오류가 발생했습니다.':'후기 처리 중 오류가 발생했습니다.',true)}
   finally{if(version===epoch){busy=false;refresh.disabled=false;if(pendingPage!==null){const queued=pendingPage;pendingPage=null;void load(queued)}}}
  }
- loginForm.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;loginButton.disabled=true;setStatus('로그인 중…');const version=++epoch;let access;try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:password.value},timeout:60000});access=r?.access_token;password.value='';if(!access||await isAdmin(access)!==true)throw Error('not admin');if(version!==epoch)return;token=access;loginPanel.hidden=true;adminPanel.hidden=false;busy=false;await load(0,true)}catch(_){if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});reset('로그인 또는 관리자 권한 확인에 실패했습니다.',true)}}); 
+ function loginError(stage,err){
+  const label=stage==='auth'?'계정 인증':'관리자 권한 확인';
+  if(err.name==='AbortError')return label+' 서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
+  if(err.status===429)return label+' 요청이 너무 많습니다. 잠시 후 다시 시도해주세요. (HTTP 429)';
+  if(err.status)return label+' 실패 (HTTP '+err.status+(err.code?' / '+err.code:'')+').';
+  if(err instanceof TypeError)return label+' 서버에 연결하지 못했습니다.';
+  return label+' 중 오류가 발생했습니다.';
+ }
+ loginForm.addEventListener('submit',async e=>{
+  e.preventDefault();if(busy)return;busy=true;loginButton.disabled=true;
+  setStatus('계정 인증 중…');const version=++epoch;let access,stage='auth';
+  try{
+   const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:email.value.trim(),password:password.value},timeout:60000});
+   if(version!==epoch)return;access=r?.access_token;password.value='';
+   if(!access){reset('계정 인증 응답에 로그인 토큰이 없습니다.',true);return}
+   stage='admin';setStatus('계정 인증 완료 · 관리자 권한 확인 중…');
+   const allowed=await isAdmin(access);if(version!==epoch)return;
+   if(allowed!==true){reset('계정 인증은 성공했지만 관리자 권한이 확인되지 않았습니다.',true);void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});return}
+   token=access;loginPanel.hidden=true;adminPanel.hidden=false;busy=false;await load(0,true);
+  }catch(err){if(version!==epoch)return;reset(loginError(stage,err),true);if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{})}
+ });
  refresh.addEventListener('click',()=>load(0));statusFilter.addEventListener('change',()=>load(0));endingFilter.addEventListener('change',()=>load(0));prev.addEventListener('click',()=>{if(page>0)load(page-1)});next.addEventListener('click',()=>load(page+1));logout.addEventListener('click',()=>{const access=token;reset('로그아웃되었습니다.');if(access)void api('/auth/v1/logout?scope=local',{method:'POST',token:access}).catch(()=>{});email.focus()});
  for(const entry of [GAME,...ENDINGS])endingFilter.append(new Option(entry.name,entry.id));
 }
