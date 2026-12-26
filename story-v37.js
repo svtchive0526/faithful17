@@ -5791,7 +5791,7 @@ function v790KeepPortrait(scene,img){
 }
 // V689: test playback swaps ordinary decoded portraits atomically. Authored reveals stay intact.
 function v689InstantTestPortrait(img,scene=scenes[index]){
- return img===portrait&&v585Testing()&&!!scene&&!scene.livingJihoonEntrance&&!scene.v414ArtIntro&&!scene.delayedConfessionBlackout&&!scene.v344SilhouetteFade&&!img.classList.contains('vn-question-fade');
+ return img===portrait&&!window.__SHINDO_REPLAY_FRAME_V873&&v585Testing()&&!!scene&&!scene.livingJihoonEntrance&&!scene.v414ArtIntro&&!scene.delayedConfessionBlackout&&!scene.v344SilhouetteFade&&!img.classList.contains('vn-question-fade');
 }
 function v689CancelPortraitRequest(img){
  img.dataset.officialShouldShow='0';
@@ -7304,6 +7304,7 @@ function v739Unlocked(id){
 function v739MarkEnding(end,id){
  if(!V739_COLLECTION_IDS.has(id))return;
  end.dataset.v739EndingId=id;
+ if(v868ActualReplay?.frame){if(id===v868ActualReplay.id)v868ActualReplay.matchedEnding=true;else v873FrameFail();return;}
  // Debug/test starts must never award an achievement.
  if(v585Testing()||!overlay.classList.contains('active'))return;
  v843RememberEnding(end);
@@ -7364,7 +7365,7 @@ function v866ReplayRanges(id){
  else if(id==='gyeolsok')add(V335_PM_GYEOLSOK_DAYTITLE_START,endAt(V335_PM_GYEOLSOK_DAYTITLE_START,s=>s.endingRoute==='gyeolsok'),'결속 엔딩 원본');
  else if(id==='hyungje')add(V344_PM_HYUNGJE_DAYTITLE_START,endAt(V344_PM_HYUNGJE_DAYTITLE_START,s=>s.endingRoute==='hyungje'),'형제 엔딩 원본');
  else if(id==='tongkwae')add(V326_PM_S03_START,endAt(V326_PM_S03_START,s=>s.endingRoute==='doksil-wonwoo-accusation-v326'),'통쾌 엔딩 원본');
- else if(id==='dogodai')add(V178_OFFSET,endAt(V178_OFFSET,s=>s.kind==='v178-ending'),'독고다이 엔딩 원본');
+ else if(id==='dogodai')add(V178_OFFSET+V178_TARGETS.refuse,endAt(V178_OFFSET+V178_TARGETS.refuse,s=>s.kind==='v178-ending'),'독고다이 엔딩 원본');
  else if(id==='gyeollyeol')add(V205_ESCAPE_START,endAt(V205_ESCAPE_START,s=>s.kind==='v205-bad-ending'),'결렬 엔딩 원본');
  else if(id==='wiban')add(V270_WIBAN_START,V270_WIBAN_START+49,'위반 엔딩 원본');
  else if(id==='sunjik')add(V486_DAY8_DIALOGUE_START,V486_SUNJIK_END+1,'순직 엔딩 원본');
@@ -7507,157 +7508,113 @@ function v866ReplayEnding(id,title,card,end){
 }
 
 
-/* V868: replay the authored ending scenes through the live VN renderer.
-   The replay uses the real story overlay, portraits, backgrounds and scene audio,
-   while a temporary storage shadow prevents saves, transcript rows and unlocks. */
-function v868ReplayStorage(storage){
- const proto=Object.getPrototypeOf(storage),methods=['getItem','setItem','removeItem','clear','key'],descriptors={};
- const original={getItem:proto.getItem.bind(storage),key:proto.key.bind(storage)};
- const shadow={};
- for(let i=0;i<storage.length;i++){const key=original.key(i);if(key!==null)shadow[key]=original.getItem(key);}
- for(const method of methods)descriptors[method]=Object.getOwnPropertyDescriptor(storage,method)||null;
- try{
-  Object.defineProperties(storage,{
-   getItem:{configurable:true,value:key=>Object.prototype.hasOwnProperty.call(shadow,String(key))?shadow[String(key)]:null},
-   setItem:{configurable:true,value:(key,value)=>{shadow[String(key)]=String(value)}},
-   removeItem:{configurable:true,value:key=>{delete shadow[String(key)]}},
-   clear:{configurable:true,value:()=>{for(const key of Object.keys(shadow))delete shadow[key]}},
-   key:{configurable:true,value:index=>Object.keys(shadow)[Number(index)]??null}
-  });
- }catch(error){console.warn('[SHINDO V868] storage shadow unavailable',error);return ()=>{};}
- return ()=>{for(const method of methods){const descriptor=descriptors[method];try{if(descriptor)Object.defineProperty(storage,method,descriptor);else delete storage[method]}catch(_){}}};
-}
-function v868ReplayStopRuntime(){
- try{v631StopSkip()}catch(_){}
- try{stopVnTyping(false)}catch(_){}
- try{if(timer!==null)clearTimeout(timer);timer=null}catch(_){}
- try{v454StopTimer()}catch(_){}
- try{v471StopSfx()}catch(_){}
- try{v585Reset()}catch(_){}
- try{v207StopEscapeMusic()}catch(_){}
- try{v270StopMusic()}catch(_){}
- try{v524StopMusic(false)}catch(_){}
- try{v334StopTongkwaeBgm()}catch(_){}
- try{v336StopGyeolsokBgm()}catch(_){}
- try{v344StopAftermathBgm()}catch(_){}
- try{v354StopHyungjeSfx()}catch(_){}
- try{v411StopMingyuBgm()}catch(_){}
- try{v322StopTimerIng()}catch(_){}
- try{v320StopTimerDone()}catch(_){}
- try{v316StopTick()}catch(_){}
- try{v573CancelDay11Transition()}catch(_){}
- try{v554RemoveDoor()}catch(_){}
- try{v653Cleanup()}catch(_){}
- const choices=overlay.querySelector('.shindo-choices');if(choices)choices.style.display='none';
- const phone=document.getElementById('shindo-phone-drawer');if(phone)phone.classList.remove('is-open');
-}
-function v868ReplayClose(){
- const r=v868ActualReplay;if(!r)return;
- r.active=false;
- document.removeEventListener('pointerdown',r.pointer,true);
- document.removeEventListener('click',r.capture,true);
- document.removeEventListener('keydown',r.key,true);
- window.removeEventListener('pagehide',r.pagehide);
- v868ReplayStopRuntime();
- r.shell?.remove();r.finish?.remove();
- if(r.end){
-  r.end.style.visibility=r.endVisibility||'';
-  if(r.endAriaHidden===null)r.end.removeAttribute('aria-hidden');else r.end.setAttribute('aria-hidden',r.endAriaHidden);
- }
- try{r.restoreLocal?.();r.restoreSession?.()}catch(error){console.warn('[SHINDO V868] replay state restore failed',error);}
- const oldClasses=r.overlayClasses;
- v868ActualReplay={restoring:true};
- index=r.index;locked=r.locked;
- if(oldClasses)overlay.className=oldClasses;
- overlay.classList.add('active');
- // An ending card already owns the final screen; do not render the ending scene
- // a second time when returning from its replay.
- if(!r.end){try{render()}catch(error){console.error('[SHINDO V868] original scene restore failed',error);}}
- v868ActualReplay=null;
-}
-function v868ReplayFinish(){
- const r=v868ActualReplay;if(!r||r.finished)return;
- r.finished=true;
- const finish=document.createElement('div');finish.className='v868-actual-replay-finish';
- finish.style.cssText='position:fixed;inset:0;z-index:2147483645;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;color:#fff;font-family:inherit;pointer-events:auto';
- const src=v740EndingArt(r.id);
- if(src){const img=document.createElement('img');img.alt=r.title+' 엔딩 일러스트';img.src=src;img.style.cssText='display:block;width:min(100%,620px);max-height:55vh;object-fit:contain;border-radius:5px';finish.append(img);}
- const h=document.createElement('h2');h.textContent=r.title;h.style.cssText='margin:0;color:#e00000;font-size:clamp(42px,10vw,88px);letter-spacing:-.06em';finish.append(h);
- const p=document.createElement('p');p.textContent=V742_ENDING_DESCRIPTIONS[r.id]||'';p.style.cssText='white-space:pre-line;line-height:1.6;color:#ddd;margin:0;max-width:620px';finish.append(p);
- const close=document.createElement('button');close.type='button';close.textContent='도감으로 돌아가기';close.style.cssText='border:1px solid #888;border-radius:999px;background:#292929;color:#fff;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer';close.onclick=e=>{e.stopPropagation();v868ReplayClose()};finish.append(close);
- r.finish=finish;r.shell.append(finish);close.focus({preventScroll:true});
-}
-function v868ReplayUpdateBar(){
- const r=v868ActualReplay;if(!r?.status)return;
- const visible=Math.max(0,r.rows.filter(row=>row.scene&&row.index!==undefined).length);
- const current=Math.min(visible,Math.max(0,r.rows.slice(0,r.at+1).filter(row=>row.scene&&row.index!==undefined).length));
- r.status.textContent=r.section?(r.section+' · '+current+' / '+visible):('엔딩 다시보기 · '+current+' / '+visible);
-}
-function v868ReplayShow(){
- const r=v868ActualReplay;if(!r||!r.active||r.finished)return;
- let row;
- while(++r.at<r.rows.length){
-  row=r.rows[r.at];
-  if(row.section){r.section=row.text;v868ReplayUpdateBar();continue;}
-  if(row.scene)break;
- }
- if(!row||!row.scene){v868ReplayFinish();return;}
- r.currentScene=row.scene;
- index=row.index;locked=false;
- try{render()}catch(error){console.error('[SHINDO V868] replay render failed',error);v868ReplayFinish();return;}
- // Replay advances only on the player's click, including image/art scenes.
- if(timer!==null){clearTimeout(timer);timer=null}
- areaSkipButton.hidden=true;
- v868ReplayUpdateBar();
-}
-function v868ReplayAdvance(){
- const r=v868ActualReplay;if(!r||!r.active||r.finished)return;
- if(vnTypingTimer!==null){stopVnTyping(true);return;}
- if(timer!==null){clearTimeout(timer);timer=null}
- v868ReplayShow();
-}
+/* V873 — The replay runs in a disposable, full-screen VN document.
+ * Never swap the live engine index, browser Storage methods, or save archive.
+ * The parent keeps its original gallery (including any native detail dialog).
+ */
+let v873ReplayDialog=null;
 function v868ReplayEnding(id,title,card,end){
- if(!v739Unlocked(id)||v868ActualReplay)return;
- const rows=v866ReplaySceneRows(id);
- if(!rows.some(row=>row.scene))return;
- const restoreLocal=v868ReplayStorage(localStorage),restoreSession=v868ReplayStorage(sessionStorage);
- const r={id,title,card,end,rows,at:-1,index,locked,overlayClasses:overlay.className,restoreLocal,restoreSession,active:true,finished:false,section:''};
+ if(!v739Unlocked(id)||v873ReplayDialog||window.__SHINDO_REPLAY_FRAME_V873)return false;
+ const dialog=document.createElement('dialog');dialog.className='v873-replay-dialog';dialog.setAttribute('aria-label',title+' 엔딩 다시보기');
+ dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden;box-sizing:border-box';
+ const frame=document.createElement('iframe');frame.title=title+' 엔딩 다시보기';frame.style.cssText='display:block;width:100%;height:100%;border:0;background:#000';frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.setAttribute('allow','autoplay');
+ const bar=document.createElement('div');bar.style.cssText='position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,680px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid #ffffff44;border-radius:999px;background:#111e;box-sizing:border-box;font:13px/1.25 Pretendard,system-ui,sans-serif;pointer-events:none';
+ const status=document.createElement('span');status.textContent=title+' 엔딩 불러오는 중…';status.setAttribute('role','status');status.style.cssText='min-width:0;overflow-wrap:anywhere';
+ const close=document.createElement('button');close.type='button';close.textContent='종료';close.style.cssText='pointer-events:auto;flex:none;border:1px solid #aaa;border-radius:999px;background:#292929;color:#fff;padding:6px 12px;font:inherit;cursor:pointer';
+ bar.append(status,close);dialog.append(frame,bar);
+ const focus=document.activeElement;let restored=false,releaseAudio=null,watch=null,started=false;
+ const cleanup=()=>{
+  if(restored)return;restored=true;
+  clearTimeout(watch);window.removeEventListener('message',receive);
+  try{frame.contentWindow?.SHINDO_audioShutdownV728?.()}catch(_){}
+  frame.remove();dialog.remove();v873ReplayDialog=null;
+  try{releaseAudio?.()}catch(_){}
+  if(focus?.isConnected)focus.focus({preventScroll:true});else if(card?.isConnected)card.focus({preventScroll:true});
+ };
+ const receive=e=>{
+  if(restored||e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.channel!=='shindo-replay-v873')return;
+  const msg=e.data;
+  if(msg.type==='ready'&&!started){
+   started=true;
+   // Only story state + audio/typing settings. Never send the player account,
+   // backup secret, analytics identifiers, or any archive / transcript.
+   const snapshot={};
+   for(const [key,value] of Object.entries(id==='dogodai'?{}:v4973RawState())){
+    if(key.startsWith('shindo_')&&!/history|checkpoint|transcript|backup|account|stats|record|analytics|reset|save/i.test(key))snapshot[key]=value;
+   }
+   snapshot[V739_COLLECTION_PREFIX+id]='1';
+   const settings=window.SHINDO_settings?.get?.();if(settings)snapshot.shindo_game_settings_v620=JSON.stringify(settings);
+   frame.contentWindow.postMessage({channel:'shindo-replay-v873',type:'start',id,title,state:snapshot},location.origin);
+  }else if(msg.type==='loaded'){
+   clearTimeout(watch);status.textContent=title+' 엔딩 · 재생 시작을 눌러주세요';
+  }else if(msg.type==='close'){dialog.close();
+  }else if(msg.type==='progress'){
+   clearTimeout(watch);status.textContent=title+' 엔딩 · '+msg.position+' / '+msg.total;
+  }else if(msg.type==='complete'){
+   clearTimeout(watch);status.textContent=title+' 엔딩 다시보기 완료';close.textContent='도감으로 돌아가기';
+  }else if(msg.type==='error'){
+   clearTimeout(watch);status.textContent='엔딩 다시보기를 진행하지 못했습니다.';close.textContent='도감으로 돌아가기';
+  }
+ };
+ dialog.addEventListener('cancel',e=>{e.preventDefault();dialog.close()});dialog.addEventListener('close',cleanup,{once:true});close.onclick=()=>dialog.close();
+ document.body.append(dialog);
+ try{dialog.showModal()}catch(error){cleanup();alert('엔딩 다시보기 화면을 열 수 없습니다.');return false;}
+ v873ReplayDialog=dialog;
+ releaseAudio=window.SHINDO_pauseAudioForReplayV873?.();
+ window.addEventListener('message',receive);
+ frame.src='ending-replay-v873.html?v=873';
+ watch=setTimeout(()=>{status.textContent='엔딩을 불러오지 못했습니다.';close.textContent='도감으로 돌아가기';},20000);
+ return true;
+}
+function v873FrameMessage(type,extra={}){
+ if(window.__SHINDO_REPLAY_FRAME_V873)window.SHINDO_replayFrameMessageV873?.(type,extra);
+}
+function v873FrameFail(){
+ const r=v868ActualReplay;if(!r||r.finished)return;
+ r.finished=true;locked=true;v631StopSkip();stopVnTyping(false);
+ document.documentElement.classList.add('v873-replay-error');
+ clearTimeout(timer);timer=null;
+ v873FrameMessage('error');
+}
+function v873FrameRenderGuard(){
+ const r=v868ActualReplay;if(!r?.frame)return false;
+ if(r.finished)return true;
+ let pos=r.positions.get(index);
+ if(pos===undefined||pos<r.position){v873FrameFail();return true;}
+ if(pos!==r.position){r.position=pos;v873FrameMessage('progress',{position:pos+1,total:r.indexes.length});}
+ return false;
+}
+function v873FrameStart(id,title){
+ if(!window.__SHINDO_REPLAY_FRAME_V873||v868ActualReplay||!v739Unlocked(id))return false;
+ const ranges=v866ReplayRanges(id);
+ const indexes=[...new Set(ranges.flatMap(({start,end})=>Array.from({length:end-start},(_,n)=>start+n)))];
+ if(!indexes.length)return false;
+ const r={frame:true,id,title,indexes,positions:new Map(indexes.map((at,n)=>[at,n])),position:-1,finished:false};
  v868ActualReplay=r;
- if(end){
-  const modal=end.querySelector('.v742-detail');if(modal?.open)modal.close();
-  r.endVisibility=end.style.visibility;r.endAriaHidden=end.getAttribute('aria-hidden');end.style.visibility='hidden';end.setAttribute('aria-hidden','true');
+ if(id==='dogodai'){
+  localStorage.setItem('shindo_current_story_day_v109','2');
+  localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
+  localStorage.setItem('shindo_police_coop_v178','2');
+  seungkwanTruthBranch=1;seungkwanRevealed=true;v183UnlockPoliceTeam();prepareV178BellFromGesture();
  }
- v868ReplayStopRuntime();
- overlay.classList.add('active','v868-actual-replay');
- storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');
- const shell=document.createElement('div');shell.className='v868-actual-replay-shell';shell.setAttribute('role','status');shell.setAttribute('aria-live','polite');shell.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none;font-family:inherit;color:#fff';
- const bar=document.createElement('div');bar.style.cssText='position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(92vw,680px);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border:1px solid #ffffff44;border-radius:999px;background:#111c;backdrop-filter:blur(8px);box-sizing:border-box;font-size:13px;line-height:1.2';
- const status=document.createElement('span');status.textContent='엔딩 다시보기';status.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
- const close=document.createElement('button');close.type='button';close.className='v868-actual-replay-close';close.textContent='종료';close.style.cssText='pointer-events:auto;border:1px solid #aaa;border-radius:999px;background:#292929;color:#fff;padding:6px 12px;font:inherit;cursor:pointer';
- close.onclick=e=>{e.stopPropagation();v868ReplayClose()};
- bar.append(status,close);shell.append(bar);document.body.append(shell);r.shell=shell;r.status=status;
- const capture=e=>{
-  const active=v868ActualReplay;if(!active?.active)return;
-  if(e.target.closest?.('.v868-actual-replay-close'))return;
-  e.preventDefault();e.stopImmediatePropagation();v868ReplayAdvance();
- };
- const key=e=>{
-  const active=v868ActualReplay;if(!active?.active)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v868ReplayClose();return}
-  if((e.key==='Enter'||e.key===' ')&&!document.activeElement?.closest?.('.v868-actual-replay-close')){e.preventDefault();e.stopImmediatePropagation();v868ReplayAdvance();}
- };
- const pointer=e=>{
-  const active=v868ActualReplay;if(!active?.active)return;
-  if(e.target.closest?.('.v868-actual-replay-close'))return;
-  try{audioContext()}catch(_){}
-  e.stopImmediatePropagation();
- };
- r.capture=capture;r.pointer=pointer;r.key=key;r.pagehide=()=>{if(v868ActualReplay)v868ReplayClose()};
- document.addEventListener('pointerdown',pointer,true);document.addEventListener('click',capture,true);document.addEventListener('keydown',key,true);window.addEventListener('pagehide',r.pagehide,{once:true});
- v868ReplayShow();
+ // Reuse the real game overlay and original engine advance, including its
+ // typewriter, timed scene transitions, native BGM and SFX.
+ index=indexes[0];locked=false;currentPortrait='';
+ storyUnderlay.classList.add('visible');storyBackdrop.classList.add('visible');overlay.classList.add('active');
+ document.documentElement.classList.add('v873-replay-only');
+ const style=document.createElement('style');style.textContent='.v873-replay-only #shindo-phone-drawer,.v873-replay-only #shindo-phone-dim,.v873-replay-only #shindo-ingame-settings,.v873-replay-only .shindo-restart,.v873-replay-only .v4973-restart-group,.v873-replay-error .shindo-ending{display:none!important}';document.head.append(style);
+ document.addEventListener('click',e=>{
+  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&r.id==='dogodai'){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v873FrameMessage('close');}
+  else if(r.finished){e.preventDefault();e.stopImmediatePropagation();}
+ },true);
+ try{render();return true}catch(error){console.error('[SHINDO V873] replay render failed',error);v873FrameFail();return false;}
 }
 window.SHINDO_replayEndingV868=v868ReplayEnding;
 window.SHINDO_replayEndingV866=(id,title)=>v868ReplayEnding(id,title,null,null);
+window.SHINDO_startReplayFrameV873=v873FrameStart;
 
 function v742EndingDetail(id,title,card,end){
  if(!v739Unlocked(id)||!end.isConnected||end.querySelector('.v742-detail'))return;
@@ -7706,6 +7663,7 @@ function v836ShowNewEnding(end,section,id){
  catch(_){if(!modal.open)modal.remove();}
 }
 function v739ShowCollection(end){
+ if(v868ActualReplay?.frame){const r=v868ActualReplay;if(!r.finished&&r.matchedEnding&&end?.dataset.v739EndingId===r.id){r.finished=true;locked=true;v873FrameMessage('complete');}else if(!r.finished)v873FrameFail();return;}
  if(!end||end.querySelector('.v836-unlock-notice'))return;
  const current=end.dataset.v739EndingId;
  const unlocked=V739_COLLECTION.flat().filter(([id])=>v739Unlocked(id)).length;
@@ -8581,6 +8539,7 @@ function v354StopHyungjeSfx(){
 }
 
 function render(){
+ if(v873FrameRenderGuard())return;
  // V859: repeated render requests cannot restart an already mounted Sunjik/Mollak timeline.
  if(overlay.querySelector('.shindo-ending-v486[data-v859-scene="'+index+'"]'))return;
  // V819: stop before any post-choice dialogue, art, endings or scene side effects.
@@ -18568,7 +18527,7 @@ function v585Control(scene){
  if(n===281){v585ShowDoor();return;}
 }
 // Feedback test runs use a reversible local state snapshot and never add to the normal save archive.
-function v585Testing(){return !!localStorage.getItem(V585_TEST)&&localStorage.getItem(V589_TEST_RESTORED)!=='1'}
+function v585Testing(){return !!window.__SHINDO_REPLAY_FRAME_V873||!!localStorage.getItem(V585_TEST)&&localStorage.getItem(V589_TEST_RESTORED)!=='1'}
 // V589: protect the original test snapshot until the restored document boots.
 async function v585ExitTest(){
  if(v4973Restoring)return;
