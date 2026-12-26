@@ -7554,6 +7554,7 @@ function v868ReplayStopRuntime(){
 function v868ReplayClose(){
  const r=v868ActualReplay;if(!r)return;
  r.active=false;
+ document.removeEventListener('pointerdown',r.pointer,true);
  document.removeEventListener('click',r.capture,true);
  document.removeEventListener('keydown',r.key,true);
  window.removeEventListener('pagehide',r.pagehide);
@@ -7640,8 +7641,14 @@ function v868ReplayEnding(id,title,card,end){
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v868ReplayClose();return}
   if((e.key==='Enter'||e.key===' ')&&!document.activeElement?.closest?.('.v868-actual-replay-close')){e.preventDefault();e.stopImmediatePropagation();v868ReplayAdvance();}
  };
- r.capture=capture;r.key=key;r.pagehide=()=>{if(v868ActualReplay)v868ReplayClose()};
- document.addEventListener('click',capture,true);document.addEventListener('keydown',key,true);window.addEventListener('pagehide',r.pagehide,{once:true});
+ const pointer=e=>{
+  const active=v868ActualReplay;if(!active?.active)return;
+  if(e.target.closest?.('.v868-actual-replay-close'))return;
+  try{audioContext()}catch(_){}
+  e.stopImmediatePropagation();
+ };
+ r.capture=capture;r.pointer=pointer;r.key=key;r.pagehide=()=>{if(v868ActualReplay)v868ReplayClose()};
+ document.addEventListener('pointerdown',pointer,true);document.addEventListener('click',capture,true);document.addEventListener('keydown',key,true);window.addEventListener('pagehide',r.pagehide,{once:true});
  v868ReplayShow();
 }
 window.SHINDO_replayEndingV868=v868ReplayEnding;
