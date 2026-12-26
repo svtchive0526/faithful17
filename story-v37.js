@@ -7436,7 +7436,7 @@ function v866ReplayEnding(id,title,card,end){
  const rows=v866ReplaySceneRows(id);
  const layer=document.createElement('div');layer.className='v866-replay';layer.setAttribute('role','dialog');layer.setAttribute('aria-modal','true');layer.setAttribute('aria-label',title+' 원본 엔딩 다시 보기');
  const style=document.createElement('style');style.textContent=[
-  '.v866-replay{position:fixed;inset:0;z-index:2147483000;background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);box-sizing:border-box;font-family:inherit}',
+  '.v866-replay{position:fixed;inset:0;z-index:2147483647;background:#050505;color:#fff;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);box-sizing:border-box;font-family:inherit}',
   '.v866-replay-stage{position:relative;width:min(100%,760px);height:min(100%,900px);min-height:420px;overflow:hidden;border:1px solid #3b3b3b;background:#111;box-shadow:0 20px 80px #000;display:flex;flex-direction:column;justify-content:flex-end}',
   '.v866-replay-bg{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.72);transition:opacity .45s ease,background-image .1s linear}',
   '.v866-replay-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08) 25%,rgba(0,0,0,.82) 78%,rgba(0,0,0,.96));pointer-events:none}',
