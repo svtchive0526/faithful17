@@ -20189,6 +20189,114 @@ function v751EndingRetry(records,branch,policy,entry,deathDay=v4972Day()){
  // Never fall back to an unrelated latest manual/invalid record.
  return v751DayRetry(records,targetDay);
 }
+// V887: for Sunjik/Mollak, choose the latest real checkpoint from which the
+// affinity gate can be met. Forecast only; never write affinity, state or saves.
+function v887Read(state,key,fallback){
+ const raw=state[key];if(raw===undefined)return fallback;
+ try{const value=JSON.parse(raw);return value??fallback;}catch(_){throw new Error('Invalid retry snapshot');}
+}
+function v887RetryPhase(record){
+ if(record.type!=='auto'||record.index!==record.entry||!Number.isInteger(record.day)||record.day<3||record.day>7)return -1;
+ const day=record.day;
+ if(record.v883SuccessPhase){
+  const phase={morning:1,confession:2,afternoon:3}[record.v883SuccessPhase]??-1;
+  // The Day 7 confession/afternoon are already beyond the fatal morning branch.
+  return day===7&&phase>1?-1:phase;
+ }
+ if(record.v843RetryOnly)return -1;
+ return v751DayOpening(record.index)===day||(day===5&&record.index===V452_DAY5_INTRO_START)||(day===6&&record.index===V478_DAY6_INTRO_START)?0:-1;
+}
+function v887ForecastAffinity(state,day,phase){
+ const obj=(key)=>{const v=v887Read(state,key,{});if(!v||typeof v!=='object'||Array.isArray(v))throw Error('Invalid retry map');return v;};
+ const arr=(key)=>{const v=v887Read(state,key,[]);if(!Array.isArray(v))throw Error('Invalid retry list');return v;};
+ if(state.shindo_seungkwan_truth_branch_v177!=='1')return -1;
+ const affinity=obj('shindo_affinity_v107'),status=obj('shindo_character_status_v299'),locks=obj('shindo_affinity_locks_v222');
+ const dead=name=>['사망','dead','deceased'].includes(String(status[name]??'').trim().toLowerCase());
+ // The actual Day 7 gate only checks Jeonghan affinity while both are alive.
+ // A previously deceased Jeonghan is not resurrected or awarded points.
+ if(dead('석민'))return -1;
+ if(dead('정한'))return 100;
+ const saved=Number(affinity['정한']??0);
+ if(!Number.isFinite(saved)||saved<0||saved>100)return -1;
+ const locked=locks['정한']===true;
+ const ledger=new Set(arr('shindo_affinity_events_v111'));
+ const history=arr('shindo_play_history_v107');
+ const second=obj('shindo_morning_second_choices_v750');
+ const empty=obj('shindo_v802_empty_search_days');
+ const evidence=new Set(arr('shindo_evidence_items_v105'));
+ const itemIds=['destroyed-document-4','missing-bracelet','destroyed-document-1','believer-register','accounting-ledger'];
+ const mask=itemIds.reduce((n,id,i)=>n|(evidence.has(id)?1<<i:0),0);
+ const firstOfficeDays=[];
+ const first=Number(state.shindo_v610_first_office_day);
+ if(Number.isInteger(first)&&first>=2&&first<=11)firstOfficeDays.push(first);
+ for(const r of history){const d=Number(r?.day);if(d>=2&&d<=11&&Number.isInteger(d)&&r.type==='선택'&&r.label===d+'일차 야간순찰 자원: 본당 사무실')firstOfficeDays.push(d);}
+ if(state.shindo_day3_patrol_office_v312==='1')firstOfficeDays.push(3);
+ const initialOffice=firstOfficeDays.length?Math.min(...firstOfficeDays):0;
+ const shown=Number(state.shindo_v610_joshua_dawn_day);
+ const initialShown=(Number.isInteger(shown)&&shown>=3&&shown<=12)||['0','1'].includes(state.shindo_day3_joshua_intro_needed_v215);
+ const joshuaAvailable=!dead('조슈아')&&status['조슈아']!=='실종';
+ const prayerKeys={3:'shindo_day3_prayer_result_v215',4:'shindo_day4_prayer_result_v312',5:'shindo_day5_prayer_result_v452',6:'shindo_day6_prayer_result_v478',7:'shindo_day7_prayer_result_v484'};
+ const clamp=n=>Math.max(0,Math.min(100,n));
+ // Backtracking over the four finite ordinary investigations avoids counting
+ // the same evidence reward on multiple days. A correct choice remains required.
+ function forecast(d,p,score,bits,office,seen,secondUsed){
+  if(p===0&&!ledger.has(d+'|새벽기도')){
+   const prayer=state[prayerKeys[d]];
+   const forced=joshuaAvailable&&!seen&&office===d-1;
+   if(forced)seen=true;
+   // Prayer affinity deliberately ignores ordinary friendship locks in V107.
+   if(d===3||!['참석','불참'].includes(prayer)){
+    if(forced||prayer==='참석')score=clamp(score-5);
+    else score=clamp(score+5);
+   }
+  }
+  // Day 7 needs the prayer-hall visit, not a living-room activity.
+  if(d===7)return score;
+  if(!locked&&p<=1){
+   if(!ledger.has(d+'|장소|생활관'))score=clamp(score+5);
+   if(!ledger.has(d+'|개별|생활관 활동: ??의 방에서 대화')&&!ledger.has(d+'|개별|생활관 활동: 은재의 방에서 대화'))score=clamp(score+15);
+   // Second morning's living scene is a separate, one-time +5 (V750).
+   if(!secondUsed&&!second[d]){score=clamp(score+5);secondUsed=true;}
+  }
+  if(p>3||ledger.has(d+'|저녁 활동|조사')||ledger.has(d+'|저녁 활동|그냥 자자')||locked){
+   return forecast(d+1,0,score,bits,office,seen,secondUsed);
+  }
+  // V801: an exhausted search gives zero; V802 provides a neutral return.
+  // Day 6 patrol is its separate V769 story, not a +10 office/library search.
+  const options=d===6?[1,6]:[1,6,8,16];
+  let best=forecast(d+1,0,clamp(score-10),bits,office,seen,secondUsed);
+  if(d===6||options.some(b=>(bits&b)===b)||Array.isArray(empty[d])&&empty[d].length){
+   best=Math.max(best,forecast(d+1,0,score,bits,office,seen,secondUsed));
+  }
+  for(const b of options){
+   if((bits&b)===b)continue;
+   best=Math.max(best,forecast(d+1,0,clamp(score+10),bits|b,b===16&&!office?d:office,seen,secondUsed));
+  }
+  // Do not assume success of the optional timed confession-room minigame.
+  return best;
+ }
+ const livingUsed=Object.entries(second).some(([d,id])=>Number(d)<=day&&id==='living');
+ return forecast(day,phase,saved,mask,initialOffice,initialShown,livingUsed);
+}
+function v887EndingRetry(records){
+ const candidates=records.map(record=>({record,phase:v887RetryPhase(record)})).filter(x=>x.phase>=0)
+  .sort((a,b)=>b.record.day-a.record.day||b.phase-a.phase||Number(b.record.id)-Number(a.record.id));
+ for(const {record,phase} of candidates){
+  try{
+   const source=v4973Validate(record),state=v541NormalizeState(source.state,record);
+   if(v887ForecastAffinity(state,record.day,phase)>=50)return {record,fallback:false};
+  }catch(_){/* An unreadable snapshot cannot qualify. */}
+ }
+ // Old/incomplete saves: retain the established real pre-contact checkpoint.
+ // Never fabricate an earlier snapshot or silently drop into a later doomed one.
+ const automatic=records.filter(r=>r.type==='auto');
+ const record=v727BranchRecord(automatic)||v751DayRetry(automatic,2);
+ return record?{record,fallback:true}:null;
+}
+function v887RetryMessage(plan){
+ const r=plan.record,place=r.v883SuccessPhase?({morning:'오전활동',confession:'고해소',afternoon:'오후활동'}[r.v883SuccessPhase]||r.place):r.place||'저장 시점';
+ return r.day+'일차 '+place+'부터 다시 진행하시겠습니까?\n'+(plan.fallback?'가까운 분기점의 유효한 저장 기록을 확인할 수 없어 이전 시점으로 이동합니다.':'다른 엔딩에 도달할 수 있도록 이전 선택을 변경할 수 있는 시점으로 이동합니다.')+'\n이 시점 이후의 저장 기록은 삭제되며, 기존 엔딩 해금 기록은 유지됩니다.';
+}
 function v843EndingContext(end){
  const id=end?.dataset.v739EndingId;
  const label=V739_COLLECTION.flat().find(pair=>pair[0]===id)?.[1]||null;
@@ -20846,6 +20954,8 @@ function v4973AttachEndingButtons(){
   pick.onclick=e=>{e.stopPropagation();if(!v4973Restoring)v778ChooseSave(group);};
   const end=original.closest('.shindo-ending'),endingContext=v843EndingContext(end);
   const v727Branch=end?.dataset.v727BranchRetry==='1';
+  const v887Smart=v876IsDay7Ending(end?.dataset.v739EndingId);
+  if(v887Smart)retry.textContent='분기점부터 다시 하기';
   
   const v720Entry=v720RetryEntry(scenes[index]);
   const v729Policy=v729RetryPolicy(scenes[index]);
@@ -20854,13 +20964,14 @@ function v4973AttachEndingButtons(){
   // explain the issue instead of silently failing or choosing an arbitrary save.
   window.SHINDO_saveArchiveV497.list().then(()=>{retry.disabled=false;}).catch(()=>{retry.disabled=false;});
   retry.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;retry.disabled=true;original.disabled=true;pick.disabled=true;try{
-   const records=await window.SHINDO_saveArchiveV497.list();
-   const record=v751EndingRetry(records,v727Branch,v729Policy,v720Entry,endingContext.day);
+   const records=await window.SHINDO_saveArchiveV497.list(v887Smart);
+   const plan=v887Smart?v887EndingRetry(records):null;
+   const record=v887Smart?plan?.record:v751EndingRetry(records,v727Branch,v729Policy,v720Entry,endingContext.day);
    if(!record)throw new Error('복원할 수 있는 자동저장이 없습니다. 기존 저장 기록은 유지됩니다. 시점 선택하여 다시 하기를 이용해 주세요.');
-   const message=v843RetryMessage(record,endingContext.day,records);
+   const message=v887Smart?v887RetryMessage(plan):v843RetryMessage(record,endingContext.day,records);
    if(message&&!window.confirm(message)){retry.disabled=false;original.disabled=false;pick.disabled=false;return;}
    if(!message&&v751DayOpening(record.index)===record.day)alert(record.day+'일차 도입부터 다시 진행합니다.');
-   await window.SHINDO_v4973Restore(record.id,{...endingContext,kind:'죽은 시점부터'});
+   await window.SHINDO_v4973Restore(record.id,{...endingContext,kind:v887Smart?'분기점부터':'죽은 시점부터'});
   }catch(err){alert(err.message||'복원에 실패했습니다.');retry.disabled=false;original.disabled=false;pick.disabled=false}};
   const action=original.onclick;original.onclick=async e=>{e.stopPropagation();if(v4973Restoring)return;v4973Restoring=true;original.disabled=true;retry.disabled=true;pick.disabled=true;try{await window.SHINDO_saveArchiveV497.prune(null);sessionStorage.removeItem(V4973_RESUME);sessionStorage.removeItem('svter_v4972_cursor');localStorage.removeItem(V4975D_OCCURRENCE_KEY);v4975dCurrentOccurrence=null;v4973Restoring=false;action?.call(original,e);}catch(err){v4973Restoring=false;original.disabled=false;retry.disabled=false;pick.disabled=false;alert(err.message||'초기화에 실패했습니다.')}};
  }
