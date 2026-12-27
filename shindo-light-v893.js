@@ -47,7 +47,8 @@ function goals(onPick){selected=session.get()?.goal||null;const d=modal('목표 
 }
 window.SHINDO_openLight=()=>{
  const d=modal('신도 라이트 모드');
- d.append(make('p','',''+(session.active?'현재 목표 · '+(names[session.get()?.goal]||''):'활성화하면 1일차 도입부터 별도 진행을 시작합니다.')));
+ d.append(make('p','',session.active?'현재 목표 · '+(names[session.get()?.goal]||''):'1일차 도입부터 시작합니다. 일반 모드의 진행도는 그대로 유지됩니다.'));
+ d.append(make('p','sh-light-detail','두 모드에서 해금한 엔딩은 이 기기의 도감에 함께 기록되며, 어느 모드에서든 다시 볼 수 있습니다.'));
  d.append(button(session.active?'목표 변경':'목표 엔딩 선택',()=>goals(start)));
  if(session.active)d.append(button('라이트 모드 끄기',stop));
  d.append(button('닫기',closeDialog));

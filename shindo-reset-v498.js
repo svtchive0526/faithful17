@@ -127,7 +127,11 @@
 @media(max-width:380px){.shindo-confirm-v746{padding:24px 18px}.shindo-confirm-v746 h2{font-size:18px}}
 `;
   const heading=document.createElement('h2');heading.id='shindo-v746-heading';heading.textContent=reset?'정말 초기화하시겠습니까?':'정말 처음부터 다시 하시겠습니까?';
-  const desc=document.createElement('p');desc.id='shindo-v746-description';desc.textContent=reset?'모든 플레이 기록이 삭제됩니다.\n이 기기의 엔딩 해금 기록과 계정 연동도 삭제됩니다. 서버 백업은 유지되며, 계정 정보로 복구할 수 있습니다.\n삭제된 기록은 복구할 수 없습니다.':'현재 진행 중인 이야기가 종료되며,\n1일차부터 다시 시작합니다.';
+  const desc=document.createElement('p');desc.id='shindo-v746-description';desc.textContent=!reset
+   ?'현재 진행 중인 이야기가 종료되며,\n1일차부터 다시 시작합니다.'
+   :window.SHINDO_lightSession?.active
+    ?'현재 라이트 모드의 진행도와 저장 기록, 계정 연동이 삭제됩니다.\n일반 모드 진행도와 공통 엔딩 도감은 유지됩니다.\n삭제된 진행 기록은 복구할 수 없습니다.'
+    :'일반 모드의 플레이 기록과 계정 연동이 삭제됩니다.\n라이트 모드에서 해금한 엔딩을 포함해 이 기기의 공통 도감이 초기화됩니다.\n서버 백업은 유지되며, 계정 정보로 해금 기록을 복구할 수 있습니다.\n삭제된 진행 기록은 복구할 수 없습니다.';
   const actions=document.createElement('div');actions.className='shindo-confirm-v746-actions';
   const cancel=document.createElement('button');cancel.type='button';cancel.textContent='취소';
   const accept=document.createElement('button');accept.type='button';accept.dataset.confirm='1';accept.textContent=reset?'초기화':'다시 시작';
