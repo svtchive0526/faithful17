@@ -3960,6 +3960,9 @@ function v316Unlocked(name){
  return v637PrologueKnown(name,progress);
 }
 function v316TargetDescription(person){return person[3]&&v441PoliceContact()?person[3]:person[2]}
+function v895Accusable(name,day){
+ return !window.SHINDO_isCharacterDeceased?.(name)&&v513Read('shindo_character_status_v299',{})[name]!=='실종'&&!v538ExcludeAccusation(name,day);
+}
 function v316ShowTargetSelection(){
  v706Stop(true); // no common ambience during the 13-second selection
  const screen=index,isV576=!!scenes[index]?.v576Target,isV553=!!scenes[index]?.v553Target,isV524=!!scenes[index]?.v524Target,isV522=!!scenes[index]?.v522Target,isV520=!!scenes[index]?.v520Target,isV519=!!scenes[index]?.v519Target,isV510=!!scenes[index]?.v510Target,isV507=isV576||!!scenes[index]?.v507Target||isV510||isV519||isV520||isV522||isV524||isV553,response=isV576?V576_AT(84):isV553?V553_AT(536):isV524?V524_AT(41):isV522?V522_AT(41):isV520?V520_AT(413):isV519?V519_AT(350):isV510?V510_AT(103):isV507?V507_AT(252):V325_PM_S02_START;
@@ -3974,7 +3977,7 @@ function v316ShowTargetSelection(){
  // V322: the countdown is a single edited soundtrack, not repeated ticks.
  v316StopTick();
  locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
- const eligible=V316_TARGETS.filter(p=>v316Unlocked(p[0])&&!window.SHINDO_isCharacterDeceased?.(p[0])&&v513Read('shindo_character_status_v299',{})[p[0]]!=='실종'&&!v538ExcludeAccusation(p[0],Number(localStorage.getItem(V316_PM_DAY_KEY))));
+ const eligible=V316_TARGETS.filter(([name])=>v316Unlocked(name)&&v895Accusable(name,Number(localStorage.getItem(V316_PM_DAY_KEY))));
  let el=overlay.querySelector('.shindo-v316-targets');if(!el){el=document.createElement('div');el.className='shindo-v316-targets';overlay.appendChild(el)}
  el.innerHTML='<div class="v316-panel"><h2>누구를 고발할까?</h2><p class="v316-warning">고발하지 않는다는 선택지로는 돌아갈 수 없다.</p><div class="v316-time"><div class="v316-track"><div class="v316-fill"></div></div><span class="v316-count">13초</span></div><div class="v316-cards"></div><div class="v316-confirm" hidden></div></div>';
  el.style.display='flex';
@@ -24490,8 +24493,51 @@ window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v58
   const prior=v513Read(V481_JUNHUI_REPEAT_DAYS_KEY,null);
   return (Array.isArray(prior)?prior:v481RecoverJunhuiEncounterDays()).some(d=>Number(d)>0&&Number(d)<day);
  }
- window.SHINDO_lightStoryState=()=>({
-  day:v726GameDay(),
+ // V895: use the same day and availability checks as the interactive menus.
+ function v895PrayerDay(row){
+  if(row?.kind==='day2-prayer-choice')return 2;
+  if(row?.kind==='v215-day3-prayer-choice')return 3;
+  if(row?.kind==='v312-day4-prayer-choice')return 4;
+  if(row?.kind==='v411-prayer-choice')return v411NextDay();
+  if(row?.v585Seq===1277)return 13;
+  return v610DawnChoiceDay(row);
+ }
+ function v895Afternoon(){
+  const day=v480Day6Active()?v510ReuseDay():v453Day5Active()?5:v407Day4Active()?4:v293Active()?3:2;
+  return {day,empty:v802HadEmpty(day),special:day===6,
+   trash:v458TrashSubchoices().map(item=>item.remaining),
+   patrol:v458PatrolSubchoices().map(item=>!hasEvidenceItem(item.evidence)),
+   confession:day>=5&&day!==6&&v455CanEnterConfessionalExplore(),
+   leader:v581LeaderAvailable()};
+ }
+ function v895GuideState(day){
+  // The player-facing selection may reconcile older save files. A preview must not.
+  const status=v513Read('shindo_character_status_v299',{}),met=v513Read('shindo_met_characters_v108',[]);
+  const known=name=>name==='조슈아'
+   ?localStorage.getItem('shindo_joshua_known_v160')==='1'||(Array.isArray(met)&&met.includes(name))
+   :name==='한솔'?!!window.SHINDO_lightHansolKnown?.():v316Unlocked(name);
+  const pending=Number(localStorage.getItem(V316_PM_DAY_KEY))===day&&localStorage.getItem(V316_PM_BRANCH_KEY)==='S01'
+   ?localStorage.getItem(day===11?'shindo_v703_day11_fanatic_target':V316_PM_TARGET_KEY):null;
+  const roster=Object.fromEntries(V316_TARGETS.map(([name])=>{
+   const unlocked=known(name),dead=v554Dead(name),missing=status[name]==='실종';
+   return [name,{name,known:unlocked,dead,missing,pending:pending===name,
+    available:unlocked&&!dead&&pending!==name&&v895Accusable(name,day)}];
+  }));
+  const second=['v750-menu','v750-prayer'].includes(scenes[index]?.kind);
+  const routes=second?v750Available(day).map(({room,label,people})=>({room,label,people})):[];
+  return {roster,second,routes,revenge:!!v524State(),entered:!!v528State(),
+   officers:v684People(),jeonghanChoice:localStorage.getItem('shindo_v509_jeonghan_choice'),
+   locks:v513Read('shindo_affinity_locks_v222',{}),reported:!!pending,
+   resolved:Number(localStorage.getItem(V316_PM_DAY_KEY))===day&&/^S0[23]/.test(localStorage.getItem(V316_PM_BRANCH_KEY)||'')};
+ }
+ window.SHINDO_lightStoryState=(goal,afternoon)=>{
+  const day=v726GameDay(),g=v895GuideState(day);
+  return {
+  ...g,day,
+  prayerDay:v895PrayerDay(scenes[index]),
+  afternoon:afternoon?v895Afternoon():null,
+  rapture:goal==='rapture'?{alive:!g.roster['한솔'].dead,blocked:g.revenge,entered:g.entered,
+   people:V528_REQUIRED.map(name=>({...g.roster[name],done:name==='조슈아'?g.roster[name].missing:g.roster[name].dead}))}:null,
   step:v894LightStep(scenes[index]),
   prayerRisk:v441PoliceContact()&&!v514Unavailable('석민'),
   mollakRisk:!v554Dead('정한')&&!v554Dead('석민')&&Number(v298GetAffinityMap()['정한']||0)<50,
@@ -24512,7 +24558,8 @@ window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v58
   chanMet:v892MetChanForJilsi(v421MorningDay()),
   ending:overlay.querySelector('[data-v739-ending-id]')?.dataset.v739EndingId||null,
   active:overlay.classList.contains('active')
- });
+  };
+ };
 
 })();
 

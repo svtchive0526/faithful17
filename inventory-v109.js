@@ -242,7 +242,8 @@
  window.SHINDO_setAffinity=(person,score)=>{if(!PEOPLE.some(p=>p[0]===person))return;updateAffinity(person,score);document.dispatchEvent(new Event('shindo-inventory-change'))};
  // Each authored event may be granted only once per day, even after a reload or revisit.
  // All negative values are clamped at zero; positive values at 100.
- function grantAffinity(kind,label,day=2,legacy=false){
+ // V895: compute on a detached inventory snapshot. Only grantAffinity commits it.
+ function v895AffinityPlan(kind,label,day=2,legacy=false){
   const d=Math.max(1,Math.floor(Number(day)||2));
   let changes=null, eventId=null;
   if(kind==='prayer'){
@@ -312,6 +313,22 @@
    values[name]=after;
    if(after!==before)changed.push(name);
   }
+  return {values,ledger,eventId,changed};
+ }
+ if(window.SHINDO_lightSession?.active)window.SHINDO_lightHansolKnown=()=>{
+  const stored=localStorage.getItem(V556_HANSOL_MET);
+  return stored==='1'||(stored!=='0'&&v556LegacyHansolEncounter());
+ };
+ if(window.SHINDO_lightSession?.active)window.SHINDO_lightAffinity=(day,dawn)=>{
+  // All eligible afternoon searches share the same daily award.
+  const first=dawn?v895AffinityPlan('prayer','참석',day):v895AffinityPlan('sleep','그냥 자자',day);
+  const second=dawn?v895AffinityPlan('prayer','불참',day):v895AffinityPlan('afternoon','분리수거함 수색',day);
+  return {current:getAffinity(),first:first?.values,second:second?.values};
+ };
+ function grantAffinity(kind,label,day=2,legacy=false){
+  const plan=v895AffinityPlan(kind,label,day,legacy);
+  if(!plan)return false;
+  const {values,ledger,eventId,changed}=plan;
   // Preserve the completed-event marker as part of the same synchronous operation.
   save(AFFINITY,values);ledger.push(eventId);save(AFFINITY_EVENTS,ledger);
   if(!legacy&&(kind==='room'||kind==='person'))localStorage.setItem('shindo_morning_affinity_rules_v501','1');
