@@ -4728,6 +4728,8 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .shindo-evidence-card{width:min(560px,100%);background:#101012;border:1px solid #5a5a5d;border-radius:9px;padding:30px 25px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:19px;box-sizing:border-box;animation:vn-image-appear .65s ease both}
 #shindo-vn .shindo-evidence-kicker{font-size:13px;color:#aaa;letter-spacing:-.02em}
 #shindo-vn .shindo-evidence-title{font-size:clamp(22px,4vw,31px);font-weight:750;line-height:1.5;letter-spacing:-.055em}
+#shindo-vn .shindo-evidence-progress{flex:none;color:#ccc;font-size:14px;line-height:1.5;letter-spacing:-.03em;word-break:keep-all}
+#shindo-vn .shindo-evidence-progress strong{color:#fff;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #shindo-vn .shindo-evidence-desc{font-size:clamp(14px,1.7vw,17px);color:#ccc;line-height:1.8;letter-spacing:-.045em}
 #shindo-vn .shindo-evidence-card.shindo-evidence-card-burner{width:min(760px,100%);max-height:min(88vh,980px);overflow:auto;padding:28px 25px 26px}
 #shindo-vn .shindo-evidence-desc.shindo-evidence-desc-burner{white-space:pre-line;text-align:left;font-size:clamp(12px,1.45vw,15px);line-height:1.7;color:#d7d7d7}
@@ -6922,7 +6924,19 @@ function showEvidencePopup(scene,options={}){
  };
  if(scene.v583RecordingPickup)v583FinalizeRecording();
  if(scene.v474SubItemPickup||scene.v779GeneralPickup)v474CollectSubItem(scene.evidenceId);
- else{collectEvidence(scene.evidenceId);}
+ else{
+  collectEvidence(scene.evidenceId);
+  // V894: use the ending ledger after pickup, including the phone and recording.
+  if(!window.SHINDO_lightSession?.active&&!v441PoliceContact()&&V582_ENDING_ITEMS.includes(scene.evidenceId)){
+   const total=V582_ENDING_ITEMS.length;
+   const progress=document.createElement('div');
+   progress.className='shindo-evidence-progress';
+   const count=document.createElement('strong');
+   count.textContent=v582EndingCount()+' / '+total;
+   progress.append('증거 수집 현황 ',count);
+   pop.querySelector('.shindo-evidence-title').after(progress);
+  }
+ }
  if(scene.v256EscapePackage){
   localStorage.setItem('shindo_escape_package_owned','1');
   // V257: cooperation package != illegally searched room. Preserve old burglary saves.
@@ -24458,8 +24472,38 @@ window.SHINDO_v859RecoveryRecord=async()=>{
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
 window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v585ExitTest();return v613OriginalFullReset?.apply(this,args);};
  // Light-mode guidance reads the same live state used by story branches.
+ // Look up the dispatcher row, since unrelated choices can have identical text.
+ function v894LightStep(row){
+  if(!row)return '';
+  if(row.v519Seq===365||row.v520Seq===428||row.v522Seq===48||row.v553Seq===539||row.v576Seq===89)return 'wonwoo-question';
+  if(row.v576Seq===144)return 'wonwoo-farewell';
+  if(row.v507Seq===211||row.v510Seq===59)return 'accusation-question';
+  if(row.v585Seq===171)return 'escape-place';
+  if(row.v587Seq===470)return 'escape-hide';
+  if(row.v587Seq===512)return 'escape-office';
+  if(row.v587Seq===598)return 'escape-exit';
+  return row.kind;
+ }
+ function v894RepeatPatrol(){
+  const day=v726GameDay();
+  if(day<6||!scenes[index]?.v454Explore)return false;
+  const prior=v513Read(V481_JUNHUI_REPEAT_DAYS_KEY,null);
+  return (Array.isArray(prior)?prior:v481RecoverJunhuiEncounterDays()).some(d=>Number(d)>0&&Number(d)<day);
+ }
  window.SHINDO_lightStoryState=()=>({
-  day:Number(localStorage.getItem('shindo_current_story_day_v109'))||1,
+  day:v726GameDay(),
+  step:v894LightStep(scenes[index]),
+  prayerRisk:v441PoliceContact()&&!v514Unavailable('석민'),
+  mollakRisk:!v554Dead('정한')&&!v554Dead('석민')&&Number(v298GetAffinityMap()['정한']||0)<50,
+  researchCount:v726GameDay()===12?v422MorningVisitDays('living:1').length:Number(localStorage.getItem('shindo_jihoon_bad_conditions_v156'))||0,
+  seungcheolAlive:!v554Dead('승철'),
+  jeonghanAlive:!v554Dead('정한'),
+  jeonghanLocked:v421JeonghanIsLocked(),
+  jihoonAlive:!v514Unavailable('지훈'),
+  searchDeadline:scenes[index]?.v454Explore?Number(localStorage.getItem(V454_DEADLINE_KEY))||0:0,
+  floorForced:localStorage.getItem('shindo_v471_floor_forced')==='1',
+  repeatPatrol:v894RepeatPatrol(),
+  priests:v299ActivePriests(),
   affinity:v298GetAffinityMap(),
   status:v513Read('shindo_character_status_v299',{}),
   evidence:V582_ENDING_ITEMS.filter(hasEvidenceItem),
