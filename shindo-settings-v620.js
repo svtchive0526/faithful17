@@ -133,7 +133,7 @@ function v856RenderGallery(){
  v856Gallery.querySelector('.v856-body').scrollTop=0;
 }
 function v856OpenGallery(){
- if(!layer||layer.hidden||v856Gallery)return;
+ if(!layer||layer.hidden||v856Gallery||v891Credits)return;
  let groups;
  try{groups=window.SHINDO_readEndingCollectionV856?.();}catch(_){}
  if(!Array.isArray(groups)||groups.length!==2||groups.some(items=>!Array.isArray(items))){alert('엔딩 도감을 불러올 수 없습니다. 잠시 후 다시 시도해주세요.');return;}
@@ -154,12 +154,66 @@ function v856OpenGallery(){
  panel.hidden=true;layer.append(gallery);v856Gallery=gallery;v856RenderGallery();back.focus({preventScroll:true});
 }
 
-function build(){if(layer)return;layer=document.createElement('div');layer.id='sh-settings-overlay';layer.hidden=true;layer.innerHTML="<section class=\"panel\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sh-settings-heading\"><div class=\"head\"><h2 id=\"sh-settings-heading\">게임 설정</h2><button class=\"close\" id=\"sh-settings-close\" aria-label=\"닫기\">×</button></div><hr class=\"sep\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><ellipse cx=\"6\" cy=\"18\" rx=\"3\" ry=\"3\"/><ellipse cx=\"18\" cy=\"16\" rx=\"3\" ry=\"3\"/></svg><label for=\"sh-settings-bgm\">배경음</label><span class=\"value\" id=\"sh-settings-bgmVal\">100%</span><button class=\"sample\" data-sample=\"bgm\">미리 듣기</button></div><input class=\"range\" id=\"sh-settings-bgm\" type=\"range\" min=\"0\" max=\"100\" value=\"100\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><path d=\"M3 9v6h4l5 4V5L7 9H3zM15 9q4 3 0 6M18 6q7 6 0 12\"/></svg><label for=\"sh-settings-sfx\">효과음</label><span class=\"value\" id=\"sh-settings-sfxVal\">100%</span><button class=\"sample\" data-sample=\"sfx\">미리 듣기</button></div><input class=\"range\" id=\"sh-settings-sfx\" type=\"range\" min=\"0\" max=\"100\" value=\"100\"><hr class=\"sep\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"><path d=\"M4 4h16v12H9l-5 4zM8 8h8M8 12h5\"/></svg><label for=\"sh-settings-speed\">대사 출력 속도</label><select class=\"speed\" id=\"sh-settings-speed\"><option>느리게</option><option selected>보통</option><option>빠르게</option><option>즉시</option></select></div><hr class=\"sep\"><button type=\"button\" class=\"action\" id=\"sh-settings-ending-gallery\">해금된 엔딩 보기<span class=\"arrow\" aria-hidden=\"true\">›</span></button><button type=\"button\" class=\"action\" id=\"sh-settings-bug-report\"><span id=\"sh-settings-bug-label\">버그 제보 페이지 바로가기</span><span class=\"arrow\" aria-hidden=\"true\">›</span></button><button class=\"action danger\" id=\"sh-settings-reset\">전체 초기화<span class=\"arrow danger\">›</span></button></section>";document.body.append(layer);
+/* V891 — static credits; no playback, links or save-state access. */
+const v891Creators=[["기획/개발","SVTCHIVE","@svtchive0526"],["스크립트/스토리작가","비행","@m17nightflight"],["일러스트/스토리보조","안경처돌이","@angyeongcheodol"]];
+const v891CreditGroups={
+ theme:[["장소 테마",[["본당","Echoes from an old monastery","Alban_Gogh","Pixabay"],["기도관","The Foggy City","HarumachiMusic","Pixabay"],["예술당","Satie – Gnossienne No. 1","GregorQuendel (원곡: Erik Satie)","Pixabay"],["생활관","Happy Mysterious Piano Relaxation","RapidEntertainment","Pixabay"],["공양실","Folk Music – Sentimental Longing","Sonican","Pixabay"],["고해소","Atmospheric Mysterious Ambiance Music","TheoJT","Pixabay"],["고해소","Tense Ambient Soundscape 2","Megalix","Pixabay · 구간 편집"],["교주실","Shadows on the Keys (piano and violin suspenseful)","Surprising_Media","Pixabay"]]],["공통 및 스토리 테마",[["새벽기도","Echoes","VifotoFreeSounds","Pixabay"],["공양제","AMB – Haunting Choir Voices – Ambient Background Track","Fronbondi_Skegs","Pixabay"],["오후활동","Ambient Tension","Sonican","Pixabay"],["3일차 밤","Dark Drone Intrigue (Suspence Horror Drone)","Rockot","Pixabay"],["민규 스토리","The Long Dark","Scott Buckley","Scott Buckley Music Library · CC BY 4.0 · 구간 편집"],["탈출 테마","Suspense Pulse Tense Music","DELOSound","Pixabay"],["경찰 루트","Mystery in Tension","Sonican","Pixabay"],["차량 이동","Driving Ambience Transporter","Alex_Jauk","Pixabay · 환경음"]]]],
+ ending:[["진엔딩",[["구원 · 도주","Life in Motion","Scott Buckley","Scott Buckley Music Library · CC BY 4.0"],["도주","Ethereal","Sonican","Pixabay"],["심판 · 탈출","A Kind of Hope","Scott Buckley","Scott Buckley Music Library · CC BY 4.0"],["탈출","Hymn","Scott Buckley","Scott Buckley Music Library · CC BY 4.0"]]],["기타 엔딩",[["결렬 · 위반 · 오판","CREEPY AMBIENT (Minimal & Slow) 4","Horror-Music-Soundtrack","Pixabay · 위반 구간 재생 속도 편집"],["질시","Unsteady Piano","Some Weirdo","OpenGameArt · CC0"],["통쾌","なにこれ？","こばっと (Kobat)","OpenTracks (DOVA-SYNDROME)"],["결속","Inside the Dying Room","Yosuke Matsuura (松浦洋介)","OpenTracks (DOVA-SYNDROME) · 구간 편집"],["형제","Aftermath","Kevin MacLeod","Incompetech · CC BY 4.0 · 구간 편집"],["순직","Spider Eyes","Kevin MacLeod","Incompetech · CC BY 4.0 · 역재생 편집"],["몰락","Suspicious","leberch","Pixabay"],["복수","Cryptic Sorrow","Kevin MacLeod","Incompetech · CC BY 4.0"],["휴거","Mysterious Dark Background – Atmospheric Ambient Soundscape","Megalix","Pixabay"],["광신도","Religious Mystery – Dark Day Precedes The Light","DPatterson_Composer","Pixabay"],["미달","Intriguing Cinematic Piano Arpeggios with Strings FULL","zec53","Pixabay"],["미달","Unnatural Situation","Kevin MacLeod","Incompetech · CC BY 4.0"],["객기","Awkward Whimsical Comic Music","HitsLab","Pixabay"]]]]
+};
+let v891Credits=null;
+function v891ClearCredits(){
+ if(!v891Credits)return;
+ v891Credits.remove();v891Credits=null;
+ const panel=layer?.querySelector('.panel');if(panel)panel.hidden=false;
+}
+function v891BackToSettings(){v891ClearCredits();$('credits')?.focus({preventScroll:true});}
+function v891OpenCredits(){
+ if(!layer||layer.hidden||v856Gallery||v891Credits)return;
+ stopSample();
+ const panel=layer.querySelector('.panel'),view=v856Node('section','v856-gallery v891-credits');
+ view.setAttribute('role','dialog');view.setAttribute('aria-modal','true');view.setAttribute('aria-labelledby','v891-credits-heading');
+ const header=v856Node('header','v856-head'),back=v856Button('v856-back','‹ 설정',v891BackToSettings,'설정으로 돌아가기'),title=v856Node('h2','','크레딧');title.id='v891-credits-heading';
+ header.append(back,title,v856Button('v856-close','×',close,'닫기'));
+ const body=v856Node('div','v856-body'),creators=v856Node('section','v891-creator-section');
+ const creatorsTitle=v856Node('h3','v891-section-title','제작진');creatorsTitle.id='v891-creators-title';creators.setAttribute('aria-labelledby',creatorsTitle.id);
+ const creatorList=v856Node('ul','v891-creators');
+ for(const [role,name,handle] of v891Creators){
+  const item=v856Node('li','v891-creator'),person=v856Node('div','v891-person');
+  person.append(v856Node('strong','v891-person-name',name),v856Node('span','v891-handle',handle));
+  item.append(v856Node('span','v891-role',role),person);creatorList.append(item);
+ }
+ creators.append(creatorsTitle,creatorList);
+ const music=v856Node('section','v891-music'),musicTitle=v856Node('h3','v891-section-title','음원 크레딧');musicTitle.id='v891-music-title';music.setAttribute('aria-labelledby',musicTitle.id);
+ const tabs=v856Node('div','v856-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','음원 크레딧 분류');
+ const list=v856Node('div','v891-track-groups');list.id='v891-track-groups';
+ const theme=v856Button('','테마별',()=>render('theme')),ending=v856Button('','엔딩별',()=>render('ending'));
+ for(const tab of [theme,ending])tab.setAttribute('aria-controls',list.id);tabs.append(theme,ending);
+ function render(key){
+  theme.setAttribute('aria-pressed',String(key==='theme'));ending.setAttribute('aria-pressed',String(key==='ending'));
+  list.replaceChildren();
+  for(const [heading,tracks] of v891CreditGroups[key]){
+   const group=v856Node('section','v891-track-group'),groupTitle=v856Node('h4','v891-group-title',heading),ul=v856Node('ul','v891-track-list');
+   group.append(groupTitle,ul);
+   for(const [usage,track,artist,source] of tracks){
+    const item=v856Node('li','v891-track'),description=v856Node('div','v891-track-description');
+    description.append(v856Node('strong','v891-track-title',track),v856Node('span','v891-artist',artist),v856Node('span','v891-source',source));
+    item.append(v856Node('span','v891-usage',usage),description);ul.append(item);
+   }
+   list.append(group);
+  }
+  list.append(v856Node('p','v891-license-note','CC BY 4.0 라이선스: creativecommons.org/licenses/by/4.0/'));
+ }
+ music.append(musicTitle,tabs,list);body.append(creators,music);
+ const footer=v856Node('footer','v856-foot');footer.append(v856Button('v856-dark-button','게임으로 돌아가기',close));
+ view.append(header,body,footer);panel.hidden=true;layer.append(view);v891Credits=view;render('theme');back.focus({preventScroll:true});
+}
+
+function build(){if(layer)return;layer=document.createElement('div');layer.id='sh-settings-overlay';layer.hidden=true;layer.innerHTML="<section class=\"panel\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"sh-settings-heading\"><div class=\"head\"><h2 id=\"sh-settings-heading\">게임 설정</h2><button class=\"close\" id=\"sh-settings-close\" aria-label=\"닫기\">×</button></div><hr class=\"sep\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><ellipse cx=\"6\" cy=\"18\" rx=\"3\" ry=\"3\"/><ellipse cx=\"18\" cy=\"16\" rx=\"3\" ry=\"3\"/></svg><label for=\"sh-settings-bgm\">배경음</label><span class=\"value\" id=\"sh-settings-bgmVal\">100%</span><button class=\"sample\" data-sample=\"bgm\">미리 듣기</button></div><input class=\"range\" id=\"sh-settings-bgm\" type=\"range\" min=\"0\" max=\"100\" value=\"100\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\"><path d=\"M3 9v6h4l5 4V5L7 9H3zM15 9q4 3 0 6M18 6q7 6 0 12\"/></svg><label for=\"sh-settings-sfx\">효과음</label><span class=\"value\" id=\"sh-settings-sfxVal\">100%</span><button class=\"sample\" data-sample=\"sfx\">미리 듣기</button></div><input class=\"range\" id=\"sh-settings-sfx\" type=\"range\" min=\"0\" max=\"100\" value=\"100\"><hr class=\"sep\"><div class=\"line\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\"><path d=\"M4 4h16v12H9l-5 4zM8 8h8M8 12h5\"/></svg><label for=\"sh-settings-speed\">대사 출력 속도</label><select class=\"speed\" id=\"sh-settings-speed\"><option>느리게</option><option selected>보통</option><option>빠르게</option><option>즉시</option></select></div><hr class=\"sep\"><button type=\"button\" class=\"action\" id=\"sh-settings-ending-gallery\">해금된 엔딩 보기<span class=\"arrow\" aria-hidden=\"true\">›</span></button><button type=\"button\" class=\"action\" id=\"sh-settings-bug-report\"><span id=\"sh-settings-bug-label\">버그 제보 페이지 바로가기</span><span class=\"arrow\" aria-hidden=\"true\">›</span></button><button class=\"action danger\" id=\"sh-settings-reset\">전체 초기화<span class=\"arrow danger\">›</span></button><button type=\"button\" class=\"action\" id=\"sh-settings-credits\">크레딧<span class=\"arrow\" aria-hidden=\"true\">›</span></button></section>";document.body.append(layer);
  window.SHINDO_playerBackupV861?.mount(layer.querySelector('.panel'));
- for(const k of ['bgm','sfx'])$(k).addEventListener('input',()=>set(k,$(k).value));$('speed').addEventListener('change',()=>set('speed',$('speed').value));layer.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>sample(b.dataset.sample)));$('close').addEventListener('click',close);$('ending-gallery').addEventListener('click',v856OpenGallery);layer.addEventListener('click',e=>{if(e.target===layer)close();});$('bug-report').addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){alert('현재 제보 페이지를 열 수 없습니다. 잠시 후 다시 시도해주세요.');return;}close();window.SHINDO_openFeedback();});$('reset').addEventListener('click',()=>{if(typeof window.SHINDO_requestFullResetV498!=='function'){alert('현재 전체 초기화를 실행할 수 없습니다.');return;}if(!confirm('지금까지의 모든 플레이 기록, 저장기록 및 대화 스크립트가 삭제되며 복구할 수 없습니다. 신도 타이틀 화면으로 돌아가시겠습니까?'))return;try{stopSample();window.SHINDO_requestFullResetV498();}catch(e){alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}});sync();}
+ for(const k of ['bgm','sfx'])$(k).addEventListener('input',()=>set(k,$(k).value));$('speed').addEventListener('change',()=>set('speed',$('speed').value));layer.querySelectorAll('[data-sample]').forEach(b=>b.addEventListener('click',()=>sample(b.dataset.sample)));$('close').addEventListener('click',close);$('ending-gallery').addEventListener('click',v856OpenGallery);$('credits').addEventListener('click',v891OpenCredits);layer.addEventListener('click',e=>{if(e.target===layer)close();});$('bug-report').addEventListener('click',()=>{if(typeof window.SHINDO_openFeedback!=='function'){alert('현재 제보 페이지를 열 수 없습니다. 잠시 후 다시 시도해주세요.');return;}close();window.SHINDO_openFeedback();});$('reset').addEventListener('click',()=>{if(typeof window.SHINDO_requestFullResetV498!=='function'){alert('현재 전체 초기화를 실행할 수 없습니다.');return;}if(!confirm('지금까지의 모든 플레이 기록, 저장기록 및 대화 스크립트가 삭제되며 복구할 수 없습니다. 신도 타이틀 화면으로 돌아가시겠습니까?'))return;try{stopSample();window.SHINDO_requestFullResetV498();}catch(e){alert('전체 초기화를 시작하지 못했습니다. 다시 시도해 주세요.');}});sync();}
 function open(){build();if(!layer.hidden)return;lastFocus=document.activeElement;priorOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';layer.hidden=false;sync();$('close').focus({preventScroll:true});}
-function close(){if(!layer||layer.hidden)return;stopSample();v856ClearGallery();layer.hidden=true;window.dispatchEvent(new Event('shindo-settings-closed-v861'));document.documentElement.style.overflow=priorOverflow;lastFocus?.focus?.({preventScroll:true});}
-document.addEventListener('keydown',e=>{if(!layer||layer.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(v856Detail)v856DismissDetail();else if(v856Gallery)v856BackToSettings();else close();return;}if(e.key==='Tab'){const root=v856Detail||v856Gallery||layer.querySelector('.panel');const nodes=[...root.querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el.getClientRects().length);const a=nodes[0],b=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}}e.stopPropagation();},true);
+function close(){if(!layer||layer.hidden)return;stopSample();v891ClearCredits();v856ClearGallery();layer.hidden=true;window.dispatchEvent(new Event('shindo-settings-closed-v861'));document.documentElement.style.overflow=priorOverflow;lastFocus?.focus?.({preventScroll:true});}
+document.addEventListener('keydown',e=>{if(!layer||layer.hidden)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(v856Detail)v856DismissDetail();else if(v856Gallery)v856BackToSettings();else if(v891Credits)v891BackToSettings();else close();return;}if(e.key==='Tab'){const root=v856Detail||v856Gallery||v891Credits||layer.querySelector('.panel');const nodes=[...root.querySelectorAll('button,input,select')].filter(el=>!el.disabled&&el.getClientRects().length);const a=nodes[0],b=nodes[nodes.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus();}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus();}}e.stopPropagation();},true);
 window.SHINDO_settings={open,close,get:()=>({...settings}),set,category,destination,manualMedia,graphSource,typingDelay:()=>speeds[settings.speed],isOpen:()=>!!layer&&!layer.hidden};
 window.SHINDO_openSettings=open;
 
