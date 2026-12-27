@@ -3203,7 +3203,7 @@ function v299ChooseMemoryPair(){
  return pool.slice(0,2);
 }
 function v299StartChanSequence(day){
- if(v554Dead('찬')){v298ContinueRegularAfternoon(day,false);return;}
+ if(v554Dead('찬')||!v892MetChanForJilsi(day)){v298ContinueRegularAfternoon(day,false);return;}
  v304StopChanBgm();
  const d=Math.max(3,Math.floor(Number(day)||3));
  localStorage.setItem(V299_CHAN_EVENT_DAY,String(d));
@@ -4220,7 +4220,11 @@ function v298GetAffinityMap(){
  try{const raw=JSON.parse(localStorage.getItem('shindo_affinity_v107')||'{}');return raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{}}catch(_){return {}}
 }
 // V299: Require each eligible priest to meet 80 individually; Joshua is excluded.
+function v892MetChanForJilsi(day){
+ return v422MorningVisitDays('prayer:4').some(visitDay=>visitDay<=Number(day));
+}
 function v298ShouldOfferJilsi(day){
+ if(!v892MetChanForJilsi(day))return false;
  if(v554Dead('찬'))return false;
  const d=Math.max(1,Math.floor(Number(day)||0));
  if(d<3||d>10||(d===7&&v441PoliceContact()))return false;
@@ -8833,8 +8837,11 @@ function v631RenderCore(){
  const v840Row=scenes[index];
  // V852: legacy saves in the retired pre-Eunjae bridge use the same Day 8 transition.
  if(v840Row?.v509Missed){v848ContinueDay7Morning();return;}
- if((v840Row?.v299Chan||v840Row?.v298Jilsi)&&v554Dead('찬')){
-  const day=Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||Number(localStorage.getItem('shindo_current_story_day_v109'))||3;
+ const jilsiDay=(v840Row?.v299Chan||v840Row?.v298Jilsi)
+  ?Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||Number(localStorage.getItem('shindo_current_story_day_v109'))||3
+  :null;
+ if(jilsiDay!==null&&(v554Dead('찬')||!v892MetChanForJilsi(jilsiDay))){
+  const day=jilsiDay;
   v304StopChanBgm();v304KillJilsiTicks();localStorage.removeItem(V299_CHAN_EVENT_DAY);localStorage.removeItem(V299_CHAN_MEMORY_PAIR);
   overlay.querySelector('.v304-jilsi-curtain')?.remove();overlay.classList.remove('confession-blackout','v299-jilsi-daytitle','v299-jilsi-art');
   v298ContinueRegularAfternoon(day,false);return;
@@ -23944,7 +23951,7 @@ const V805_HINT_CONDITIONS=Object.freeze({
  gyeollyeol:['준휘가 생존한다.','오후활동 [탈출 시도]에서 준휘와의 대화를 실패한다.','고해소 탐색 중 준휘와의 대화를 실패한다.'],
  hyungje:['명호가 생존한다.','명호와의 친밀도를 60 이상으로 유지한다.','7일차 이전 준휘나 한솔을 고발한다.'],
  wiban:['지훈이 생존한다.','오전활동 중 자료 정리를 3번 이상 선택한다.'],
- jilsi:['찬이 생존한다.','준휘, 원우, 명호, 한솔의 친밀도를 80 이상으로 유지한다.'],
+ jilsi:['찬이 생존한다.','오전활동 > 기도관 > 청소 돕기에서 찬을 1회 이상 만난다.','준휘, 원우, 명호, 한솔의 친밀도를 80 이상으로 유지한다.'],
  mollak:['경찰루트로 플레이하고 7일차까지 생존한다.','정한이 생존하고, 친밀도를 50 미만으로 유지한다.'],
  gaekgi:['경찰루트로 플레이한다.','순영이 생존한다.','카밀레교 탈출 중 순영에게 컴퓨터 조작을 맡긴다.'],
  opan:['준휘가 생존한다.','카밀레교 탈출 중 탈출로를 잘못 선택한다.'],
