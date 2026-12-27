@@ -2,7 +2,21 @@
 (()=>{
  'use strict';
  if(window.__SHINDO_FAITHFUL17_STORAGE_V816)return;
- const PREFIX='__faithful17_v1__:';
+ const NORMAL_PREFIX='__faithful17_v1__:';
+ const sessionKey='shindo_light_session_v1';
+ // Capture the native session methods before the storage scope is installed.
+ const sessionNativeGet=Storage.prototype.getItem,sessionNativeSet=Storage.prototype.setItem,sessionNativeRemove=Storage.prototype.removeItem;
+ const readSession=()=>{try{return JSON.parse(sessionNativeGet.call(sessionStorage,sessionKey)||'null')}catch(_){return null}};
+ const lightSession=readSession();
+ const PREFIX=lightSession?.id ? '__faithful17_light_'+lightSession.id+'__:' : NORMAL_PREFIX;
+ window.SHINDO_lightSession={
+  get:readSession,
+  start(goal){const id=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);sessionNativeSet.call(sessionStorage,sessionKey,JSON.stringify({id,goal,start:true}));},
+  goal(goal){const current=readSession();if(current)sessionNativeSet.call(sessionStorage,sessionKey,JSON.stringify({...current,goal}));},
+  started(){const current=readSession();if(current)sessionNativeSet.call(sessionStorage,sessionKey,JSON.stringify({...current,start:false}));},
+  stop(){sessionNativeRemove.call(sessionStorage,sessionKey);},
+  active:!!lightSession?.id
+ };
  const sp=Storage.prototype;
  const native={
   get:sp.getItem,set:sp.setItem,remove:sp.removeItem,key:sp.key,

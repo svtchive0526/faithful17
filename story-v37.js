@@ -24457,5 +24457,18 @@ window.SHINDO_v859RecoveryRecord=async()=>{
 };
 const v613OriginalFullReset=window.SHINDO_requestFullResetV498;
 window.SHINDO_requestFullResetV498=function(...args){if(v585Testing())return v585ExitTest();return v613OriginalFullReset?.apply(this,args);};
+ // Light-mode guidance reads the same live state used by story branches.
+ window.SHINDO_lightStoryState=()=>({
+  day:Number(localStorage.getItem('shindo_current_story_day_v109'))||1,
+  affinity:v298GetAffinityMap(),
+  status:v513Read('shindo_character_status_v299',{}),
+  evidence:V582_ENDING_ITEMS.filter(hasEvidenceItem),
+  visits:v422Map(),
+  police:v441PoliceContact(),
+  chanMet:v892MetChanForJilsi(v421MorningDay()),
+  ending:overlay.querySelector('[data-v739-ending-id]')?.dataset.v739EndingId||null,
+  active:overlay.classList.contains('active')
+ });
+
 })();
 
