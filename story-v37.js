@@ -7535,6 +7535,21 @@ function v880ApplyRaptureReplayState(spec){
  for(const name of V637_NAMES)window.SHINDO_markCharacterMet?.(name);
  if(spec.police){localStorage.setItem('shindo_police_coop_v178','1');seungkwanRevealed=true;v183UnlockPoliceTeam();}
 }
+// V890: Gaekgi uses the fatal mail choice in an isolated replay frame.
+// The original render gate requires police contact, living Soonyoung, and mailChoice=1.
+function v890ApplyGaekgiReplayState(){
+ localStorage.setItem('shindo_current_story_day_v109','12');
+ localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
+ localStorage.setItem('shindo_police_coop_v178','1');
+ localStorage.setItem('shindo_character_status_v299','{}');
+ localStorage.setItem('shindo_affinity_locks_v222','{}');
+ localStorage.setItem('shindo_joshua_known_v160','1');
+ localStorage.removeItem('shindo_v701_delayed_escape');
+ localStorage.setItem(V662_KEY,JSON.stringify({opened:true,failures:0,mailChoice:1,v687Decision:1}));
+ seungkwanTruthBranch=1;seungkwanRevealed=true;joshuaRevealed=true;
+ for(const name of V637_NAMES)window.SHINDO_markCharacterMet?.(name);
+ v183UnlockPoliceTeam();
+}
 function v866ReplayRanges(id,route='room'){
  const ranges=[],endAt=(start,p)=>{
   if(!Number.isInteger(start))return null;
@@ -7577,7 +7592,13 @@ function v866ReplayRanges(id,route='room'){
   }
  }
  else if(id==='fanatic')add(V653_START,endAt(V653_START,s=>s.v653Seq===27),'광신도 엔딩 원본');
- else if(id==='gaekgi')add(V687_START,endAt(V687_START,s=>s.v687Ending),'객기 엔딩 원본');
+ else if(id==='gaekgi'){
+  // 1077 reuses the committed choice, jumping to 1079 (not reconsideration 1078).
+  if(scenes[V687_AT(1072)]?.v652Seq===1072&&scenes[V687_AT(1077)]?.kind==='v687-choice'&&scenes[V687_AT(1114)]?.v687Ending){
+   add(V687_AT(1072),V687_AT(1077)+1,'객기 엔딩 원본');
+   add(V687_AT(1079),V687_AT(1114)+1,'객기 엔딩 원본');
+  }
+ }
  else if(id==='haego'){
   const start=V797_HAEGO_START?.[13]??V797_HAEGO_START?.[12];
   add(start,endAt(start,s=>s.kind==='v797-haego-end'),'해고 엔딩 원본');
@@ -7752,7 +7773,7 @@ function v868ReplayEnding(id,title,card,end){
    // Only story state + audio/typing settings. Never send the player account,
    // backup secret, analytics identifiers, or any archive / transcript.
    const snapshot={};
-   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'||id==='rapture'||v875IsSuccess(id)||v876IsDay7Ending(id)?{}:v4973RawState())){
+   for(const [key,value] of Object.entries(id==='dogodai'||id==='gunshot'||id==='rapture'||id==='gaekgi'||v875IsSuccess(id)||v876IsDay7Ending(id)?{}:v4973RawState())){
     if(key.startsWith('shindo_')&&!/history|checkpoint|transcript|backup|account|stats|record|analytics|reset|save/i.test(key))snapshot[key]=value;
    }
    if(id==='rapture')snapshot[V528_KEY]=JSON.stringify(v880RaptureReplaySpec(v528State()));
@@ -7776,7 +7797,7 @@ function v868ReplayEnding(id,title,card,end){
  v873ReplayDialog=dialog;
  releaseAudio=window.SHINDO_pauseAudioForReplayV873?.();
  window.addEventListener('message',receive);
- frame.src='ending-replay-v880.html?v=880';
+ frame.src='ending-replay-v880.html?v=890';
  watch=setTimeout(()=>{status.textContent='엔딩을 불러오지 못했습니다.';close.textContent='도감으로 돌아가기';},20000);
  return true;
 }
@@ -7817,6 +7838,8 @@ function v873FrameStart(id,title,route='room'){
   localStorage.setItem('shindo_seungkwan_truth_branch_v177','1');
   localStorage.setItem('shindo_police_coop_v178','2');
   seungkwanTruthBranch=1;seungkwanRevealed=true;v183UnlockPoliceTeam();prepareV178BellFromGesture();
+ }else if(id==='gaekgi'){
+  v890ApplyGaekgiReplayState();
  }else if(rapture){
   v880ApplyRaptureReplayState(rapture);
  }else if(day7){
@@ -7841,11 +7864,11 @@ function v873FrameStart(id,title,route='room'){
  document.documentElement.classList.add('v873-replay-only');
  const style=document.createElement('style');style.textContent='.v873-replay-only #shindo-phone-drawer,.v873-replay-only #shindo-phone-dim,.v873-replay-only #shindo-ingame-settings,.v873-replay-only .shindo-restart,.v873-replay-only .v4973-restart-group,.v873-replay-error .shindo-ending{display:none!important}';document.head.append(style);
  document.addEventListener('click',e=>{
-  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot'||r.id==='rapture'||v875IsSuccess(r.id)||v876IsDay7Ending(r.id))){e.preventDefault();e.stopImmediatePropagation();}
+  if(r.finished||r.matchedEnding&&overlay.querySelector('.shindo-ending')&&(r.id==='dogodai'||r.id==='gunshot'||r.id==='rapture'||r.id==='gaekgi'||v875IsSuccess(r.id)||v876IsDay7Ending(r.id))){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();v873FrameMessage('close');}
-  else if(r.finished||(r.id==='rapture'||v875IsSuccess(r.id)||v876IsDay7Ending(r.id))&&r.matchedEnding&&overlay.querySelector('.shindo-ending')&&['Enter',' ','Spacebar'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}
+  else if(r.finished||(r.id==='rapture'||r.id==='gaekgi'||v875IsSuccess(r.id)||v876IsDay7Ending(r.id))&&r.matchedEnding&&overlay.querySelector('.shindo-ending')&&['Enter',' ','Spacebar'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}
  },true);
  try{render();return true}catch(error){console.error('[SHINDO V873] replay render failed',error);v873FrameFail();return false;}
 }
