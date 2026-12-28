@@ -75,7 +75,16 @@ button{font:inherit;cursor:pointer}
    // ending-statistics clients. Audio and original game renderer only.
    await script('audio-guard-v728.js?v=873');
    await script('shindo-settings-v620.js?v=873');
-   await script('story-v37.js?v=890');
+   if(id==='rapture'){
+    // Replay-only engine adaptation; normal game and other replays use the original file.
+    const response=await fetch('story-v37.js?v=924-rapture',{cache:'no-cache'});
+    if(!response.ok)throw new Error('Replay engine load failed');
+    const source=await response.text();
+    const anchor="pending.forEach((cue,i)=>v545Queue.push({cue,done:i===pending.length-1?()=>{if(generation!==v545Generation||index!==at||v4973Restoring)return;v545Burst=false;locked=false;v528Advance();}:null}));v545Drain();return true;";
+    const patch="if(window.__SHINDO_REPLAY_FRAME_V873&&v868ActualReplay?.id==='rapture'){\n let completed=false,watchdog;\n const finish=()=>{if(completed)return;completed=true;clearTimeout(watchdog);\n if(index!==at||v868ActualReplay?.finished)return;\n v545ClearPopups();v545Burst=false;locked=false;v528Advance();};\n watchdog=setTimeout(finish,pending.length*1000+2500);\n pending.forEach((cue,i)=>v545Queue.push({cue,done:i===pending.length-1?finish:null}));\n try{v545Drain();}catch(error){console.warn('[Rapture replay] affinity cue failed',error);finish();}\n return true;\n }\n ";
+    if(source.split(anchor).length!==2)throw new Error('Rapture replay patch anchor changed');
+    const el=document.createElement('script');el.textContent=source.replace(anchor,patch+anchor);document.head.append(el);
+   }else await script('story-v37.js?v=890');
    await script('inventory-v109.js?v=815');
    if(typeof window.SHINDO_startReplayFrameV873!=='function')throw new Error('Replay engine unavailable');
    let playing=false;
