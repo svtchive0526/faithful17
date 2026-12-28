@@ -1,0 +1,8 @@
+.v902-language{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto);align-items:center;gap:7px 10px;color:#fff;font:600 14px Pretendard,-apple-system,BlinkMacSystemFont,"Noto Sans CJK KR","Noto Sans CJK SC","Noto Sans CJK TC","Noto Sans JP",sans-serif;letter-spacing:normal;text-align:left}
+.v902-language label{min-width:0;overflow-wrap:anywhere}
+.v902-language select{width:100%;min-height:40px;max-width:180px;box-sizing:border-box;padding:7px 9px;background:#191919;color:#fff;border:1px solid #888;border-radius:6px;font:inherit}
+.v902-language small{grid-column:1/-1;font-size:12px;font-weight:450;line-height:1.4;color:#ddd;overflow-wrap:anywhere}
+.v902-language-lock{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(390px,calc(100% - 34px));padding:12px 14px;background:rgba(0,0,0,.78);border:1px solid #ffffff55;border-radius:10px;z-index:2}
+.v902-language-settings{padding:12px 0;border-bottom:1px solid #555}
+@media(max-height:480px){.v902-language-lock{bottom:6px;padding:5px 10px}.v902-language-lock small{font-size:10px}}
+#shindo-vn :is(.vn-text,.vn-speaker,.vn-center)[data-v902-lang]{font-family:Pretendard,-apple-system,"Noto Sans CJK KR","Noto Sans CJK SC","Noto Sans CJK TC","Noto Sans JP",sans-serif;letter-spacing:normal;overflow-wrap:anywhere}
