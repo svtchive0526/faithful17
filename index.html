@@ -1754,7 +1754,7 @@ function v897LightUpdateNotice(){
  window.__shindoV897Notice=new Promise(resolve=>{
   const d=document.createElement('dialog');
   d.id='shindo-light-update-v897';d.setAttribute('aria-labelledby','v897-light-title');d.setAttribute('aria-describedby','v897-light-copy');
-  d.innerHTML='<div class="v897-label">UPDATE · 라이트 모드</div><h2 id="v897-light-title">라이트 모드가 추가되었습니다.</h2><div id="v897-light-copy"><p>원하는 엔딩에 도달하기 어려우셨나요?</p><p>라이트 모드에서는 어시스턴트의 안내를 통해 원하는 엔딩에 조금 더 쉽게 도달할 수 있습니다.</p><p class="v897-detail">모드별 진행 기록은 별도로 저장되며, 해금한 엔딩은 엔딩 도감에 공통으로 반영됩니다.</p></div><button type="button" autofocus>확인</button>';
+  d.innerHTML='<div class="v897-label">UPDATE · 라이트 모드</div><h2 id="v897-light-title">라이트 모드가 추가되었습니다.</h2><div id="v897-light-copy"><p>원하는 엔딩에 도달하기 어려우셨나요?</p><p>라이트 모드에서는 어시스턴트의 안내를 통해 원하는 엔딩에 조금 더 쉽게 도달할 수 있습니다.</p><p>라이트 모드는 게임 설정에서 이용할 수 있습니다.</p><p class="v897-detail">모드별 진행 기록은 별도로 저장되며, 해금한 엔딩은 엔딩 도감에 공통으로 반영됩니다.</p></div><button type="button" autofocus>확인</button>';
   const previous=document.activeElement;
   document.body.append(d);
   d.addEventListener('cancel',e=>e.preventDefault());
