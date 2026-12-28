@@ -62,7 +62,10 @@ button{font:inherit;cursor:pointer}
   booted=true;
   try{
    const {id,title,state}=e.data;
-   const local=memoryStorage(state&&typeof state==='object'?state:{}),session=memoryStorage({});
+   const snapshot=state&&typeof state==='object'?{...state}:{};
+   // Canonical Rapture replay only; the parent save is never modified.
+   if(id==='rapture')snapshot.shindo_v528_rapture_route=JSON.stringify({day:7,target:'조슈아',police:true});
+   const local=memoryStorage(snapshot),session=memoryStorage({});
    Object.defineProperty(window,'localStorage',{configurable:false,value:local,writable:false});
    Object.defineProperty(window,'sessionStorage',{configurable:false,value:session,writable:false});
    Object.defineProperty(window,'indexedDB',{configurable:false,value:undefined,writable:false});
