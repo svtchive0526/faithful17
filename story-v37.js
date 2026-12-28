@@ -9770,7 +9770,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  v689CancelPortraitRequest(portrait);portrait.hidden=true;v359RemoveSoloGhost();portrait.classList.remove('evening-shadow','v270-shadow','v486-seokmin-shadow');
 }
 
- if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
+ if(scene.kind==='transition'){box.style.display='none';let center=overlay.querySelector('.vn-center');if(!center){center=document.createElement('div');center.className='vn-center';overlay.appendChild(center)}const transitionText=scene.v298Intertitle?`${Math.max(1,(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3)+1)}일차`:scene.text;center.textContent=window.SHINDO_i18nV902?.transition(center,scene,index,transitionText)??transitionText;center.style.display='block';overlay.querySelector('.vn-hint').style.display='none';if(index===3&&scene.text==='1일차 아침'){locked=false;return}locked=true;timer=setTimeout(()=>{locked=false;next()},transitionText?2300:3300);return}
  portrait.classList.toggle('v344-silhouette',!!(scene.v344Hyungje&&scene.silhouette));
  portrait.classList.toggle('v708-memory-shadow',v708MemoryShade(scene,scene.portrait));
  if(scene.v499Day4Memory&&scene.kind==='dialogue'&&!scene.inner&&Object.hasOwn(V708_MEMORY_NAMES,scene.speaker))v744SetSpeaker(v708MemoryUnknown(scene.speaker)?'??':scene.speaker);
@@ -9814,6 +9814,8 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  }
  // V785: second morning confession dialogue remains unblurred.
  if(['line','dialogue','narration'].includes(scene.kind)){v4974RecordLine(scene);v631RenderedIndex=index;}
+ // V902: canonical Korean log/skip keys above; translation is display-only.
+ window.SHINDO_i18nV902?.dialogue(content,speakerTag,scene,index);
  v491SetFullDialogueLineLayout(); // V491: measure the FULL line before typewriter reveal.
  // V679: warm from the final rendered scene, including choice screens.
  if(scene.v281WibanFinal){v281PlayFinalDialogue();return;}
