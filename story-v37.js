@@ -11470,6 +11470,21 @@ function showLivingEnd(){
  
 
 }
+// Morning encounter hint, stage 2: first-round prayer hall only.
+function shMorningHint(names, proceed){
+ if(window.SHINDO_settings?.get().morningHint!==true){proceed();return;}
+ const at=index, focus=document.activeElement;
+ const dialog=document.createElement('dialog');
+ dialog.style.cssText='background:#191919;color:white;border:1px solid #555;border-radius:12px;padding:24px;width:min(330px,85vw);box-sizing:border-box;font:inherit;text-align:center;z-index:99999';
+ const title=document.createElement('h2');title.textContent='만날 수 있는 인물';title.style.fontSize='18px';dialog.append(title);
+ const text=document.createElement('p');text.textContent=names.length?names.join(', '):'해당 활동에서 만날 수 있는 인물이 없습니다.';dialog.append(text);
+ const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;margin-top:24px';dialog.append(row);
+ function finish(go){dialog.close();dialog.remove();if(go&&index===at)proceed();else focus?.focus();}
+ for(const [label,go] of [['돌아가기',false],['진행하기',true]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='flex:1;padding:12px 4px;background:#303030;color:white;border:0;border-radius:7px;font:inherit';b.onclick=e=>{e.stopPropagation();finish(go);};row.append(b);}
+ dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+ for(const event of ['click','pointerdown','pointerup','touchstart','touchend','keydown','keyup'])dialog.addEventListener(event,e=>e.stopPropagation());
+ document.body.append(dialog);dialog.showModal();
+}
 function showPrayerChoice(){
  if(v421MorningDay()===12&&v219IsDay3Activity()){v584Start('기도관');return;}
  locked=true;box.style.display='none';portrait.hidden=true;illustration.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
@@ -11478,8 +11493,12 @@ function showPrayerChoice(){
  const options=['단상 위 청소','자는 사람 깨우기','성경 한 장 넘기기','청소 돕기'];
  el.innerHTML='<h2>뭐부터 거들어 볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>!v514PersonAvailable('기도관',i+1)?'':'<button data-prayer="'+(i+1)+'">'+t+'</button>').join('')+'</div>';
  el.style.display='flex';el.querySelectorAll('[data-prayer]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopVnTyping(false);
-  prayerBranch=Number(b.dataset.prayer);
+  e.stopPropagation();
+  const chosen=Number(b.dataset.prayer);
+  if(!v514PersonAvailable('기도관',chosen)){showPrayerChoice();return;}
+  shMorningHint([['한솔','승철','석민','찬'][chosen-1]],()=>{
+  stopPrayerClock();stopPrayerAudio();stopPrayerBell();stopVnTyping(false);
+  prayerBranch=chosen;
   if(!v514PersonAvailable('기도관',prayerBranch)){showPrayerChoice();return;}
   const morningDay=v422Day();
   const previous=v422MorningPriorVisits('prayer:'+prayerBranch);
@@ -11518,6 +11537,7 @@ function showPrayerChoice(){
   currentPortrait='';portrait.hidden=true;illustration.hidden=true;
   if(target>=0){index=target;locked=false;save();render();return}
   locked=false;next();
+  });
  });
 }
 
