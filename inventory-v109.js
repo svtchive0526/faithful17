@@ -6,7 +6,10 @@
  if(!panel||!drawer)return;
  const HISTORY='shindo_play_history_v107';
  const AFFINITY='shindo_affinity_v107';
+ // Keep this logical key identical in both modes: faithful17-storage-v816.js
+ // scopes all non-gallery keys (including save snapshots) to the active run.
  const AFFINITY_HISTORY='shindo_affinity_history_v1';
+ const affinityModeLabel=()=>window.SHINDO_lightSession?.active?'라이트 모드':'일반 모드';
  function recordAffinityChanges(before,after,names,kind,label,day){
   if(!affinityNoticesReady)return;
   const records=load(AFFINITY_HISTORY,[]);if(!Array.isArray(records))return;
@@ -692,6 +695,7 @@
  }
  function affinityHistoryPanel(name){
   const box=make('div','inv-affinity-history');
+  box.append(make('div','inv-muted',affinityModeLabel()+' · 현재 플레이 기록'));
   const records=load(AFFINITY_HISTORY,[]);
   const rows=Array.isArray(records)?records.filter(r=>r&&r.name===name).reverse():[];
   if(!rows.length){box.append(make('p','inv-muted','패치 이후 기록된 친밀도 변동 내역이 없습니다.'));return box;}
