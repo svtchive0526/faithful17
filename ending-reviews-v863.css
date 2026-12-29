@@ -5,3 +5,6 @@
 .review-type[aria-pressed=true]{border-color:#7b3333;color:#fff;background:#532020}.review-type:hover:not(:disabled){color:#fff;border-color:#8d3b3b}.review-type:focus-visible{outline:2px solid #ef6464;outline-offset:2px}.review-type:disabled{opacity:.6;cursor:wait}
 #ending-gallery[hidden],.selected-art[hidden]{display:none!important}.review-meta-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 10px;min-width:0}.review-category{color:#e7a2a2;font-weight:700}.review-meta .spoiler{flex-shrink:0;align-self:start}
 @media(max-width:780px){.review-types{margin-bottom:24px}.review-type{font-size:14px}.review-layout{margin-top:18px}}
+
+/* Administrator-only delete control. */
+.admin-actions .admin-delete{border-color:#8e3c3c;color:#ffaaaa;background:#321c1c;white-space:nowrap}.admin-actions .admin-delete:hover:not(:disabled){background:#512626;border-color:#c96060}.admin-actions .admin-delete:disabled{opacity:.5;cursor:not-allowed}
