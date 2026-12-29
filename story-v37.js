@@ -9945,7 +9945,7 @@ function restartFromDay1(){v883Captured.clear();localStorage.removeItem('shindo_
  }
  for(const key of resetGameKeys)localStorage.removeItem(key);
  for(const key of [V295_CHECKPOINT_SNAPSHOTS,V277_DAY3_SNAPSHOT,SKIP_REPLAY,SKIP_REACHED,
-  'shindo_met_characters_v108','shindo_affinity_v107','shindo_affinity_events_v111',
+  'shindo_met_characters_v108','shindo_affinity_v107','shindo_affinity_events_v111','shindo_affinity_history_v1',
   'shindo_affinity_locks_v222','shindo_junhui_affinity_locked_v205','shindo_affinity_unread_v125',
   'shindo_play_history_v107'])localStorage.removeItem(key);
  // The live dialogue renderer also caches whether these people are known.
@@ -16300,7 +16300,7 @@ function v4973CaptureBeforeRender(){
 function v540IsOpening(at){return at===0||(scenes[at]?.kind==='transition'&&scenes[at]?.text==='1일차 아침'&&at<DAY2_START);}
 function v540OpeningState(state,at){
  if(!v540IsOpening(at))return state;
- const clean={[KEY]:String(at),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1','shindo_current_story_day_v109':'1','shindo_affinity_v107':'{"조슈아":100}','shindo_affinity_events_v111':'[]','shindo_evidence_items_v105':'[]','shindo_sub_items_v474':'[]','shindo_play_history_v107':'[]','shindo_met_characters_v108':'[]','shindo_character_status_v299':'{}','shindo_affinity_locks_v222':'{}'};
+ const clean={[KEY]:String(at),'shindo_story_started_v37':'1','shindo_sleep_gate_v48':'0','shindo_scene_index_migrated_v176':'1','shindo_current_story_day_v109':'1','shindo_affinity_v107':'{"조슈아":100}','shindo_affinity_events_v111':'[]','shindo_affinity_history_v1':'[]','shindo_evidence_items_v105':'[]','shindo_sub_items_v474':'[]','shindo_play_history_v107':'[]','shindo_met_characters_v108':'[]','shindo_character_status_v299':'{}','shindo_affinity_locks_v222':'{}'};
  // Preserve saved replay eligibility and transcript occurrence identity only.
  for(const key of [SKIP_REPLAY,SKIP_REACHED,V4975D_OCCURRENCE_KEY])if(typeof state[key]==='string')clean[key]=state[key];
  return clean;
