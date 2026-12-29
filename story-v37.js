@@ -4547,6 +4547,10 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .v524-revenge-lid.bottom{bottom:0;transform-origin:bottom}
 #shindo-vn.v524-revenge-vision-active .vn-box,#shindo-vn.v524-revenge-vision-active .vn-hint{z-index:7!important}
 #shindo-vn.v524-revenge-art-fog .vn-illustration{filter:blur(var(--v524-revenge-blur,0px))!important}
+/* Feather only the inward eyelid edges while the vision is impaired. The solid
+   black interiors and the sharp final shutter remain untouched. */
+#shindo-vn.v524-revenge-art-fog .v524-revenge-lid.top{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - var(--v524-revenge-edge,0px)),transparent 100%);mask-image:linear-gradient(to bottom,#000 calc(100% - var(--v524-revenge-edge,0px)),transparent 100%)}
+#shindo-vn.v524-revenge-art-fog .v524-revenge-lid.bottom{-webkit-mask-image:linear-gradient(to top,#000 calc(100% - var(--v524-revenge-edge,0px)),transparent 100%);mask-image:linear-gradient(to top,#000 calc(100% - var(--v524-revenge-edge,0px)),transparent 100%)}
 #shindo-vn.v524-revenge-shutter{background:#000!important}
 #shindo-vn.v524-revenge-shutter .vn-illustration{animation:none!important;opacity:1!important;filter:none!important}
 /* V218: eyelids close from above and below, dialogue remains readable. */
@@ -8847,6 +8851,7 @@ function v524RevengeVisionClear(){
  v.layer.remove();
  overlay.classList.remove('v524-revenge-vision-active','v524-revenge-art-fog','v524-revenge-shutter');
  overlay.style.removeProperty('--v524-revenge-blur');
+ overlay.style.removeProperty('--v524-revenge-edge');
 }
 function v524RevengeVisionMake(){
  if(v524RevengeVision)return v524RevengeVision;
@@ -8861,6 +8866,10 @@ function v524RevengeSetOpen(v,open,blur=0){
  const cover='scaleY('+(1-v.open)+')';
  v.top.style.transform=cover;v.bottom.style.transform=cover;
  overlay.style.setProperty('--v524-revenge-blur',v.blur+'px');
+ // Fade the feather in as the eyes part, and out as focus returns. At zero
+ // opening the lids meet in solid black, without leaking a bright seam.
+ const edge=28*Math.min(1,v.open/.12,v.blur/12);
+ overlay.style.setProperty('--v524-revenge-edge',edge+'px');
 }
 function v524RevengeStopFrame(v){if(v.frame)cancelAnimationFrame(v.frame);v.frame=0;}
 function v524RevengeDropPhoto(v){v.photo?.remove();v.photo=null;}
