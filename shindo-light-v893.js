@@ -91,7 +91,33 @@ const style=make('style');style.textContent=`
 if(!session.active)return;
 launcher=button('라이트 ◂',()=>{expanded=!expanded;refresh();});launcher.className='sh-light-launch';
 panel=make('aside','sh-light-panel');panel.hidden=true;panel.setAttribute('aria-label','라이트 어시스턴트');document.body.append(launcher,panel);
-function state(goal,afternoon){try{return window.SHINDO_lightStoryState?.(goal,afternoon)||null;}catch(_){return null;}}
+// Read the same scoped storage as the story. The prerequisite is not an ending item.
+function guideRead(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch(_){return fallback;}}
+function guidePackageOwned(){
+ const items=guideRead('shindo_evidence_items_v105',[]);
+ if(Array.isArray(items)&&items.includes('escape-package'))return true;
+ if(['shindo_escape_package_owned','shindo_has_escape_package'].some(k=>['1','true'].includes(localStorage.getItem(k))))return true;
+ const match=value=>typeof value==='string'?['escape-package','탈출패키지','탈출 패키지','escape_package','escapePackage'].includes(value):
+  Array.isArray(value)?value.some(match):value&&typeof value==='object'?['id','key','slug','name'].some(k=>match(value[k])):false;
+ return ['shindo_inventory_items_v167','shindo_items_v1','shindo_item_items_v1'].some(k=>match(guideRead(k,null)));
+}
+function guideRoomVisits(s){
+ const days=new Set((Array.isArray(s.visits?.['living:2'])?s.visits['living:2']:[]).filter(d=>Number.isInteger(d)&&d>=2&&d<s.day));
+ const history=guideRead('shindo_play_history_v107',[]);
+ if(Array.isArray(history))for(const row of history){
+  const d=Number(row?.day);
+  if(Number.isInteger(d)&&d>=2&&d<s.day&&row.type==='선택'&&['생활관 활동: ??의 방에서 대화','생활관 활동: 은재의 방에서 대화'].includes(row.label))days.add(d);
+ }
+ if(s.day>2&&localStorage.getItem('shindo_day2_morning')==='생활관'&&localStorage.getItem('shindo_living_branch_v156')==='2')days.add(2);
+ if(s.day>3&&localStorage.getItem('shindo_day3_location_v219')==='생활관'&&localStorage.getItem('shindo_day3_living_branch_v219')==='2'&&
+  !(Array.isArray(history)&&history.some(r=>Number(r?.day)===3&&r.type==='선택'&&String(r.label||'').startsWith('생활관 활동:'))))days.add(3);
+ return days.size;
+}
+function state(goal,afternoon){try{
+ const s=window.SHINDO_lightStoryState?.(goal,afternoon)||null;
+ if(s&&goal==='salvation'){s.packageOwned=guidePackageOwned();s.packageVisits=guideRoomVisits(afternoon?{...s,day:s.day+1}:s);}
+ return s;
+}catch(_){return null;}}
 // One plan drives both the collapsed choice marks and the expanded explanation.
 // Never change button textContent: several scenes save it to the play log.
 const policeGoals=['judgment','escape','sunjik','mollak','revenge','fanatic','gaekgi','dogodai'];
@@ -156,6 +182,7 @@ function routinePlan(s,id,buttons,labels){
   return result((side?'불참':'참석')+'을 추천해요. '+focus[2],marks);
  }
  const has=attr=>buttons[0].hasAttribute('data-'+attr);
+ if(id==='salvation'&&!s.police)return salvationRoutine(s,buttons,labels,result);
  const seen=e=>s.evidence.includes(e);
  const wantsAll=id==='salvation'&&s.evidence.length<10,avoidLeader=id==='rapture'&&!s.rapture?.entered;
  const needEvidence=wantsAll||(['flight','opan','gunshot'].includes(id)&&s.evidence.length<6)||
@@ -345,6 +372,72 @@ function markReports(s,id,targets,cards){
  return '현재 명단에 목표에 맞는 추천 대상이 없어요. 13초가 지나면 무작위로 고발돼요.';
 }
 // First visits reveal identities. Eavesdropping can raise scores only.
+// Salvation's six afternoon destinations, respecting the actual menu flags.
+function salvationPackageNeeded(s){
+ return !s.police&&!s.evidence.includes('burner-phone')&&!s.packageOwned;
+}
+function salvationAfternoonTargets(s){
+ const a=s.afternoon,seen=e=>s.evidence.includes(e),out=[];
+ if(!a)return out;
+ const add=(ok,room,label,tip)=>{if(ok)out.push({room,label,tip});};
+ add(a.leader&&!seen('leader-room-recording'),'야간순찰 자원','교주실 탐색','교주실 탐색을 우선하세요. 10일차에 탐색을 선택하면 11일차에 재도전할 수 없어요. 도어락 힌트를 활용하고 녹음 기록까지 확보하세요.');
+ add(a.confession&&!seen('burner-phone'),'야간순찰 자원','고해소 탐색','고해소에서 잠긴 서랍을 열어 공기계를 확보하세요. 5분이 지나기 전에 나와야 해요.');
+ // Prioritize office to trigger Joshua's special dawn encounter, and use
+ // normal patrol slots before the special Day 6 patrol.
+ add(!a.special&&a.patrol[1],'야간순찰 자원','본당 사무실','본당 사무실에서 회계장부를 확보하세요.');
+ add(!a.special&&a.patrol[0],'야간순찰 자원','본당 도서실','본당 도서실에서 신도 관리 명부와 서약서를 확보하세요.');
+ add(a.trash[1],'쓰레기장','소각로 청소','소각로에서 실종자의 팔찌와 파기된 문서1을 확보하세요.');
+ add(a.trash[0],'쓰레기장','분리수거함 수색','분리수거함에서 파기된 문서4를 확보하세요.');
+ if(!seen('escape-route')&&!out.some(t=>t.room==='쓰레기장'))add(true,'쓰레기장','분리수거함 수색','쓰레기장에 처음 들어가 탈출로를 확보하세요.');
+ return out;
+}
+function salvationEvidenceWarning(s){
+ if(s.police||s.ending||s.day<2)return '';
+ const seen=e=>s.evidence.includes(e),a=s.afternoon,d=a?.day||s.day;
+ if(a&&d===11&&!seen('leader-room-recording')&&!a.leader)
+  return '교주실 녹음 기록이 없고 오늘 재탐색도 불가능해요. 10일차 교주실 선택 이전 저장에서 다시 진행하세요.';
+ if(salvationPackageNeeded(s)){
+  if(!s.jeonghanAlive||s.jeonghanLocked||d>=12||d===11&&(a||!s.packageVisits)||d===10&&a&&!s.packageVisits)
+   return '공기계에 필요한 탈출패키지 획득 기회가 부족하거나 막혔어요. 정한의 방을 방문하기 전 저장에서 다시 진행해야 할 수 있어요.';
+  if(a&&d>=5)return '고해소 탐색이 잠겨 있다면 다음 오전에 정한의 방을 방문해 탈출패키지를 먼저 얻으세요.';
+ }
+ if(a){
+  const trashTrips=Math.max(Number(a.trash[0])+Number(a.trash[1]),Number(!seen('escape-route')));
+  const patrolTrips=Number(a.patrol[0])+Number(a.patrol[1])+Number(!seen('burner-phone'))+Number(!seen('leader-room-recording'));
+  const days=[2,3,4,5,6,7,8,10,11].filter(n=>n>=d);
+  if(trashTrips+patrolTrips>days.length||patrolTrips>days.filter(n=>n!==6).length)
+   return '남은 오후활동보다 필요한 증거 조사 횟수가 많아요. 이전 저장에서 증거를 더 일찍 확보하세요.';
+  if(d===11&&!seen('burner-phone')&&!a.confession)return '오늘 고해소 탐색을 할 수 없어요. 탈출패키지를 먼저 얻었던 저장으로 돌아가세요.';
+ }
+ if(d>11&&(!seen('burner-phone')||!seen('leader-room-recording')||!seen('missing-bracelet')||!seen('destroyed-document-1')||!seen('destroyed-document-4')||!seen('escape-route')||!seen('believer-register')||!seen('accounting-ledger'))&&/v584|escape/.test(s.step))
+  return '오후 조사에서 얻을 증거가 남아 있어요. 11일차 이전 저장으로 돌아가 필요한 조사를 마치세요.';
+ return '';
+}
+function salvationRoutine(s,buttons,labels,result){
+ const a=s.afternoon,targets=salvationAfternoonTargets(s),has=attr=>buttons[0].hasAttribute('data-'+attr);
+ const sleep=a.empty?'오늘 획득할 수 있는 필수 증거가 없어요. 그냥 자면 오늘 친밀도는 그대로예요.':'오늘 획득할 수 있는 필수 증거가 없어요. 그냥 자서 조슈아 친밀도를 올리세요.';
+ const warning=salvationEvidenceWarning(s);
+ const withWarning=t=>warning?t+' '+warning:t;
+ if(has('v802-choice'))return result(withWarning(targets.length?'다른 곳을 한 번 더 둘러봐 남은 증거를 확보하세요.':'오늘 더 조사할 필수 증거가 없어요.'),targets.length?['추천','']:['','추천']);
+ if(has('v201-patrol')||has('v197-trash')){
+  const room=has('v201-patrol')?'야간순찰 자원':'쓰레기장';
+  const target=targets.find(t=>t.room===room&&buttons.some((b,i)=>!b.disabled&&labels[i]===t.label));
+  const back=buttons.some(b=>!b.disabled&&b.hasAttribute('data-v453-back'));
+  const marks=buttons.map((b,i)=>{
+   if(b.disabled)return '';
+   if(b.hasAttribute('data-v453-back'))return !target&&back?'추천':'';
+   if(target&&labels[i]===target.label)return '추천';
+   if(b.hasAttribute('data-v453-confession')||b.hasAttribute('data-v554-leader'))return '';
+   return (room==='쓰레기장'?a.trash[Number(b.dataset?.v197Trash)-1]:a.patrol[Number(b.dataset?.v201Patrol)-1])?'':'허탕';
+  });
+  return result(withWarning(target?target.tip:back?'오후활동으로 돌아가 '+(targets[0]?.room||'그냥 자자')+' 선택을 추천해요.':'이 장소에서 얻을 새 증거가 없어요. 다른 조사 기회를 활용하세요.'),marks);
+ }
+ const t=targets.find(t=>labels.includes(t.room));
+ const marks=labels.map(l=>l==='탈출 시도'?'위험':t&&l===t.room?'추천':!t&&l==='그냥 자자'?'추천':
+  l==='쓰레기장'&&!targets.some(v=>v.room===l)?'허탕':
+  l==='야간순찰 자원'&&a.special?'별도 진행':l==='야간순찰 자원'&&!targets.some(v=>v.room===l)?'허탕':'');
+ return result(withWarning(t?t.room+' → '+t.label+'. '+t.tip:sleep),marks);
+}
 function morningGoals(s,id){
  const day=s.day,score=n=>Number(s.affinity[n])||0,p=s.roster,goals=[];
  const meet=(n,why)=>goals.push({path:meetings[n],name:n,why});
@@ -375,6 +468,9 @@ function morningGoals(s,id){
  if(id==='gaekgi'&&!p['순영'].known)meet('순영','메일 전송을 맡길 순영의 이름을 확인하고 생존을 지키세요.');
  if(['judgment','sunjik','mollak'].includes(id)&&!p['석민'].known)meet('석민','7일차 기도관에서 석민과의 분기를 준비하세요.');
  if(id==='gyeollyeol'&&!p['준휘'].known)meet('준휘','준휘가 살아 있어야 탈출 시도 중 분기로 이어져요.');
+ if(id==='salvation'&&salvationPackageNeeded(s)&&day>=2&&day<=11&&(day<11||s.packageVisits>0)&&s.jeonghanAlive&&!s.jeonghanLocked){
+  task(['생활관','??의 방에서 대화'],s.packageVisits>0?'정한의 방을 다시 방문해 탈출패키지를 얻으세요. 공기계 획득에 반드시 필요해요.':'공기계를 얻으려면 탈출패키지가 먼저 필요해요. 정한의 방을 오늘 방문하고 다른 일차에 다시 방문하세요.');
+ }
  const need=id==='salvation'||['flight','gunshot','opan'].includes(id)&&s.evidence.length<6||
   ['shortfall','judgment','escape','gaekgi'].includes(id)&&!s.evidence.length;
  if(need){
@@ -386,7 +482,7 @@ function morningGoals(s,id){
 }
 function morningPlan(s,id,labels){
  const rooms=labels.length>0&&labels.every(l=>['기도관','생활관','고해소','공양실','본당','예술당'].includes(l));
- const sub=labels.some(l=>['단상 위 청소','성경 한 장 넘기기','청소 돕기','호랑이 그림 보기','캔버스 옮기기','예술당 조사하기','방에서 자료 정리','사무실','도서실 조사'].includes(l));
+ const sub=labels.some(l=>['단상 위 청소','성경 한 장 넘기기','청소 돕기','호랑이 그림 보기','캔버스 옮기기','예술당 조사하기','방에서 자료 정리','사무실','도서실 조사'].includes(l))||(id==='salvation'&&labels.includes('??의 방에서 대화'));
  if(!rooms&&!sub&&!s.second)return null;
  const empty=tip=>({tip,marks:[]}),warning=goalWarning(s,id);
  if(warning)return empty(warning);
@@ -440,7 +536,13 @@ function goalChecklist(panel,s,id){
   const status=p.dead?'사망':p.missing?'실종':p.pending?'고발 완료':!p.known?'미해금 · '+pathOf(n):!p.available?'고발 불가':s.day<start?'해금 완료':s.day>end?'기간 종료':s.reported||s.resolved?'해금 완료':'고발 가능';
   line(n+' · '+status);
  };
- if(id==='rapture'&&!s.entered){
+ if(id==='salvation'&&!s.police){
+  const items=[['missing-bracelet','실종자의 팔찌'],['destroyed-document-1','파기된 문서1'],['destroyed-document-2','파기된 문서2'],['destroyed-document-3','파기된 문서3'],['destroyed-document-4','파기된 문서4'],['believer-register','신도 관리 명부'],['accounting-ledger','회계장부'],['burner-phone','공기계'],['leader-room-recording','교주실 대화 녹음'],['escape-route','탈출로']];
+  const missing=items.filter(([key])=>!s.evidence.includes(key)).map(([,name])=>name);
+  box.append(make('b','','구원 · 증거 조건'));
+  line(missing.length?'미획득 증거 · '+missing.join(', '):'필수 증거 확보 완료');
+  if(!s.evidence.includes('burner-phone'))line('탈출패키지 · '+(s.packageOwned?'획득 완료':s.packageVisits>0?'정한의 방 재방문 필요':'정한의 방 첫 방문 필요'));
+ }else if(id==='rapture'&&!s.entered){
   box.append(make('b','','휴거 · 7~11일차 고해소'));
   line(s.rapture.alive?'한솔 친밀도 '+(Number(s.affinity['한솔'])||0)+' / 80 · 생존 유지':'한솔 사망');
   for(const p of s.rapture.people)show(p.name,7,11);
@@ -463,6 +565,7 @@ function dailyTip(s,id){
  if(s.searchDeadline){
   if(s.floorForced)return '강제로 연 뒤에는 바로 나갈 수 없어요. 남은 시간 안에 대화를 마치세요.';
   if(s.repeatPatrol)return '이미 준휘와 마주쳤어요. 이번에는 시간이 끝나면 해명할 기회가 없어요. 제한 시간 안에 고해소를 나가세요.';
+  if(id==='salvation')return s.evidence.includes('burner-phone')?'공기계를 확보했어요. 다른 조사를 무리하게 하지 말고 제한 시간 안에 고해소를 나가세요.':'고해소 탐색은 5분이에요. 잠긴 서랍을 열어 공기계를 확보하고, 시간이 부족하면 ‘고해소 나가기’를 누르세요.';
   return '고해소 탐색은 5분이에요. 잠긴 서랍에서 열쇠를 찾고, 시간이 부족하면 ‘고해소 나가기’를 누르세요.';
  }
  if(d===1)return id==='doksil'?'원우의 첫 질문에서 사제 포섭을 시도하세요.':'원우의 첫 질문에는 긍정적으로 답하세요. 사제를 포섭하면 독실 엔딩으로 이어져요.';
@@ -519,10 +622,12 @@ function choicePlan(s,id,buttons){
  if(has('v298-choice'))return fork(0,'jilsi','10초 안에 찬이 곧 임명될 거라고 답하세요. 관심 없다고 하거나 시간을 넘기면 질시로 이어져요.','부사제 자리에 관심이 없다고 답하세요.');
  if(has('v471-choice')&&s.step==='v471-junhui-choice')return fork(0,'gyeollyeol','고해소 순찰에 걸렸어요. 이번에는 길을 잃었다고 둘러대야 살 수 있어요.','몰래 나왔다고 빌면 결렬 엔딩으로 이어져요.');
  if(has('v471-choice')&&s.step==='v471-floor-choice')return plan('열쇠를 찾으세요. 힘으로 열면 중간에 나갈 수 없고 이후 공양 대상이 될 수 있어요.',['위험','추천']);
+ if(id==='salvation'&&labels.includes('모르겠다. 힌트가 필요하다.'))return plan('교주실 탐색 기회는 한 번뿐이에요. 도어락 오답이 누적되기 전에 힌트를 확인하세요.',labels.map(l=>l==='모르겠다. 힌트가 필요하다.'?'추천':''));
  if(has('v454-go')&&s.searchDeadline){
   const drawer=buttons.some(b=>b.dataset.v454Go==='drawer');
   const urgent=s.searchDeadline-Date.now()<=30000;
-  return plan(urgent?'30초 이하로 남았어요. 지금 고해소 나가기를 눌러 순찰을 피하세요.':dailyTip(s,id),buttons.map(b=>urgent?'':b.dataset.v454Go==='drawer'?'추천':b.dataset.v454Go==='floor'&&drawer?'주의':''));
+  const done=id==='salvation'&&s.evidence.includes('burner-phone')&&!s.floorForced;
+  return plan(urgent?'30초 이하로 남았어요. 지금 고해소 나가기를 눌러 순찰을 피하세요.':dailyTip(s,id),buttons.map(b=>urgent||done?'':b.dataset.v454Go==='drawer'?'추천':b.dataset.v454Go==='floor'&&drawer?'주의':''));
  }
  if(has('v484-room')&&s.prayerRisk){
   if(id==='mollak'&&!s.mollakRisk)return plan('몰락에는 정한이 생존하고 친밀도가 50 미만이어야 해요. 이전 저장에서 조건을 맞추세요.',labels.map(l=>l==='기도관'?'진행':'위험'));
@@ -577,11 +682,12 @@ function refresh(){
  const s=state(id,afternoon),plan=choicePlan(s,id,buttons);
  buttons.forEach((b,i)=>mark(b,!b.disabled&&plan?plan.marks[i]||'':''));
  const cardTip=cards.length&&s?markReports(s,id,targets,cards):'';
- if(leave&&!leave.hidden)mark(leave,s?.searchDeadline&&s.searchDeadline-Date.now()<=30000?'추천':'');
+ if(leave&&!leave.hidden)mark(leave,s?.searchDeadline&&(s.searchDeadline-Date.now()<=30000||id==='salvation'&&!s.floorForced&&s.evidence.includes('burner-phone'))?'추천':'');
  if(!expanded)return;
  const warning=s?goalWarning(s,id):'';
  const tip=cardTip||plan?.tip||warning||(s?dailyTip(s,id):'');
- const key=JSON.stringify([id,tip,warning,plan?.rows,s?.roster,s?.resolved,s?.officers,s?.rapture,s?.day,s?.ending,s?.affinity,s?.chanMet,s?.priests,s?.researchCount,s?.police,s?.prayerRisk,s?.jeonghanAlive,s?.jeonghanLocked]);
+ const evidenceWarning=s&&id==='salvation'?salvationEvidenceWarning(s):'';
+ const key=JSON.stringify([id,tip,warning,evidenceWarning,id==='salvation'?s?.evidence:null,s?.packageOwned,s?.packageVisits,plan?.rows,s?.roster,s?.resolved,s?.officers,s?.rapture,s?.day,s?.ending,s?.affinity,s?.chanMet,s?.priests,s?.researchCount,s?.police,s?.prayerRisk,s?.jeonghanAlive,s?.jeonghanLocked]);
  if(key===lastPanel)return;
  lastPanel=key;panel.replaceChildren();const header=make('header');header.append(make('h2','','라이트 어시스턴트'),button('접기',()=>{expanded=false;refresh();}));panel.append(header);
  panel.append(make('p','goal','목표 · '+names[id]),make('small','',s?(s.prayerDay||s.afternoon?.day||s.day)+'일차':'진행 확인 중'));
@@ -596,6 +702,7 @@ function refresh(){
   panel.append(table);
  }
  if(warning&&warning!==tip)panel.append(make('p','sh-light-jeonghan',warning));
+ if(evidenceWarning&&!tip?.includes(evidenceWarning))panel.append(make('p','sh-light-jeonghan',evidenceWarning));
  if(s)goalChecklist(panel,s,id);
  if(s&&!s.ending&&needsJeonghan(s,id))panel.append(make('p','sh-light-jeonghan',jeonghanTip(s)));
  if(!s?.rapture&&!plan?.rows)panel.append(make('p','',guide.note));
