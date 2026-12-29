@@ -340,6 +340,7 @@
   // Preserve the completed-event marker as part of the same synchronous operation.
   save(AFFINITY,values);ledger.push(eventId);save(AFFINITY_EVENTS,ledger);
   if(!legacy&&(kind==='room'||kind==='person'))localStorage.setItem('shindo_morning_affinity_rules_v501','1');
+  recordAffinityChanges(before,values,changed,kind,label,day);
   addUnread(changed);
   document.dispatchEvent(new Event('shindo-inventory-change'));
   return true;
@@ -544,6 +545,10 @@
  #shindo-phone-panel .inv-person-main{min-width:0;flex:1}
  #shindo-phone-panel .inv-person-top{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-weight:700}
  #shindo-phone-panel .inv-person-score{font-variant-numeric:tabular-nums;white-space:nowrap}
+ #shindo-phone-panel .inv-affinity-toggle{margin-top:10px;padding:6px 10px;border:1px solid #777;border-radius:5px;background:#303030;font-size:12px}
+ #shindo-phone-panel .inv-affinity-history{margin-top:8px;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+ #shindo-phone-panel .inv-affinity-row{padding:7px 0;border-top:1px solid #555;overflow-wrap:anywhere}
+ #shindo-phone-panel .inv-affinity-value{font-size:13px;font-variant-numeric:tabular-nums}
  #shindo-phone-panel .inv-meter{height:7px;background:#595959;border-radius:5px;overflow:hidden;margin:11px 0 0}
  #shindo-phone-panel .inv-fill{height:100%;background:#b05555}
  #shindo-phone-panel .inv-save-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
@@ -672,6 +677,21 @@
    card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();event.stopPropagation();showEvidenceDetail(info,card,id,subItem)}});
   })
  }
+ const affinityExpanded=new Set();
+ function affinityHistoryPanel(name){
+  const box=make('div','inv-affinity-history');
+  const records=load(AFFINITY_HISTORY,[]);
+  const rows=Array.isArray(records)?records.filter(r=>r&&r.name===name).reverse():[];
+  if(!rows.length){box.append(make('p','inv-muted','패치 이후 기록된 친밀도 변동 내역이 없습니다.'));return box;}
+  for(const r of rows){
+   const row=make('div','inv-affinity-row');
+   const delta=Number(r.delta)||0;
+   row.append(make('div','inv-muted',(r.day?r.day+'일차':'일차 미확인')+' · '+(r.label||'스토리 진행')),
+    make('span','inv-affinity-value',r.before+' → '+r.after+' ('+(delta>0?'+':'')+delta+')'));
+   box.append(row);
+  }
+  return box;
+ }
  function people(){const values=getAffinity();const unread=new Set(getUnread());PEOPLE.forEach(([name,portrait])=>{
   const known=isMet(name);
   const score=Math.max(0,Math.min(100,Number(values[name])||0));
@@ -691,7 +711,15 @@
   const unmeasurable=name==='한솔'&&load('shindo_v528_rapture_route',{})?.affinityUnmeasurable===true;
   top.append(make('span','',known?name:'??'),make('span','inv-person-score',known?(unmeasurable?'측정불가':score+' / 100'):'??'));
   const meter=make('div','inv-meter'),fill=make('div','inv-fill');fill.style.width=known?score+'%':'0%';
-  meter.append(fill);main.append(top,meter);card.append(main);content.append(card)
+  meter.append(fill);main.append(top,meter);
+  if(known&&!unmeasurable){
+   const button=make('button','inv-affinity-toggle',affinityExpanded.has(name)?'변동 내역 닫기':'변동 내역 보기');
+   button.type='button';button.setAttribute('aria-expanded',String(affinityExpanded.has(name)));
+   button.addEventListener('keydown',e=>e.stopPropagation());
+   button.addEventListener('click',e=>{e.stopPropagation();const open=!affinityExpanded.has(name);if(open)affinityExpanded.add(name);else affinityExpanded.delete(name);button.setAttribute('aria-expanded',String(open));button.textContent=open?'변동 내역 닫기':'변동 내역 보기';main.querySelector('.inv-affinity-history')?.remove();if(open)main.append(affinityHistoryPanel(name));});
+   main.append(button);if(affinityExpanded.has(name))main.append(affinityHistoryPanel(name));
+  }
+  card.append(main);content.append(card)
  })}
  function history(){
   const saved=load(HISTORY,[]);const records=(Array.isArray(saved)?saved:[]).map(r=>({...r,label:String(r.label||'').replace(/고해(?:실|소)/g,'고해소')}));
