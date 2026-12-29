@@ -45,3 +45,6 @@ footer a{color:var(--muted);font-size:14px;text-underline-offset:3px}
 .empty{margin:0;display:grid;place-items:center;min-height:120px;border:1px dashed var(--border);border-radius:10px;color:var(--muted)}
 .pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px}
 @media(max-width:420px){.shell{padding-inline:17px}.panel{padding:20px}.q-card{padding:17px}.actions{gap:6px}.secondary{padding-inline:12px}}
+
+/* Administrator-only delete control. */
+.q-delete-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}.q-delete-actions .admin-delete{border-color:#8e3c3c;color:#ffaaaa;background:#321c1c}.q-delete-actions .admin-delete:hover:not(:disabled){background:#512626;border-color:#c96060}.q-delete-actions .admin-delete:disabled{opacity:.5;cursor:not-allowed}.q-delete-status{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
