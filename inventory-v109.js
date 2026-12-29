@@ -6,6 +6,13 @@
  if(!panel||!drawer)return;
  const HISTORY='shindo_play_history_v107';
  const AFFINITY='shindo_affinity_v107';
+ const AFFINITY_HISTORY='shindo_affinity_history_v1';
+ function recordAffinityChanges(before,after,names,kind,label,day){
+  if(!affinityNoticesReady)return;
+  const records=load(AFFINITY_HISTORY,[]);if(!Array.isArray(records))return;
+  for(const name of names){const from=Number(before[name])||0,to=Number(after[name])||0;if(from!==to)records.push({name,day:Number(day)||Number(localStorage.getItem(HISTORY_DAY))||null,kind,label,before:from,after:to,delta:to-from});}
+  save(AFFINITY_HISTORY,records);
+ }
  const AFFINITY_EVENTS='shindo_affinity_events_v111';
  const EVIDENCE='shindo_evidence_items_v105';
  const SUB_ITEMS='shindo_sub_items_v474';
@@ -238,8 +245,8 @@
   return result;
  }
  function v514SeokminFrozen(name){return name==='석민'&&localStorage.getItem('shindo_v514_seokmin_failed')==='1';}
- function updateAffinity(person,score){if(isDeceased(person)||v514SeokminFrozen(person))return;const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after)addUnread([person])}
- window.SHINDO_setAffinity=(person,score)=>{if(!PEOPLE.some(p=>p[0]===person))return;updateAffinity(person,score);document.dispatchEvent(new Event('shindo-inventory-change'))};
+ function updateAffinity(person,score,context={}){if(isDeceased(person)||v514SeokminFrozen(person))return;const values=getAffinity();const before=Number(values[person])||0;const after=Math.max(0,Math.min(100,Math.round(Number(score)||0)));values[person]=after;save(AFFINITY,values);if(before!==after){recordAffinityChanges({[person]:before},{[person]:after},[person],context.kind||'story',context.label||'스토리 진행',context.day);addUnread([person])}}
+ window.SHINDO_setAffinity=(person,score,context)=>{if(!PEOPLE.some(p=>p[0]===person))return;updateAffinity(person,score,context);document.dispatchEvent(new Event('shindo-inventory-change'))};
  // Each authored event may be granted only once per day, even after a reload or revisit.
  // All negative values are clamped at zero; positive values at 100.
  // V895: compute on a detached inventory snapshot. Only grantAffinity commits it.
@@ -329,6 +336,7 @@
   const plan=v895AffinityPlan(kind,label,day,legacy);
   if(!plan)return false;
   const {values,ledger,eventId,changed}=plan;
+   const before=getAffinity();
   // Preserve the completed-event marker as part of the same synchronous operation.
   save(AFFINITY,values);ledger.push(eventId);save(AFFINITY_EVENTS,ledger);
   if(!legacy&&(kind==='room'||kind==='person'))localStorage.setItem('shindo_morning_affinity_rules_v501','1');
