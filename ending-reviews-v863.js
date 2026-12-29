@@ -141,30 +141,53 @@ function initPublic(){
 }
 function initAdmin(){
  const loginForm=$('login-form'),loginPanel=$('login-panel'),adminPanel=$('admin-panel'),email=$('email'),password=$('password'),loginButton=$('login-button'),status=$('admin-status'),list=$('review-list'),refresh=$('refresh'),logout=$('logout'),statusFilter=$('status-filter'),endingFilter=$('ending-filter'),prev=$('prev'),next=$('next'),pageNumber=$('page-number');
- let token=null,epoch=0,page=0,busy=false,pendingPage=null;const size=25;
+ let token=null,epoch=0,page=0,busy=false,deleting=false,pendingPage=null;const size=25;
  function setStatus(text,error=false){status.textContent=text;status.className='status'+(error?' error':'');status.hidden=!text}
  async function readRetry(path,options){try{return await api(path,{...options,timeout:60000})}catch(err){if(err.name!=='AbortError'&&!(err instanceof TypeError)&&![502,503,504].includes(err.status))throw err;return api(path,{...options,timeout:60000})}}
  async function isAdmin(access){return readRetry('/rest/v1/rpc/shindo_ending_reviews_is_admin_v863',{method:'POST',body:{},token:access})}
- function reset(message='',error=false){epoch++;token=null;page=0;busy=false;pendingPage=null;loginPanel.hidden=false;adminPanel.hidden=true;list.replaceChildren();setStatus(message,error);password.value='';loginButton.disabled=false}
+ function reset(message='',error=false){epoch++;token=null;page=0;busy=false;deleting=false;pendingPage=null;loginPanel.hidden=false;adminPanel.hidden=true;list.replaceChildren();setStatus(message,error);password.value='';loginButton.disabled=false}
  function render(rows){
   list.replaceChildren();if(!rows.length){list.append(el('p','empty',page?'이 페이지에 후기가 없습니다.':'아직 접수된 후기가 없습니다.'));return}
   for(const row of rows){
    const entry=byId[row.ending_id]||{name:row.ending_id||'미기록'},card=el('article','admin-card'),head=el('div','admin-card-header'),title=el('h2','',entry.name),meta=el('div','admin-meta',formatDate(row.created_at)+' · '+(row.spoiler?'스포일러 포함':'스포일러 없음'));
    head.append(title,meta);card.append(head,el('p','admin-text',String(row.content||'')));
-   const actions=el('div','admin-actions'),label=el('label','', '상태'),select=document.createElement('select'),save=el('button','secondary','상태 저장'),note=el('span','save-status');
+   const actions=el('div','admin-actions'),label=el('label','', '상태'),select=document.createElement('select'),save=el('button','secondary','상태 저장'),remove=el('button','secondary admin-delete','삭제'),note=el('span','save-status');
+   note.setAttribute('role','status');
    for(const [value,name] of [['admin_only','관리자공개'],['public','전체공개'],['hidden','보류']]){const option=new Option(name,value);option.selected=value===row.status;select.append(option)}
-   save.type='button';save.addEventListener('click',async()=>{save.disabled=true;note.textContent='저장 중…';try{const updated=await api('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:{status:select.value,reviewed_at:new Date().toISOString()},token,prefer:'return=representation'});if(!Array.isArray(updated)||updated[0]?.status!==select.value)throw Error('Status update was not confirmed');note.textContent='저장 완료';await load(page)}catch(_){note.textContent='저장 실패'}finally{save.disabled=false}});
-   label.append(select);actions.append(label,save,note);card.append(actions);list.append(card);
+   save.type='button';save.addEventListener('click',async()=>{if(!token||busy||deleting||save.disabled)return;save.disabled=true;remove.disabled=true;note.textContent='저장 중…';try{const updated=await api('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',body:{status:select.value,reviewed_at:new Date().toISOString()},token,prefer:'return=representation'});if(!Array.isArray(updated)||updated[0]?.status!==select.value)throw Error('Status update was not confirmed');note.textContent='저장 완료';await load(page)}catch(_){note.textContent='저장 실패'}finally{save.disabled=false;remove.disabled=false}});
+   remove.type='button';remove.setAttribute('aria-label',entry.name+' 후기 삭제');
+   remove.addEventListener('click',async()=>{
+    if(!token||busy||deleting||save.disabled||remove.disabled)return;
+    if(typeof row.id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(row.id)){note.textContent='잘못된 후기 ID입니다.';return}
+    if(!window.confirm('이 후기를 삭제할까요? 삭제한 후기는 복구할 수 없습니다.'))return;
+    const access=token,version=epoch,target=page>0&&rows.length===1?page-1:page;
+    deleting=true;remove.disabled=true;save.disabled=true;select.disabled=true;note.textContent='삭제 중…';let deleted=false;
+    try{
+     const allowed=await isAdmin(access);if(version!==epoch)return;
+     if(allowed!==true){reset('관리자 권한을 확인할 수 없습니다.',true);return}
+     const result=await api('/rest/v1/'+TABLE+'?id=eq.'+encodeURIComponent(row.id)+'&select=id',{method:'DELETE',token:access,prefer:'return=representation'});
+     if(version!==epoch)return;
+     if(!Array.isArray(result)||result.length!==1||result[0]?.id!==row.id)throw new Error('Delete not confirmed');
+     deleted=true;note.textContent='삭제 완료';
+    }catch(err){
+     if(version!==epoch)return;
+     if(err.status===401){reset('로그인 세션이 만료됐습니다. 다시 로그인해주세요.',true);return}
+     note.textContent=err.status===403?'삭제 권한을 확인해주세요.': '삭제 결과를 확인하지 못했습니다. 새로고침 후 확인해주세요.';
+    }finally{
+     if(version===epoch){deleting=false;remove.disabled=false;save.disabled=false;select.disabled=false;const queued=pendingPage;pendingPage=null;if(deleted||queued!==null)await load(queued??target,false,deleted)}
+    }
+   });
+   label.append(select);actions.append(label,save,remove,note);card.append(actions);list.append(card);
   }
  }
- async function load(target=page,verified=false){
-  if(!token)return;if(busy){pendingPage=target;return}const access=token,version=epoch;busy=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;list.replaceChildren();setStatus('후기를 불러오는 중…');
+ async function load(target=page,verified=false,deletedNotice=false){
+  if(!token)return;if(busy||deleting){pendingPage=target;return}const access=token,version=epoch;busy=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;list.replaceChildren();setStatus('후기를 불러오는 중…');
   try{
    if(!verified&&await isAdmin(access)!==true){reset('관리자 권한을 확인할 수 없습니다.',true);return}
    const params={select:'id,created_at,ending_id,content,spoiler,status,reviewed_at',order:'created_at.desc,id.desc',limit:String(size+1),offset:String(target*size)};
    if(statusFilter.value)params.status='eq.'+statusFilter.value;if(endingFilter.value)params.ending_id=endingFilter.value==='__endings'?'neq.'+GAME.id:'eq.'+endingFilter.value;
    const q=new URLSearchParams(params),rows=await readRetry('/rest/v1/'+TABLE+'?'+q,{token:access});if(version!==epoch)return;
-   if(!Array.isArray(rows))throw Error('Invalid response');const shown=rows.slice(0,size);page=target;render(shown);setStatus(shown.length?(page*size+1)+'~'+(page*size+shown.length)+'번째 후기':'');
+   if(!Array.isArray(rows))throw Error('Invalid response');const shown=rows.slice(0,size);page=target;render(shown);setStatus([deletedNotice?'후기 1건 삭제 완료':'',shown.length?(page*size+1)+'~'+(page*size+shown.length)+'번째 후기':''].filter(Boolean).join(' · '));
    pageNumber.textContent=(page+1)+' 페이지';prev.disabled=page===0;next.disabled=rows.length<=size;
   }catch(err){if(version!==epoch)return;if(err.status===401||err.status===403){reset('로그인 세션 또는 관리자 권한이 만료됐습니다.',true);return}setStatus(err.name==='AbortError'?'서버 응답 시간이 초과되었습니다. 새로고침해주세요.':err.status?'후기 조회 실패 (HTTP '+err.status+(err.code?' / '+err.code:'')+').':err instanceof TypeError?'서버 연결 또는 화면 처리 오류가 발생했습니다.':'후기 처리 중 오류가 발생했습니다.',true)}
   finally{if(version===epoch){busy=false;refresh.disabled=false;if(pendingPage!==null){const queued=pendingPage;pendingPage=null;void load(queued)}}}
