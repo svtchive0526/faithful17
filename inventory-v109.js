@@ -16,6 +16,14 @@
   for(const name of names){const from=Number(before[name])||0,to=Number(after[name])||0;if(from!==to)records.push({name,day:Number(day)||Number(localStorage.getItem(HISTORY_DAY))||null,kind,label,before:from,after:to,delta:to-from});}
   save(AFFINITY_HISTORY,records);
  }
+ function recordAffinityLock(name,locked,label,day){
+  if(!affinityNoticesReady||!PEOPLE.some(p=>p[0]===name))return;
+  const records=load(AFFINITY_HISTORY,[]);if(!Array.isArray(records))return;
+  const score=Number(getAffinity()[name])||0;
+  records.push({name,day:Number(day)||Number(localStorage.getItem(HISTORY_DAY))||null,kind:locked?'lock':'unlock',label,before:score,after:score,delta:0});
+  save(AFFINITY_HISTORY,records);
+ }
+ window.SHINDO_recordAffinityLock=recordAffinityLock;
  const AFFINITY_EVENTS='shindo_affinity_events_v111';
  const EVIDENCE='shindo_evidence_items_v105';
  const SUB_ITEMS='shindo_sub_items_v474';
@@ -349,7 +357,9 @@
   return true;
  }
  window.SHINDO_applyAffinityEvent=grantAffinity;
- if(typeof window.SHINDO_lockAffinity!=='function')window.SHINDO_lockAffinity=(person)=>{if(!PEOPLE.some(p=>p[0]===person))return;const locks=load('shindo_affinity_locks_v222',{});locks[person]=true;save('shindo_affinity_locks_v222',locks);document.dispatchEvent(new Event('shindo-inventory-change'))};
+ // Read-only prediction uses exactly the same cap, ledger and lock checks as a committed award.
+ window.SHINDO_previewAffinityEvent=(kind,label,day)=>v895AffinityPlan(kind,label,day)?.values||getAffinity();
+ if(typeof window.SHINDO_lockAffinity!=='function')window.SHINDO_lockAffinity=(person,label,day)=>{if(!PEOPLE.some(p=>p[0]===person))return;const locks=load('shindo_affinity_locks_v222',{});const changed=locks[person]!==true;locks[person]=true;save('shindo_affinity_locks_v222',locks);if(changed)recordAffinityLock(person,true,label||'스토리 진행',day);document.dispatchEvent(new Event('shindo-inventory-change'))};
   // V424: V423 already paid Jeonghan +15 inside each police award.
   // When upgrading, classify those paid +15 credits as the *ordinary* room
   // conversation event, without adding points or making them collectible again.
@@ -703,7 +713,7 @@
    const row=make('div','inv-affinity-row');
    const delta=Number(r.delta)||0;
    row.append(make('div','inv-muted',(r.day?r.day+'일차':'일차 미확인')+' · '+affinityHistoryLabel(r)),
-    make('span','inv-affinity-value',r.before+' → '+r.after+' ('+(delta>0?'+':'')+delta+')'));
+    make('span','inv-affinity-value',r.kind==='lock'||r.kind==='unlock'?(r.kind==='lock'?'친밀도 잠금':'친밀도 잠금 해제')+' · '+r.after:r.before+' → '+r.after+' ('+(delta>0?'+':'')+delta+')'));
    box.append(row);
   }
   return box;

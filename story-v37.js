@@ -9428,7 +9428,7 @@ if(scene.kind==='day2-morning-choice'){
   v298ContinueRegularAfternoon(Number(localStorage.getItem(V299_CHAN_EVENT_DAY))||3);
   return;
  }
- if(scene.v299LockChan)window.SHINDO_lockAffinity?.('찬');
+ if(scene.v299LockChan)window.SHINDO_lockAffinity?.('찬','스토리 진행 · 찬 친밀도 고정');
  if(scene.kind==='v316-accuse-choice'){v316ShowAccuseChoice();return;}
  if(scene.kind==='v316-s01-choice'){v316ShowS01Choice();return;}
  if(scene.kind==='v316-target-select'){v316ShowTargetSelection();return;}
@@ -10612,6 +10612,7 @@ function v205SkipSeen(){return (localStorage.getItem('shindo_day2_morning')||day
 function v205SetFrozen(){
  if(localStorage.getItem('shindo_junhui_affinity_locked_v205')!=='1'){
   localStorage.setItem('shindo_junhui_affinity_locked_v205','1');
+  window.SHINDO_recordAffinityLock?.('준휘',true,'오후활동 · 탈출 시도',2);
   document.dispatchEvent(new Event('shindo-inventory-change'));
   window.SHINDO_addPlayRecord?.('친밀도','준휘 친밀도 잠금',2);
  }
@@ -11229,12 +11230,14 @@ function v411ShowArtHold(){
  },4000);
 }
 function v411LockMingyu(dead){
+ const wasLocked=v513Read('shindo_affinity_locks_v222',{})?.['민규']===true;
  const key='shindo_affinity_locks_v222';
  try{const raw=JSON.parse(localStorage.getItem(key)||'{}');const locks=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};locks['민규']=true;localStorage.setItem(key,JSON.stringify(locks))}catch(_){localStorage.setItem(key,'{"민규":true}')}
  if(dead){let status={};try{status=JSON.parse(localStorage.getItem(V411_MINGYU_STATUS_KEY)||'{}')||{}}catch(_){}
   status['민규']='사망';localStorage.setItem(V411_MINGYU_STATUS_KEY,JSON.stringify(status));
  }
  window.SHINDO_lockAffinity?.('민규');
+ if(!wasLocked)window.SHINDO_recordAffinityLock?.('민규',true,'생활관 · 민규 특수 분기');
  document.dispatchEvent(new Event('shindo-inventory-change'));
 }
 function v411ShowMorningContinuation(){
@@ -11469,7 +11472,7 @@ function showLivingEnd(){
  // Do not trigger during the dialogue, for an ordinary living-end, or for
  // either route's Day-3 escape-package acquisition scene.
  if(scenes[index]?.v259JeonghanSuspicionEnd){
-  if(typeof window.SHINDO_lockAffinity==='function')window.SHINDO_lockAffinity('정한');
+  if(typeof window.SHINDO_lockAffinity==='function')window.SHINDO_lockAffinity('정한','생활관 · 은재의 방 재방문',v422Day());
   else{
    // Defensive fallback if the inventory script has not finished loading.
    try{
@@ -11625,7 +11628,7 @@ function showArtChoice(){
   e.stopPropagation();const chosen=Number(b.dataset.art);
   if(!v514PersonAvailable('예술당',chosen)||(chosen===3&&hasEvidenceItem('destroyed-document-3'))){showArtChoice();return;}
   const names=chosen===1?['순영']:chosen===2?['명호']:[];
-  if(chosen===2&&v422MorningPriorVisits('art:2')>=1&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted())names.push('한솔');
+  if(chosen===2&&v422MorningPriorVisits('art:2')>=1&&!v427MinghaoSpecialCompleted()){const projected=window.SHINDO_previewAffinityEvent?.('person','예술당 활동: 캔버스 옮기기',getMorningAffinityDay());if((projected?Number(projected['명호'])||0:getMinghaoAffinity())>=60)names.push('한솔');}
   shMorningHint(names,()=>{
   stopArtAudio();stopVnTyping(false);artBranch=chosen;
    if(!v514PersonAvailable('예술당',artBranch)){showArtChoice();return;}
@@ -12179,7 +12182,7 @@ function next(userAdvance=false){
  if(scenes[index]?.v516Seq===330){v515Finish();return;}
  if([279,309].includes(scenes[index]?.v515Seq)){v515Finish();return;}
  if(scenes[index]?.v514Seq===246){
-  if(!v514Unavailable('석민')){window.SHINDO_lockAffinity?.('석민');localStorage.setItem('shindo_v514_seokmin_failed','1');save();}
+  if(!v514Unavailable('석민')){window.SHINDO_lockAffinity?.('석민','스토리 진행 · 석민 친밀도 고정');localStorage.setItem('shindo_v514_seokmin_failed','1');save();}
   showPrayerEnd();return;
  }
  if([11,16].includes(scenes[index]?.v513Seq)||[11,16].includes(scenes[index]?.v522Seq)){
@@ -19932,7 +19935,7 @@ function v587Sync(scene){const n=scene?.v587Seq,active=!!(n||scene?.v587Pending)
  if(n>=823){if(n!==891&&n!==892&&v639GunSequence){v587StopVoice(v639GunSequence.reload);v587StopVoice(v639GunSequence.shot);v639GunSequence=null;}v637Sync(scene);return;}
  if(n===749&&v538LaundryStatus()==='missing'){
   const statuses=v513Read('shindo_character_status_v299',{});delete statuses['민규'];localStorage.setItem('shindo_character_status_v299',JSON.stringify(statuses));
-  const locks=v513Read('shindo_affinity_locks_v222',{});delete locks['민규'];localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(locks));document.dispatchEvent(new Event('shindo-inventory-change'));
+  const locks=v513Read('shindo_affinity_locks_v222',{});const wasLocked=locks['민규']===true;delete locks['민규'];localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(locks));if(wasLocked)window.SHINDO_recordAffinityLock?.('민규',false,'민규 재회',13);document.dispatchEvent(new Event('shindo-inventory-change'));
  }
  if(n===790){const names=v603Survivors();scene.text=names.length?names.join(', ')+(names.length===3?' 등등.':'.'):'다들.';}
  v587RemoveLids();v587StopRoll();if(n>=321&&n<355||n>=420&&n<429)v587Preload();
@@ -23066,7 +23069,7 @@ function v693Names(row,people=v684People()){
 function v693Prepare(row){
  if(row.v693Seq===749&&v538LaundryStatus()==='missing'){
   const statuses=v513Read('shindo_character_status_v299',{});delete statuses['민규'];localStorage.setItem('shindo_character_status_v299',JSON.stringify(statuses));
-  const locks=v513Read('shindo_affinity_locks_v222',{});delete locks['민규'];localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(locks));document.dispatchEvent(new Event('shindo-inventory-change'));
+  const locks=v513Read('shindo_affinity_locks_v222',{});const wasLocked=locks['민규']===true;delete locks['민규'];localStorage.setItem('shindo_affinity_locks_v222',JSON.stringify(locks));if(wasLocked)window.SHINDO_recordAffinityLock?.('민규',false,'민규 재회',13);document.dispatchEvent(new Event('shindo-inventory-change'));
  }
  row.text=(row.v694Escape?v694Names(row,v684People()):null)??v693Names(row);
  localStorage.setItem('shindo_current_story_day_v109','13');localStorage.removeItem(V480_DAY6_PM_KEY);localStorage.removeItem(V219_MODE_KEY);
