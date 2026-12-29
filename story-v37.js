@@ -11257,7 +11257,20 @@ function showLivingChoice(){
  el.innerHTML='<h2>뭐부터 해볼까?</h2><div class="shindo-morning-options">'+options.map((t,i)=>!v514PersonAvailable('생활관',i+1)||(i===1&&v421HideJeonghan)||(i===3&&v432HideLaundry)?'':'<button data-living="'+(i+1)+'">'+t+'</button>').join('')+'</div>';
  el.style.display='flex';
  el.querySelectorAll('[data-living]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();livingBranch=Number(b.dataset.living);if(!v514PersonAvailable('생활관',livingBranch)){showLivingChoice();return;}
+  e.stopPropagation();const chosen=Number(b.dataset.living);if(!v514PersonAvailable('생활관',chosen)){showLivingChoice();return;}
+  const prior=v422MorningPriorVisits('living:'+chosen);
+  let names=chosen===3?['지훈']:chosen===4?['민규']:[];
+  if(chosen===4&&(v538LaundryStatus()||v432MingyuSavedDecision()==='accept'))names=[];
+  if(chosen===2){
+   names=['정한'];
+   if(v441PoliceContact()){
+    const ordinal=v423PriorPoliceRoomVisits()+1;
+    const target=v850EunjaeTarget(prior+1,ordinal,v422Day());
+    if(target===null){if(ordinal===1)names.push('순영');else if(ordinal>=3)names.push('승관');}
+   }else if(prior>=2&&localStorage.getItem('shindo_jeonghan_room_search_v256')==='1'&&hasEscapePackage())names=[];
+  }
+  shMorningHint(names,()=>{
+  livingBranch=chosen;if(!v514PersonAvailable('생활관',livingBranch)){showLivingChoice();return;}
   const v422Previous=v422MorningPriorVisits('living:'+livingBranch);
   // Record the police-route visit ordinal *before* registering today's choice.
   const v423PoliceRoom=livingBranch===2&&v441PoliceContact();
@@ -11410,6 +11423,7 @@ function showLivingChoice(){
   const target=scenes.findIndex((x,i)=>i>LIVING_SCENE_START&&x.livingBranch===livingBranch);
   el.style.display='none';currentPortrait='';portrait.hidden=true;
   if(target>=0){index=target;locked=false;save();render()}
+  });
  });
 }
 function showLivingRecall(scene){
@@ -11589,7 +11603,12 @@ function showArtChoice(){
  el.innerHTML='<h2>눈길이 가는 곳이 많다. 뭐부터 해볼까?</h2><div class="art-branch-options">'+options.map((text,i)=>!v514PersonAvailable('예술당',i+1)||(i===2&&!v420ArtInvestigationAvailable)?'':'<button data-art="'+(i+1)+'">'+text+'</button>').join('')+'</div>';
  el.style.display='flex';
  el.querySelectorAll('[data-art]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();stopArtAudio();stopVnTyping(false);artBranch=Number(b.dataset.art);
+  e.stopPropagation();const chosen=Number(b.dataset.art);
+  if(!v514PersonAvailable('예술당',chosen)||(chosen===3&&hasEvidenceItem('destroyed-document-3'))){showArtChoice();return;}
+  const names=chosen===1?['순영']:chosen===2?['명호']:[];
+  if(chosen===2&&v422MorningPriorVisits('art:2')>=1&&getMinghaoAffinity()>=60&&!v427MinghaoSpecialCompleted())names.push('한솔');
+  shMorningHint(names,()=>{
+  stopArtAudio();stopVnTyping(false);artBranch=chosen;
    if(!v514PersonAvailable('예술당',artBranch)){showArtChoice();return;}
    const v422Previous=v422MorningPriorVisits('art:'+artBranch);
   // Do not re-enter a stale item button rendered before inventory changed.
@@ -11635,6 +11654,7 @@ function showArtChoice(){
   const target=scenes.findIndex((x,i)=>i>ART_SCENE_START&&x.artBranch===artBranch);
   currentPortrait='';portrait.hidden=true;illustration.hidden=true;el.style.display='none';
   if(target>=0){index=target;locked=false;save();render()}
+  });
  });
 }
 function showArtEnd(){
