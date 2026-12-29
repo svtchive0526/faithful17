@@ -1,5 +1,5 @@
 -- SHINDO ending reviews V863.
--- Anonymous submissions start as 관리자공개. Only allowlisted admins can change visibility.
+-- Anonymous submissions start as 관리자공개. Only allowlisted admins can change visibility or delete submissions.
 begin;
 create table if not exists public.shindo_ending_reviews_v863 (
  id uuid primary key default gen_random_uuid(),
@@ -46,6 +46,20 @@ create policy ending_reviews_v863_admin_update on public.shindo_ending_reviews_v
  for update to authenticated
  using(public.shindo_ending_reviews_is_admin_v863())
  with check(status in ('admin_only','public','hidden') and public.shindo_ending_reviews_is_admin_v863());
+
+-- Only the existing allowlisted admins may delete; do not widen existing read/insert/update access.
+alter table public.shindo_ending_reviews_v863 enable row level security;
+revoke delete on table public.shindo_ending_reviews_v863 from public, anon;
+grant delete on table public.shindo_ending_reviews_v863 to authenticated;
+
+drop policy if exists ending_reviews_v863_admin_delete on public.shindo_ending_reviews_v863;
+create policy ending_reviews_v863_admin_delete on public.shindo_ending_reviews_v863
+  as permissive for delete to authenticated using ((select public.shindo_ending_reviews_is_admin_v863()));
+
+-- Restrictive guard also protects against another permissive DELETE/ALL policy.
+drop policy if exists ending_reviews_v863_admin_delete_guard on public.shindo_ending_reviews_v863;
+create policy ending_reviews_v863_admin_delete_guard on public.shindo_ending_reviews_v863
+  as restrictive for delete to authenticated using ((select public.shindo_ending_reviews_is_admin_v863()));
 
 notify pgrst,'reload schema';
 commit;
