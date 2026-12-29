@@ -16571,7 +16571,7 @@ function v545Apply(cue){
  if(window.SHINDO_isCharacterDeceased?.('한솔'))return null;
  const before=Math.max(0,Math.min(100,Number(v298GetAffinityMap()['한솔'])||0));
  // CSV defines absolute post-event scores. The displayed delta is the actual change.
- if(cue.seq!==323){if(typeof window.SHINDO_setAffinity!=='function')throw new Error('친밀도 시스템을 사용할 수 없습니다.');window.SHINDO_setAffinity('한솔',cue.target);}
+ if(cue.seq!==323){if(typeof window.SHINDO_setAffinity!=='function')throw new Error('친밀도 시스템을 사용할 수 없습니다.');window.SHINDO_setAffinity('한솔',cue.target,{kind:'story',label:cue.source?.['오전활동']||'특수 대화',day:Number(localStorage.getItem('shindo_current_story_day_v109'))||null});}
  const after=Math.max(0,Math.min(100,Number(v298GetAffinityMap()['한솔'])||0));
  const delta=after-before;const message=cue.seq===323?'+??':(cue.seq===196?'-'+before:(delta>=0?'+':'')+delta);
  const latest=v528State()||state;latest.affinityCues={...latest.affinityCues,[cue.seq]:true};if(cue.seq===323)latest.affinityUnmeasurable=true;
@@ -23304,13 +23304,13 @@ function v750Start(day,scene){
  currentPortrait='';portrait.hidden=true;illustration.hidden=true;
  v471Move(V750_DAYS[day].intro);return true;
 }
-function v750Reward(route){
+function v750Reward(route,day){
  const before=v298GetAffinityMap(),locks=v513Read('shindo_affinity_locks_v222',{});
  for(const name of route.people){
   if(locks?.[name]===true||window.SHINDO_isAffinityLocked?.(name)===true||(name==='준휘'&&v223JunhuiIsLocked())||v514Unavailable(name))continue;
   const score=Math.max(0,Math.min(100,Number(before[name])||0));
   const after=Math.min(100,score+5);
-  if(typeof window.SHINDO_setAffinity==='function')window.SHINDO_setAffinity(name,after);
+  if(typeof window.SHINDO_setAffinity==='function')window.SHINDO_setAffinity(name,after,{kind:'morning-second',label:route.room+(route.label?' > '+route.label:''),day});
   else {const map=v298GetAffinityMap();map[name]=after;localStorage.setItem('shindo_affinity_v107',JSON.stringify(map));}
  }
  document.dispatchEvent(new Event('shindo-inventory-change'));
@@ -23321,7 +23321,7 @@ function v750Select(day,id,at){
  const state=v750Read();state[day]=id;
  // Commit once, synchronously, before moving to the checkpoint for this location.
  localStorage.setItem(V750_STATE_KEY,JSON.stringify(state));
- v750Reward(route);
+ v750Reward(route,day);
  window.SHINDO_addPlayRecord?.('선택',day+'일차 오전활동 2회차: '+route.room+(route.label?' > '+route.label:''),day);
  v471Move(V750_DAYS[day].entries[id]);return true;
 }

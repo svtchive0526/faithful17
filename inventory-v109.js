@@ -678,6 +678,18 @@
   })
  }
  const affinityExpanded=new Set();
+ function affinityHistoryLabel(r){
+  const label=r.label||'스토리 진행';
+  switch(r.kind){
+   case 'prayer':return '새벽기도 · '+label;
+   case 'room':return '오전활동 장소 · '+label;
+   case 'person':return label;
+   case 'morning-second':return '오전활동 2회차 · '+label;
+   case 'sleep':case 'day4-sleep':case 'afternoon':return '오후활동 · '+label;
+   case 'eunjae-police-visit':return '생활관 · 은재의 방 '+label+'번째 방문';
+   default:return label;
+  }
+ }
  function affinityHistoryPanel(name){
   const box=make('div','inv-affinity-history');
   const records=load(AFFINITY_HISTORY,[]);
@@ -686,7 +698,7 @@
   for(const r of rows){
    const row=make('div','inv-affinity-row');
    const delta=Number(r.delta)||0;
-   row.append(make('div','inv-muted',(r.day?r.day+'일차':'일차 미확인')+' · '+(r.label||'스토리 진행')),
+   row.append(make('div','inv-muted',(r.day?r.day+'일차':'일차 미확인')+' · '+affinityHistoryLabel(r)),
     make('span','inv-affinity-value',r.before+' → '+r.after+' ('+(delta>0?'+':'')+delta+')'));
    box.append(row);
   }
