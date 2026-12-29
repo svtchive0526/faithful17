@@ -11494,7 +11494,7 @@ function showLivingEnd(){
  
 
 }
-// Morning encounter hint, stage 2: first-round prayer hall only.
+// Morning encounter hint: first-round activities.
 function shMorningRoomHint(room,day,proceed){
  if(day===12||day===13||!['고해소','공양실'].includes(room)){proceed();return;}
  if(!v514RoomAvailable(room,day))return;
@@ -11502,14 +11502,17 @@ function shMorningRoomHint(room,day,proceed){
  shMorningHint(names,proceed);
 }
 function shMorningHint(names, proceed){
- if(window.SHINDO_settings?.get().morningHint!==true){proceed();return;}
+ if(window.SHINDO_settings?.get().morningHint!==true||scenes[index]?.v750Second){proceed();return;}
+ if(document.getElementById('shindo-morning-hint-dialog'))return;
  const at=index, focus=document.activeElement;
  const dialog=document.createElement('dialog');
+ dialog.id='shindo-morning-hint-dialog';dialog.setAttribute('aria-labelledby','shindo-morning-hint-title');
  dialog.style.cssText='background:#191919;color:white;border:1px solid #555;border-radius:12px;padding:24px;width:min(330px,85vw);box-sizing:border-box;font:inherit;text-align:center;z-index:99999';
- const title=document.createElement('h2');title.textContent='만날 수 있는 인물';title.style.fontSize='18px';dialog.append(title);
+ const title=document.createElement('h2');title.id='shindo-morning-hint-title';title.textContent='만날 수 있는 인물';title.style.fontSize='18px';dialog.append(title);
  const text=document.createElement('p');text.textContent=names.length?names.join(', '):'해당 활동에서 만날 수 있는 인물이 없습니다.';dialog.append(text);
  const row=document.createElement('div');row.style.cssText='display:flex;gap:10px;margin-top:24px';dialog.append(row);
- function finish(go){dialog.close();dialog.remove();if(go&&index===at)proceed();else focus?.focus();}
+ let finished=false;
+ function finish(go){if(finished)return;finished=true;dialog.close();dialog.remove();if(go&&index===at)proceed();else focus?.focus();}
  for(const [label,go] of [['돌아가기',false],['진행하기',true]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='flex:1;padding:12px 4px;background:#303030;color:white;border:0;border-radius:7px;font:inherit';b.onclick=e=>{e.stopPropagation();finish(go);};row.append(b);}
  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
  for(const event of ['click','pointerdown','pointerup','touchstart','touchend','keydown','keyup'])dialog.addEventListener(event,e=>e.stopPropagation());
