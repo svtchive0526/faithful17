@@ -10304,7 +10304,7 @@ function v219StartLocation(room, selectedDay){
   const currentMorningDay=v421ValidDay(selectedDay)||v421MorningDay();
   // V421: blocked location never records a new visit or awards affinity.
   if(!v514RoomAvailable(room,currentMorningDay))return;
-   if(currentMorningDay===12){v584Start(room);return;}
+   if(currentMorningDay===12){if(['고해소','공양실'].includes(room))shMorningHint([],()=>v584Start(room));else v584Start(room);return;}
   const laterMorningDay=currentMorningDay>=4&&currentMorningDay<=13;
   const v289ConfDay=room==='고해소'?currentMorningDay:0;
  const v289VisitDay=room==='고해소'&&v289ConfDay>=3&&v289ConfDay<=13?v289ConfDay:3;
@@ -18571,7 +18571,7 @@ function v584Menu(room){
  const options=v584Options(room);
  if(!options.length){v513ShowMorning();return;}
  const titles={'기도관':'뭐부터 해볼까?','예술당':'눈길이 가는 곳이 많다. 뭐부터 해볼까?','생활관':'뭐부터 해볼까?','본당':'어디부터 살펴볼까?'};
- v316ShowChoices(titles[room],options.map(x=>x.label),i=>{if(options[i])v584Choose(room,options[i]);});
+ v316ShowChoices(titles[room],options.map(x=>x.label),i=>{const o=options[i];if(o)shMorningHint(o.key==='prayer:4'?['찬']:[],()=>v584Choose(room,o));});
 }
 function v584Next(current){
  const n=scenes[current]?.v584Seq;
@@ -23147,7 +23147,7 @@ function v698Morning(){
  v554Hide();locked=true;areaSkipButton.hidden=true;
  let menu=overlay.querySelector('.shindo-choices');if(!menu){menu=document.createElement('div');menu.className='shindo-choices';overlay.appendChild(menu);}
  menu.classList.remove('shindo-prayer-grid','shindo-art-grid');menu.classList.add('shindo-morning-grid');menu.innerHTML='<h2>13일차 오전 활동</h2><p>어디로 가볼까?</p><div class="shindo-morning-options">'+places.map((room,i)=>'<button type="button" data-v698-room="'+i+'">'+room+'</button>').join('')+'</div>';menu.style.display='flex';
- menu.querySelectorAll('[data-v698-room]').forEach(b=>b.onclick=e=>{e.stopPropagation();const room=places[Number(b.dataset.v698Room)];if(!room)return;window.SHINDO_addPlayRecord?.('선택','13일차 오전 활동 장소: '+room,13);v471Move(V698_AT(V699_ROOMS[room]));});
+ menu.querySelectorAll('[data-v698-room]').forEach(b=>b.onclick=e=>{e.stopPropagation();const room=places[Number(b.dataset.v698Room)];if(!room)return;shMorningHint([],()=>{window.SHINDO_addPlayRecord?.('선택','13일차 오전 활동 장소: '+room,13);v471Move(V698_AT(V699_ROOMS[room]));});});
 }
 
 // V699: Day 13 standalone morning visits, no earlier-day rewards or side effects.
