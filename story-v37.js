@@ -4538,6 +4538,17 @@ const style=document.createElement('style');style.textContent=`
 #shindo-vn .vn-duo.v178-patrol img{filter:brightness(0)!important}
 #shindo-vn .vn-portrait.v178-fadeout{opacity:0!important;transition:opacity 550ms ease!important}
 #shindo-vn .vn-portrait.v215-silhouette{filter:brightness(0)!important}
+
+/* Revenge ending only: keep the view effects below the dialogue. */
+#shindo-vn .v524-revenge-vision{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+#shindo-vn .v524-revenge-photo{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;will-change:transform;transform-origin:center}
+#shindo-vn .v524-revenge-lid{position:absolute;left:0;right:0;height:50.5%;background:#000;transform:scaleY(0);will-change:transform}
+#shindo-vn .v524-revenge-lid.top{top:0;transform-origin:top}
+#shindo-vn .v524-revenge-lid.bottom{bottom:0;transform-origin:bottom}
+#shindo-vn.v524-revenge-vision-active .vn-box,#shindo-vn.v524-revenge-vision-active .vn-hint{z-index:7!important}
+#shindo-vn.v524-revenge-art-fog .vn-illustration{filter:blur(var(--v524-revenge-blur,0px))!important}
+#shindo-vn.v524-revenge-shutter{background:#000!important}
+#shindo-vn.v524-revenge-shutter .vn-illustration{animation:none!important;opacity:1!important;filter:none!important}
 /* V218: eyelids close from above and below, dialogue remains readable. */
 #shindo-vn.v218-eye-cover::before,#shindo-vn.v218-eye-cover::after{content:"";position:absolute;left:0;right:0;height:50%;background:#000;z-index:5;pointer-events:none;transition:transform .95s ease-in-out}
 #shindo-vn.v218-eye-cover::before{top:0;transform:scaleY(0);transform-origin:top center}
@@ -8475,6 +8486,7 @@ function v631PlainScene(scene){
 }
 function v631SkipAllowed(){
  const scene=scenes[index];
+ if(v524RevengeVisionBusy(scene))return false;
  if(!overlay.classList.contains('active')||!v731RenderedKnown||v731RenderedRound!==v731Round()||v4973Restoring||v585Testing()||document.hidden||locked||v205HammerBlocked||v631RenderedIndex!==index||!v631PlainScene(scene))return false;
  // Saving and skipping have different constraints; retain only the actual
  // timed gameplay/interaction barriers for skipping already-read text.
@@ -8823,6 +8835,149 @@ function v354StopHyungjeSfx(){
  v354HyungjePlaying.clear();
 }
 
+
+// Revenge ending only. The layer is shared by normal play and actual story replay,
+// not stored as game state. Direct restores derive the appropriate view from the row.
+let v524RevengeVision=null;
+function v524RevengeVisionClear(){
+ const v=v524RevengeVision;if(!v)return;
+ v524RevengeVision=null;
+ if(v.frame)cancelAnimationFrame(v.frame);
+ if(v.timer!==null)clearTimeout(v.timer);
+ v.layer.remove();
+ overlay.classList.remove('v524-revenge-vision-active','v524-revenge-art-fog','v524-revenge-shutter');
+ overlay.style.removeProperty('--v524-revenge-blur');
+}
+function v524RevengeVisionMake(){
+ if(v524RevengeVision)return v524RevengeVision;
+ const layer=document.createElement('div'),top=document.createElement('div'),bottom=document.createElement('div');
+ layer.className='v524-revenge-vision';layer.setAttribute('aria-hidden','true');
+ top.className='v524-revenge-lid top';bottom.className='v524-revenge-lid bottom';
+ layer.append(top,bottom);overlay.appendChild(layer);overlay.classList.add('v524-revenge-vision-active');
+ return v524RevengeVision={layer,top,bottom,photo:null,frame:0,timer:null,phase:'',seq:0,open:1,blur:0,busy:false};
+}
+function v524RevengeSetOpen(v,open,blur=0){
+ v.open=Math.max(0,Math.min(1,open));v.blur=Math.max(0,blur);
+ const cover='scaleY('+(1-v.open)+')';
+ v.top.style.transform=cover;v.bottom.style.transform=cover;
+ overlay.style.setProperty('--v524-revenge-blur',v.blur+'px');
+}
+function v524RevengeStopFrame(v){if(v.frame)cancelAnimationFrame(v.frame);v.frame=0;}
+function v524RevengeDropPhoto(v){v.photo?.remove();v.photo=null;}
+function v524RevengeEase(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);}
+function v524RevengeReducedMotion(){return !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;}
+function v524RevengeCurrent(v,lo,hi=lo){
+ if(v524RevengeVision!==v)return false;
+ const n=scenes[index]?.v524Seq;
+ if(!overlay.classList.contains('active')||!(n>=lo&&n<=hi)){v524RevengeVisionClear();return false;}
+ return true;
+}
+function v524RevengeVisionBusy(scene){return scene?.v524Seq===118&&!!v524RevengeVision?.busy;}
+function v524RevengeFall(v,scene){
+ v.phase='fall';v.seq=118;v.busy=true;v524RevengeSetOpen(v,1);
+ const finish=()=>{v524RevengeSetOpen(v,0);v524RevengeDropPhoto(v);v.frame=0;v.phase='closed';v.busy=false;v631SyncSkipButton();};
+ if(v524RevengeReducedMotion()){finish();return;}
+ const photo=document.createElement('div');photo.className='v524-revenge-photo';
+ const file=scene.backdrop||'bg-eunjae-room.jpg';
+ photo.style.backgroundImage='linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.46)), url("story-backgrounds/'+file+'")';
+ photo.style.backgroundPosition=getSceneBackdropPosition(file);
+ v.layer.insertBefore(photo,v.top);v.photo=photo;
+ const start=performance.now();
+ const tick=now=>{
+  if(!v524RevengeCurrent(v,118))return;
+  const t=Math.max(0,now-start),fall=Math.min(t,950)/1000;
+  const e=v524RevengeEase(fall/.82),bounce=fall>.82?Math.sin((fall-.82)*25)*Math.exp(-(fall-.82)*8):0;
+  const w=Math.max(1,v.layer.clientWidth||innerWidth),h=Math.max(1,v.layer.clientHeight||innerHeight);
+  const dx=e*w*.08+bounce*w*.025,dy=-e*h*.12+bounce*h*.035,deg=81*e+bounce*5,rad=deg*Math.PI/180,co=Math.cos(rad),si=Math.sin(rad);
+  // Cover every viewport corner after the sideways tilt, including on mobile.
+  const cover=Math.max((Math.abs(co)*w+Math.abs(si)*h+2*Math.abs(co*dx+si*dy))/w,(Math.abs(si)*w+Math.abs(co)*h+2*Math.abs(-si*dx+co*dy))/h);
+  photo.style.transform='translate('+dx+'px,'+dy+'px) rotate('+deg+'deg) scale('+Math.max(1+e*.85+Math.abs(bounce)*.08,cover*1.015)+')';
+  v524RevengeSetOpen(v,1-v524RevengeEase((t-950)/750));
+  if(t<1700)v.frame=requestAnimationFrame(tick);else finish();
+ };
+ v.frame=requestAnimationFrame(tick);
+}
+function v524RevengeUncertain(v){
+ v.phase='uncertain';v.busy=false;v524RevengeDropPhoto(v);
+ overlay.classList.add('v524-revenge-art-fog');v524RevengeSetOpen(v,0,18);
+ if(v524RevengeReducedMotion()){v524RevengeSetOpen(v,.25,14);return;}
+ const beats=[[0,0],[280,.06],[980,.34],[1390,.11],[2080,.46],[2600,.08],[3100,0]];
+ const start=performance.now();
+ const tick=now=>{
+  if(!v524RevengeCurrent(v,123,127))return;
+  const t=Math.max(0,now-start)%3100;
+  let i=1;while(i<beats.length-1&&t>beats[i][0])i++;
+  const a=beats[i-1],b=beats[i],e=v524RevengeEase((t-a[0])/(b[0]-a[0])),open=a[1]+(b[1]-a[1])*e;
+  v524RevengeSetOpen(v,open,12+6*(1-open));v.frame=requestAnimationFrame(tick);
+ };
+ v.frame=requestAnimationFrame(tick);
+}
+function v524RevengeFocus(v){
+ v.phase='focus';v.busy=false;v524RevengeDropPhoto(v);
+ overlay.classList.add('v524-revenge-art-fog');
+ const from=v.open,blur=v.blur,start=performance.now();
+ const finish=()=>{v524RevengeSetOpen(v,1);v.frame=0;v.phase='clear';overlay.classList.remove('v524-revenge-art-fog');};
+ if(v524RevengeReducedMotion()){finish();return;}
+ const tick=now=>{
+  if(!v524RevengeCurrent(v,128))return;
+  const t=Math.max(0,now-start),e=v524RevengeEase(t/720);
+  v524RevengeSetOpen(v,from+(1-from)*e,blur*(1-e));
+  if(t<720)v.frame=requestAnimationFrame(tick);else finish();
+ };
+ v.frame=requestAnimationFrame(tick);
+}
+function v524RevengeShutter(scene){
+ locked=true;areaSkipButton.hidden=true;box.style.display='none';portrait.hidden=true;
+ overlay.querySelector('.vn-hint').style.display='none';
+ // renderCore initially hides illustration on control rows, including repeated renders.
+ v494SetEndingArtwork(v641ArtworkPath('ending-seungkwan-v524'));
+ illustration.hidden=false;overlay.classList.add('v505-fall-dialogue');
+ if(v524RevengeVision?.phase==='shutter')return;
+ v524RevengeVisionClear();
+ const v=v524RevengeVisionMake();v.phase='shutter';v.seq=130;
+ overlay.classList.add('v524-revenge-shutter');v524RevengeSetOpen(v,1);
+ const start=performance.now();
+ const tick=now=>{
+  if(!v524RevengeCurrent(v,130))return;
+  const t=Math.max(0,now-start);v524RevengeSetOpen(v,1-v524RevengeEase(t/150));
+  if(t<150)v.frame=requestAnimationFrame(tick);else v.frame=0;
+ };
+ if(v524RevengeReducedMotion())v524RevengeSetOpen(v,0);else v.frame=requestAnimationFrame(tick);
+ // Keep the original 850 ms transition beat: 150 ms shutter, then solid black.
+ v.timer=setTimeout(()=>{
+  v.timer=null;
+  if(scenes[index]!==scene||!v524RevengeCurrent(v,130))return;
+  v524RevengeStopFrame(v);v524RevengeSetOpen(v,0);v471Move(V524_AT(131));
+ },850);
+}
+function v524RevengeVisionSync(scene){
+ const n=scene?.v524Seq;
+ if(!overlay.classList.contains('active')||!(n>=118&&n<=130)){v524RevengeVisionClear();return;}
+ if(n===129){v524RevengeVisionClear();return;}
+ if(n===130)return; // Control row owns the one shutter and timer.
+ if(n===118){
+  if(v524RevengeVision?.seq===118&&(v524RevengeVision.phase==='fall'||v524RevengeVision.phase==='closed'))return;
+  v524RevengeVisionClear();v524RevengeFall(v524RevengeVisionMake(),scene);return;
+ }
+ if(v524RevengeVision&&v524RevengeVision.seq>n)v524RevengeVisionClear();
+ const v=v524RevengeVisionMake();v.seq=n;
+ if(n<=122){
+  v524RevengeStopFrame(v);v524RevengeDropPhoto(v);
+  v.phase='closed';v.busy=false;overlay.classList.remove('v524-revenge-art-fog');
+  v524RevengeSetOpen(v,0);return;
+ }
+ if(n<=127){
+  if(v.phase==='uncertain')return; // Never restart on each dialogue.
+  v524RevengeStopFrame(v);v524RevengeUncertain(v);return;
+ }
+ if(n===128){
+  if(v.phase==='focus'||v.phase==='clear')return;
+  v524RevengeStopFrame(v);
+  if(v.phase!=='uncertain')v524RevengeSetOpen(v,.24,16);
+  v524RevengeFocus(v);
+ }
+}
+
 function render(){
  if(v873FrameRenderGuard())return;
  // V859: repeated render requests cannot restart an already mounted Sunjik/Mollak timeline.
@@ -8836,7 +8991,7 @@ function render(){
  if(v631Skip&&(!v631Advancing||!v631PlainScene(scenes[index])))v631StopSkip();
  v631RenderedIndex=-1;v731RenderedKnown=false;v731RenderedRound=0;v631RenderDepth++;
  try{return v631RenderCore();}
- finally{if(--v631RenderDepth===0){v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v776Sync(scenes[index]);v835NightSync(index);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
+ finally{if(--v631RenderDepth===0){v524RevengeVisionSync(scenes[index]);v631SyncSkipButton();v650Sync();v652NoteSync(scenes[index]);v653Sync(scenes[index]);v662Sync(scenes[index]);v672MailSync(scenes[index]);v684Sync(scenes[index]);v687Sync(scenes[index]);v695Sync(scenes[index]);v688Sync(scenes[index]);v706Sync(scenes[index]);v775Sync(scenes[index]);v770Sync(scenes[index]);v771Sync(scenes[index]);v772Sync(scenes[index]);v773Sync(scenes[index]);v774Sync(scenes[index]);v776Sync(scenes[index]);v835NightSync(index);v723SyncLog();if(scenes[index]?.v659Seq&&scenes[index]?.recall)overlay.classList.add('is-recall');const at=index,ticket=++v679WarmTicket;queueMicrotask(()=>{if(ticket===v679WarmTicket&&index===at)warmUpcomingPortraits(at);});}}
 }
 // V856: a colored phrase can contain the bold term AFTER a non-bold prefix.
 function v856ColorPhrase(target,scene){
@@ -9846,7 +10001,7 @@ if(scene.kind==='dialogue'||(scene.kind==='narration'&&(scene.prayerRoom||scene.
  }
  if(scene.v524Auto){
   locked=true;areaSkipButton.hidden=true;overlay.querySelector('.vn-hint').style.display='none';
-  beginVnTyping(()=>{if(scenes[index]!==scene)return;timer=setTimeout(()=>{if(scenes[index]!==scene)return;if(scene.v524Seq===129){v471FadeJump(V524_AT(131),850);return;}v471Move(V524_AT(scene.v524Seq+1));},1450)});return;
+  beginVnTyping(()=>{if(scenes[index]!==scene)return;timer=setTimeout(()=>{if(scenes[index]!==scene)return;if(scene.v524Seq===129){v471Move(V524_AT(130));return;}v471Move(V524_AT(scene.v524Seq+1));},1450)});return;
  }
  if(scene.v505FallLine){
   // Same unskippable typed dialogue cadence as the existing Seokmin ending.
@@ -12150,6 +12305,7 @@ function v526LibraryGlitch(){
  },560);
 }
 function next(userAdvance=false){
+ if(v524RevengeVisionBusy(scenes[index]))return;
  if(overlay.querySelector('.shindo-ending-v486[data-v859-scene="'+index+'"]'))return;
  if(window.SHINDO_previewV819?.blocked())return;
  if(v814KeepEvidencePopup())return;
@@ -16082,7 +16238,7 @@ function v524AfterOffering(day){
 function v524AfternoonActive(){return localStorage.getItem(V480_DAY6_PM_KEY)==='v524'&&v524State()?.phase==='active';}
 function v524Day(tomorrow=false){const day=Number(v524State()?.day)||8;return tomorrow?Math.min(13,day+1):day;}
 function v524DayForScene(scene){return v524Day(!!scene?.v524Tomorrow);}
-function v524Clear(){v528Clear();v524MusicEnding=false;v524StopMusic(false);localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem(V524_ROUTE_KEY);localStorage.removeItem(V524_COMMIT_KEY);localStorage.removeItem(V524_MUSIC_KEY);if(localStorage.getItem(V480_DAY6_PM_KEY)==='v524')localStorage.removeItem(V480_DAY6_PM_KEY);}
+function v524Clear(){v524RevengeVisionClear();v528Clear();v524MusicEnding=false;v524StopMusic(false);localStorage.removeItem('shindo_v524_confession_branch');localStorage.removeItem(V524_ROUTE_KEY);localStorage.removeItem(V524_COMMIT_KEY);localStorage.removeItem(V524_MUSIC_KEY);if(localStorage.getItem(V480_DAY6_PM_KEY)==='v524')localStorage.removeItem(V480_DAY6_PM_KEY);}
 function v524AfternoonEnd(reason){
  // The special route is already determined. Successful activity completion joins its own bedtime.
  v454StopTimer(true);v471StopSfx();v462StopConfessionBgm();stopEveningTick();stopEveningWalk();v178Patrol(null);v207StopEscapeMusic();
@@ -16116,7 +16272,7 @@ function v524Control(scene){
  if(n===64){hide();overlay.classList.add('confession-blackout','v293-day4-title');storyBackdrop.style.opacity='0';const center=overlay.querySelector('.vn-center')||(()=>{const c=document.createElement('div');c.className='vn-center';overlay.appendChild(c);return c})();center.textContent=v524Day(true)+'일차';center.style.display='block';center.style.opacity='1';timer=setTimeout(()=>{if(scenes[index]!==scene)return;center.style.display='none';overlay.classList.remove('v293-day4-title','confession-blackout');v471Move(V524_AT(65))},2300);return;}
  if(n===65){v471FadeJump(V524_AT(66),690);return;}
  if(n===122){v471FadeJump(V524_AT(123),850);return;}
- if(n===130){v471FadeJump(V524_AT(131),850);return;}
+ if(n===130){v524RevengeShutter(scene);return;}
  if(n===131){v524ShowEnding();return;}
 }
 function v524Next(current){const scene=scenes[current];
