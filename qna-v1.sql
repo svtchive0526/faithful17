@@ -56,5 +56,29 @@ drop policy if exists qna_v1_admin_delete_guard on public.shindo_qna_questions_v
 create policy qna_v1_admin_delete_guard on public.shindo_qna_questions_v1
   as restrictive for delete to authenticated using ((select public.shindo_qna_is_admin_v1()));
 
+-- Existing submissions retain their content and start as unanswered.
+alter table public.shindo_qna_questions_v1
+  add column if not exists answered boolean not null default false;
+create index if not exists shindo_qna_v1_answered_created_idx
+  on public.shindo_qna_questions_v1 (answered, created_at desc, id desc);
+
+-- Update only the classification field; existing public submission, admin read and delete remain unchanged.
+alter table public.shindo_qna_questions_v1 enable row level security;
+revoke update on table public.shindo_qna_questions_v1 from public, anon, authenticated;
+revoke update (answered) on table public.shindo_qna_questions_v1 from public, anon;
+grant update (answered) on table public.shindo_qna_questions_v1 to authenticated;
+
+drop policy if exists qna_v1_admin_answer_update on public.shindo_qna_questions_v1;
+create policy qna_v1_admin_answer_update on public.shindo_qna_questions_v1
+  as permissive for update to authenticated
+  using ((select public.shindo_qna_is_admin_v1()))
+  with check ((select public.shindo_qna_is_admin_v1()));
+
+drop policy if exists qna_v1_admin_answer_update_guard on public.shindo_qna_questions_v1;
+create policy qna_v1_admin_answer_update_guard on public.shindo_qna_questions_v1
+  as restrictive for update to authenticated
+  using ((select public.shindo_qna_is_admin_v1()))
+  with check ((select public.shindo_qna_is_admin_v1()));
+
 notify pgrst, 'reload schema';
 commit;

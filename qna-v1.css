@@ -48,3 +48,12 @@ footer a{color:var(--muted);font-size:14px;text-underline-offset:3px}
 
 /* Administrator-only delete control. */
 .q-delete-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}.q-delete-actions .admin-delete{border-color:#8e3c3c;color:#ffaaaa;background:#321c1c}.q-delete-actions .admin-delete:hover:not(:disabled){background:#512626;border-color:#c96060}.q-delete-actions .admin-delete:disabled{opacity:.5;cursor:not-allowed}.q-delete-status{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+
+/* Administrator answer classification. The question card itself shows the saved state. */
+.answer-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.answer-filters .secondary{min-height:40px;padding:8px 14px}
+.answer-filters button[aria-pressed="true"]{background:#ececec;border-color:#ececec;color:#151515}
+.answer-filters button[aria-pressed="true"]:hover:not(:disabled){background:#fff}
+.q-card.is-answered{border-color:#42a56b}
+.q-card .answer-toggle[aria-pressed="true"]{border-color:#42a56b;background:#183126;color:#a5e6b9}
+.q-card .answer-toggle[aria-pressed="true"]:hover:not(:disabled){background:#234a34;border-color:#6ed391}

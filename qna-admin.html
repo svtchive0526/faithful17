@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#101010">
   <meta name="robots" content="noindex, nofollow">
   <title>신도 Q&amp;A · 관리자</title>
-  <link rel="stylesheet" href="qna-v1.css?v=20261230-admin-delete">
-  <script defer src="qna-v1.js?v=20261230-admin-delete"></script>
+  <link rel="stylesheet" href="qna-v1.css?v=20261231-answer-status">
+  <script defer src="qna-v1.js?v=20261231-answer-status"></script>
 </head>
 <body data-page="admin">
   <main class="shell admin-shell">
@@ -33,6 +33,11 @@
           <button type="button" class="secondary" id="refresh">새로고침</button>
           <button type="button" class="secondary" id="logout">로그아웃</button>
         </div>
+      </div>
+      <div id="answer-filters" class="answer-filters" role="group" aria-label="답변 상태 필터">
+        <button type="button" class="secondary" data-answer-filter="all" aria-pressed="true">전체</button>
+        <button type="button" class="secondary" data-answer-filter="incomplete" aria-pressed="false">답변 미완료</button>
+        <button type="button" class="secondary" data-answer-filter="complete" aria-pressed="false">답변 완료</button>
       </div>
       <div id="question-list" aria-live="polite"></div>
       <nav id="pagination" class="pagination" aria-label="질문 목록 페이지" hidden>

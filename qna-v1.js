@@ -1,4 +1,4 @@
-/* SHINDO Q&A v1 — public submission, allowlisted administrator read/delete. */
+/* SHINDO Q&A v1 — public submission, allowlisted administrator read/status/delete. */
 (()=>{
   'use strict';
   // Drop only the ChatGPT referral marker; preserve other parameters and hashes.
@@ -63,30 +63,38 @@
   }
   function initAdmin(){
     const form=$('login-form'),loginPanel=$('login-panel'),adminPanel=$('admin-panel'),email=$('email'),password=$('password'),loginButton=$('login-button'),message=$('admin-status'),list=$('question-list'),pagination=$('pagination'),prev=$('prev'),next=$('next'),refresh=$('refresh'),logoutButton=$('logout');
-    const pageSize=25;
-    let token=null,epoch=0,page=0,loading=false,signingIn=false,deleting=false;
+    const pageSize=25,filters=[...$('answer-filters').querySelectorAll('button[data-answer-filter]')];
+    let token=null,epoch=0,page=0,loading=false,signingIn=false,deleting=false,updating=false,filter='all';
+    const syncFilters=()=>filters.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.answerFilter===filter)));
+    const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id);
+    function lockControls(){
+      const controls=[refresh,prev,next,...filters,...list.querySelectorAll('button')],disabled=controls.map(c=>c.disabled);
+      controls.forEach(c=>c.disabled=true);
+      return ()=>controls.forEach((c,i)=>c.disabled=disabled[i]);
+    }
     const isAdmin=access=>api('/rest/v1/rpc/shindo_qna_is_admin_v1',{method:'POST',body:{},token:access});
     function reset(messageText='',error=false){
-      epoch++;token=null;page=0;loading=false;signingIn=false;deleting=false;
+      epoch++;token=null;page=0;loading=false;signingIn=false;deleting=false;updating=false;filter='all';syncFilters();filters.forEach(b=>b.disabled=false);refresh.disabled=false;
       loginPanel.hidden=false;adminPanel.hidden=true;list.replaceChildren();pagination.hidden=true;password.value='';loginButton.disabled=false;
       status(message,messageText,error);
     }
     function expire(){reset('로그인 세션 또는 관리자 권한을 확인할 수 없습니다. 다시 로그인해주세요.',true);}
-    async function load(target=page,deletedNotice=false){
-      if(!token||loading||deleting)return;
+    async function load(target=page,notice=''){
+      if(!token||loading||deleting||updating)return;
       const access=token,version=epoch;
-      loading=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;pagination.hidden=true;list.replaceChildren();
+      loading=true;refresh.disabled=true;prev.disabled=true;next.disabled=true;filters.forEach(b=>b.disabled=true);pagination.hidden=true;list.replaceChildren();
       status(message,'질문을 불러오는 중…');
       try{
         if(await isAdmin(access)!==true){if(version===epoch)expire();return;}
-        const query=new URLSearchParams({select:'id,created_at,question',order:'created_at.desc,id.desc',limit:String(pageSize+1),offset:String(target*pageSize)});
+        const query=new URLSearchParams({select:'id,created_at,question,answered',order:'created_at.desc,id.desc',limit:String(pageSize+1),offset:String(target*pageSize)});
+        if(filter!=='all')query.set('answered',filter==='complete'?'eq.true':'eq.false');
         const result=await api('/rest/v1/'+TABLE+'?'+query,{token:access});
         if(version!==epoch)return;
-        if(!Array.isArray(result))throw new Error('Invalid response');
+        if(!Array.isArray(result)||result.some(row=>typeof row.answered!=='boolean'))throw new Error('Invalid response');
         const rows=result.slice(0,pageSize);
         page=target;
-        status(message,[deletedNotice?'질문 1건 삭제 완료':'',rows.length?(page*pageSize+1)+'~'+(page*pageSize+rows.length)+'번째 질문':''].filter(Boolean).join(' · '));
-        if(!rows.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=page?'이 페이지에 질문이 없습니다.':'아직 접수된 질문이 없습니다.';list.append(empty);}
+        status(message,[notice,rows.length?(page*pageSize+1)+'~'+(page*pageSize+rows.length)+'번째 질문':''].filter(Boolean).join(' · '));
+        if(!rows.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=page?'이 페이지에 질문이 없습니다.':filter==='complete'?'답변 완료된 질문이 없습니다.':filter==='incomplete'?'답변 미완료 질문이 없습니다.':'아직 접수된 질문이 없습니다.';list.append(empty);}
         for(const row of rows){
           const card=document.createElement('article');card.className='q-card';
           const time=document.createElement('p');time.className='q-meta';
@@ -94,15 +102,49 @@
           time.textContent=Number.isFinite(date.getTime())?date.toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}):'접수 시각 미확인';
           const text=document.createElement('p');text.className='q-text';text.textContent=String(row.question??'');
           const rowActions=document.createElement('div');rowActions.className='q-delete-actions';
+          const answer=document.createElement('button');answer.type='button';answer.className='secondary answer-toggle';
+          function renderAnswer(){
+            card.classList.toggle('is-answered',row.answered);
+            answer.textContent=row.answered?'답변 완료':'답변 미완료';
+            answer.setAttribute('aria-pressed',String(row.answered));
+            answer.title=row.answered?'클릭하여 답변 미완료로 변경':'클릭하여 답변 완료로 변경';
+            answer.setAttribute('aria-label',answer.title);
+          }
+          renderAnswer();
           const remove=document.createElement('button');remove.type='button';remove.className='secondary admin-delete';remove.textContent='삭제';remove.setAttribute('aria-label','질문 삭제');
           const note=document.createElement('span');note.className='q-delete-status';note.setAttribute('role','status');
+          answer.addEventListener('click',async()=>{
+            if(!token||loading||deleting||updating||answer.disabled)return;
+            if(!validId(row.id)){note.textContent='잘못된 질문 ID입니다.';return;}
+            const access=token,version=epoch,wasAnswered=row.answered,desired=!wasAnswered;
+            const unlock=lockControls();updating=true;note.textContent='상태 저장 중…';let changed=false;
+            try{
+              const allowed=await isAdmin(access);if(version!==epoch)return;
+              if(allowed!==true){expire();return;}
+              const query=new URLSearchParams({id:'eq.'+row.id,answered:'eq.'+String(wasAnswered),select:'id,answered'});
+              const result=await api('/rest/v1/'+TABLE+'?'+query,{method:'PATCH',body:{answered:desired},token:access,prefer:'return=representation'});
+              if(version!==epoch)return;
+              if(!Array.isArray(result)||result.length!==1||result[0]?.id!==row.id||result[0]?.answered!==desired)throw new Error('Update not confirmed');
+              row.answered=desired;renderAnswer();changed=true;
+              note.textContent=desired?'답변 완료로 저장했습니다.':'답변 미완료로 저장했습니다.';
+            }catch(err){
+              if(version!==epoch)return;
+              if(err.status===401){expire();return;}
+              note.textContent=err.status===403?'상태 변경 권한을 확인해주세요.':'상태 변경 결과를 확인하지 못했습니다. 새로고침 후 확인해주세요.';
+            }finally{
+              if(version===epoch){
+                updating=false;unlock();
+                if(changed&&filter!=='all')await load(page>0&&rows.length===1?page-1:page,desired?'답변 완료로 변경했습니다.':'답변 미완료로 변경했습니다.');
+              }
+            }
+          });
           remove.addEventListener('click',async()=>{
-            if(!token||loading||deleting||remove.disabled)return;
-            if(typeof row.id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(row.id)){note.textContent='잘못된 질문 ID입니다.';return;}
+            if(!token||loading||deleting||updating||remove.disabled)return;
+            if(!validId(row.id)){note.textContent='잘못된 질문 ID입니다.';return;}
             if(!window.confirm('이 질문을 삭제할까요? 삭제한 질문은 복구할 수 없습니다.'))return;
             const access=token,version=epoch,targetPage=page>0&&rows.length===1?page-1:page;
-            const controls=[refresh,prev,next],disabled=controls.map(control=>control.disabled);
-            deleting=true;remove.disabled=true;controls.forEach(control=>control.disabled=true);note.textContent='삭제 중…';let deleted=false;
+            const unlock=lockControls();
+            deleting=true;note.textContent='삭제 중…';let deleted=false;
             try{
               const allowed=await isAdmin(access);if(version!==epoch)return;
               if(allowed!==true){expire();return;}
@@ -115,10 +157,10 @@
               if(err.status===401){expire();return;}
               note.textContent=err.status===403?'삭제 권한을 확인해주세요.':'삭제 결과를 확인하지 못했습니다. 새로고침 후 확인해주세요.';
             }finally{
-              if(version===epoch){deleting=false;remove.disabled=false;controls.forEach((control,i)=>control.disabled=disabled[i]);if(deleted)await load(targetPage,true);}
+              if(version===epoch){deleting=false;unlock();if(deleted)await load(targetPage,'질문 1건 삭제 완료');}
             }
           });
-          rowActions.append(remove,note);card.append(time,text,rowActions);list.append(card);
+          rowActions.append(answer,remove,note);card.append(time,text,rowActions);list.append(card);
         }
         $('page-number').textContent=(page+1)+' 페이지';
         prev.disabled=page===0;next.disabled=result.length<=pageSize;pagination.hidden=page===0&&result.length<=pageSize;
@@ -126,7 +168,7 @@
         if(version!==epoch)return;
         if(err.status===401||err.status===403){expire();return;}
         status(message,'질문을 불러오지 못했습니다. 연결 및 SQL 설정을 확인해주세요.',true);
-      }finally{if(version===epoch){loading=false;refresh.disabled=false;}}
+      }finally{if(version===epoch){loading=false;refresh.disabled=false;filters.forEach(b=>b.disabled=false);}}
     }
     form.addEventListener('submit',async e=>{
       e.preventDefault();
@@ -148,6 +190,11 @@
         reset('로그인 또는 관리자 권한 확인에 실패했습니다.',true);
       }finally{if(version===epoch){signingIn=false;loginButton.disabled=false;password.value='';}}
     });
+    filters.forEach(button=>button.addEventListener('click',()=>{
+      if(loading||deleting||updating||!token||button.dataset.answerFilter===filter)return;
+      filter=button.dataset.answerFilter;syncFilters();void load(0);
+    }));
+    syncFilters();
     refresh.addEventListener('click',()=>load(0));
     prev.addEventListener('click',()=>{if(page>0)load(page-1);});
     next.addEventListener('click',()=>load(page+1));
